@@ -6,7 +6,7 @@ sources:
   - services/portal/web/src/lib/content.ts
   - services/portal/web/src/lib/jsonLd.ts
   - services/portal/web/src/lib/author.ts
-sources_hash: abd19628e2643abb75577085ede3666cfca5d42c6fd461240a9def5f08545e61
+sources_hash: 0fd033505f07341bafef2d5c13fbb00481b2d92fbe5d14bdd87e36c069ae259a
 ---
 
 # 記事詳細画面
