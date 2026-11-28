@@ -68,6 +68,8 @@ export class InMemoryErrorEventReader implements ErrorEventReader {
     const matched = items
       .filter((item) => partitionKey === undefined || item.PK === partitionKey)
       .map((item) => this.toEntry(item))
+      // SK の時刻が読めない記録は、期間指定があれば外す。DynamoDB 版は SK を文字列で範囲比較するため
+      // 結果がずれうるが、キー自体が壊れた記録に限られるので近似にとどめる
       .filter(({ time }) =>
         time === undefined
           ? fromMillis === undefined && toMillis === undefined
@@ -88,8 +90,8 @@ export class InMemoryErrorEventReader implements ErrorEventReader {
     for (const entry of page) {
       if (entry.event) {
         readable.push(entry.event);
-      } else if (entry.unreadable) {
-        unreadable.push(entry.unreadable);
+      } else {
+        unreadable.push(entry.unreadable!);
       }
     }
     logUnreadableErrorEvents(unreadable);
