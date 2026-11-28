@@ -139,7 +139,7 @@ export default async function TechArticlePage({ params }: Params) {
       </Box>
 
       {/* 記事概要 */}
-      <Typography variant="body1" color="text.secondary" sx={{ mb: 3, fontStyle: 'italic' }}>
+      <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
         {article.description}
       </Typography>
 
