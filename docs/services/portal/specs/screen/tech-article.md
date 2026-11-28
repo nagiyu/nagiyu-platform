@@ -6,7 +6,7 @@ sources:
   - services/portal/web/src/lib/content.ts
   - services/portal/web/src/lib/jsonLd.ts
   - services/portal/web/src/lib/author.ts
-sources_hash: cb9e5880d85c3380723d5312f3fff5d3b8bb8d96c795e0cbb13796a979b1f876
+sources_hash: abd19628e2643abb75577085ede3666cfca5d42c6fd461240a9def5f08545e61
 ---
 
 # 記事詳細画面
@@ -29,7 +29,7 @@ sources_hash: cb9e5880d85c3380723d5312f3fff5d3b8bb8d96c795e0cbb13796a979b1f876
 | メタ情報 | 著者 (「About」へのリンク)、公開日、最終更新、読了目安 |
 | カテゴリ | 「カテゴリ:」と[カテゴリ](../term/category.md)のラベル。`categories` があるときだけ |
 | タグ | [タグ](../term/tag.md)のチップ |
-| 概要 | 記事の `description`。斜体 |
+| 概要 | 記事の `description` |
 | 本文 | Markdown を変換した HTML |
 | 関連記事 | 見出し「関連記事」と、最大 3 件のカード (題名、概要、タグ) |
 
