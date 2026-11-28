@@ -43,7 +43,7 @@ describe('GET /api/errors', () => {
       user: { id: 'test-user-id', email: 'admin@example.com', name: 'Admin', roles: ['admin'] },
       expires: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
     } as Awaited<ReturnType<typeof getSession>>);
-    mockList.mockResolvedValue({ items: [], nextCursor: null });
+    mockList.mockResolvedValue({ items: [], unreadable: [], nextCursor: null });
     mockCreateErrorEventReader.mockReturnValue({
       list: mockList,
     } as unknown as ReturnType<typeof createErrorEventReader>);
@@ -64,7 +64,7 @@ describe('GET /api/errors', () => {
 
   it('items と pagination.lastKey を返す', async () => {
     const items = [{ eventId: 'evt-1' }, { eventId: 'evt-2' }];
-    mockList.mockResolvedValue({ items, nextCursor: 'next-cursor' });
+    mockList.mockResolvedValue({ items, unreadable: [], nextCursor: 'next-cursor' });
 
     const response = await GET(createRequest());
 
@@ -72,17 +72,44 @@ describe('GET /api/errors', () => {
     expect(await response.json()).toEqual({
       items,
       pagination: { count: 2, lastKey: 'next-cursor' },
+      unreadable: [],
     });
   });
 
   it('nextCursor が null の場合は pagination.lastKey を含めない', async () => {
-    mockList.mockResolvedValue({ items: [{ eventId: 'evt-1' }], nextCursor: null });
+    mockList.mockResolvedValue({
+      items: [{ eventId: 'evt-1' }],
+      unreadable: [],
+      nextCursor: null,
+    });
 
     const response = await GET(createRequest());
 
     expect(await response.json()).toEqual({
       items: [{ eventId: 'evt-1' }],
       pagination: { count: 1 },
+      unreadable: [],
+    });
+  });
+
+  it('読めない記録があっても 200 で返し、unreadable に含める', async () => {
+    const unreadable = [
+      { serviceId: 'admin', occurredAt: 1778025600000, eventId: 'evt-bad', reason: '不正' },
+      { reason: 'キーも読めない' },
+    ];
+    mockList.mockResolvedValue({
+      items: [{ eventId: 'evt-1' }],
+      unreadable,
+      nextCursor: 'next-cursor',
+    });
+
+    const response = await GET(createRequest());
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      items: [{ eventId: 'evt-1' }],
+      pagination: { count: 1, lastKey: 'next-cursor' },
+      unreadable,
     });
   });
 

@@ -319,5 +319,81 @@ export function defineErrorEventContract(label: string, hooks: ErrorEventContrac
         expect(outOfRange.items).toHaveLength(0);
       });
     });
+
+    describe('読めない記録', () => {
+      /** 書き込み経路で作った Item の一部を壊して、保存データの不正を再現する */
+      async function putBroken(event: ErrorEvent, broken: Record<string, unknown>) {
+        await fixture.writer.put(event);
+        const sk = `OCCURRED#${new Date(event.occurredAt).toISOString()}#${event.eventId}`;
+        const item = await fixture.getRawItem(`ERROR_EVENT#${event.serviceId}`, sk);
+        await fixture.putRawItem({ ...item, ...broken });
+      }
+
+      it('list は読めた記録を items、読めない記録を unreadable に分ける', async () => {
+        await fixture.writer.put(buildEvent({ eventId: 'ok' }));
+        await putBroken(
+          buildEvent({ eventId: 'bad', occurredAt: at('2026-05-06T02:00:00.000Z') }),
+          { Severity: 'fatal' }
+        );
+
+        const result = await fixture.reader.list({});
+
+        expect(result.items.map((e) => e.eventId)).toEqual(['ok']);
+        expect(result.unreadable).toEqual([
+          {
+            serviceId: 'stock-tracker',
+            occurredAt: at('2026-05-06T02:00:00.000Z'),
+            eventId: 'bad',
+            reason: expect.stringContaining('Severity'),
+          },
+        ]);
+      });
+
+      it('serviceId 指定でも同じように分ける', async () => {
+        await putBroken(buildEvent({ eventId: 'bad' }), { Severity: 'fatal' });
+        await fixture.writer.put(
+          buildEvent({ eventId: 'ok', occurredAt: at('2026-05-06T02:00:00.000Z') })
+        );
+
+        const result = await fixture.reader.list({ serviceId: 'stock-tracker' });
+
+        expect(result.items.map((e) => e.eventId)).toEqual(['ok']);
+        expect(result.unreadable.map((u) => u.eventId)).toEqual(['bad']);
+      });
+
+      it('期間の絞り込みは、読めない記録にも SK の時刻で効く', async () => {
+        await putBroken(buildEvent({ eventId: 'bad' }), { Severity: 'fatal' });
+
+        const inRange = await fixture.reader.list({ from: '2026-05-06T00:00:00.000Z' });
+        const outOfRange = await fixture.reader.list({ from: '2026-05-06T02:00:00.000Z' });
+
+        expect(inRange.unreadable).toHaveLength(1);
+        expect(outOfRange.unreadable).toHaveLength(0);
+      });
+
+      it('読めない記録もページの 1 件として数える', async () => {
+        await fixture.writer.put(
+          buildEvent({ eventId: 'a', occurredAt: at('2026-05-06T03:00:00.000Z') })
+        );
+        await putBroken(buildEvent({ eventId: 'b', occurredAt: at('2026-05-06T02:00:00.000Z') }), {
+          Severity: 'fatal',
+        });
+        await fixture.writer.put(
+          buildEvent({ eventId: 'c', occurredAt: at('2026-05-06T01:00:00.000Z') })
+        );
+
+        const first = await fixture.reader.list({ limit: 2 });
+        expect(first.items.map((e) => e.eventId)).toEqual(['a']);
+        expect(first.unreadable.map((u) => u.eventId)).toEqual(['b']);
+        expect(first.nextCursor).not.toBeNull();
+
+        const second = await fixture.reader.list({
+          limit: 2,
+          cursor: first.nextCursor ?? undefined,
+        });
+        expect(second.items.map((e) => e.eventId)).toEqual(['c']);
+        expect(second.unreadable).toEqual([]);
+      });
+    });
   });
 }

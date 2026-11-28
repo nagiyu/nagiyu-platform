@@ -3,7 +3,7 @@
  */
 
 import { GetCommand, QueryCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
-import type { ErrorEvent } from '@nagiyu/common';
+import { logger, type ErrorEvent } from '@nagiyu/common';
 import { ErrorEventMapper, ERROR_EVENT_GSI1_PK } from '@nagiyu/aws';
 import { DynamoDBErrorEventReader } from '../../../src/errors/dynamodb-reader.js';
 import { encodeCursor } from '../../../src/errors/reader.js';
@@ -133,6 +133,129 @@ describe('DynamoDBErrorEventReader', () => {
       expect(result.items).toEqual([sampleEvent]);
     });
 
+    describe('読めない記録', () => {
+      const badItem = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+        ...itemFor({ ...sampleEvent, eventId: 'evt-bad', serviceId: 'admin' }),
+        ...overrides,
+      });
+
+      let errorSpy: jest.SpyInstance;
+
+      beforeEach(() => {
+        errorSpy = jest.spyOn(logger, 'error').mockImplementation(() => undefined);
+      });
+
+      afterEach(() => {
+        errorSpy.mockRestore();
+      });
+
+      it('一覧外の Severity の記録は unreadable に分け、読めた記録だけ items に入れる', async () => {
+        mockDocClient.send.mockResolvedValueOnce({
+          Items: [badItem({ Severity: 'fatal' }), itemFor(sampleEvent)],
+        } as never);
+
+        const result = await reader.list({});
+
+        expect(result.items).toEqual([sampleEvent]);
+        expect(result.unreadable).toHaveLength(1);
+        expect(result.unreadable[0]).toMatchObject({
+          serviceId: 'admin',
+          occurredAt: Date.parse('2026-05-06T00:00:00.000Z'),
+          eventId: 'evt-bad',
+        });
+        expect(result.unreadable[0].reason).toContain('Severity');
+      });
+
+      it('項目が欠けた記録も unreadable に分ける', async () => {
+        const item = badItem();
+        delete item.Title;
+        mockDocClient.send.mockResolvedValueOnce({ Items: [item] } as never);
+
+        const result = await reader.list({});
+
+        expect(result.items).toEqual([]);
+        expect(result.unreadable).toHaveLength(1);
+      });
+
+      it('キーが読めない Item は、取れない項目を省いて unreadable に入れる', async () => {
+        const item = badItem({ PK: 'OTHER#x', SK: 'unknown', Severity: 'fatal' });
+        mockDocClient.send.mockResolvedValueOnce({ Items: [item] } as never);
+
+        const result = await reader.list({});
+
+        expect(result.unreadable).toEqual([{ reason: expect.any(String) }]);
+      });
+
+      it('SK の時刻が解釈できなければ occurredAt を省く', async () => {
+        const item = badItem({ SK: 'OCCURRED#not-a-date#evt-x', Severity: 'fatal' });
+        mockDocClient.send.mockResolvedValueOnce({ Items: [item] } as never);
+
+        const result = await reader.list({});
+
+        expect(result.unreadable[0]).toMatchObject({ serviceId: 'admin', eventId: 'evt-x' });
+        expect(result.unreadable[0]).not.toHaveProperty('occurredAt');
+      });
+
+      it('SK に eventId の区切りが無ければ occurredAt と eventId を省く', async () => {
+        const item = badItem({ SK: 'OCCURRED#2026-05-06T00:00:00.000Z', Severity: 'fatal' });
+        mockDocClient.send.mockResolvedValueOnce({ Items: [item] } as never);
+
+        const result = await reader.list({});
+
+        expect(result.unreadable[0]).not.toHaveProperty('occurredAt');
+        expect(result.unreadable[0]).not.toHaveProperty('eventId');
+      });
+
+      it('読めない記録があれば件数と内訳をエラーログに出す', async () => {
+        mockDocClient.send.mockResolvedValueOnce({
+          Items: [badItem({ Severity: 'fatal' })],
+        } as never);
+
+        await reader.list({});
+
+        expect(errorSpy).toHaveBeenCalledTimes(1);
+        expect(errorSpy).toHaveBeenCalledWith(
+          '読めないエラー履歴を除外して一覧を返します',
+          expect.objectContaining({
+            unreadableCount: 1,
+            unreadable: [expect.objectContaining({ eventId: 'evt-bad' })],
+          })
+        );
+      });
+
+      it('ログの内訳は先頭 10 件までで、件数は全件を出す', async () => {
+        const items = Array.from({ length: 12 }, (_, i) =>
+          badItem({ Severity: 'fatal', SK: `OCCURRED#2026-05-06T00:00:00.000Z#e${i}` })
+        );
+        mockDocClient.send.mockResolvedValueOnce({ Items: items } as never);
+
+        const result = await reader.list({});
+
+        expect(result.unreadable).toHaveLength(12);
+        const context = errorSpy.mock.calls[0][1] as { unreadableCount: number; unreadable: [] };
+        expect(context.unreadableCount).toBe(12);
+        expect(context.unreadable).toHaveLength(10);
+      });
+
+      it('読めない記録が無ければログを出さない', async () => {
+        mockDocClient.send.mockResolvedValueOnce({ Items: [itemFor(sampleEvent)] } as never);
+
+        const result = await reader.list({});
+
+        expect(result.unreadable).toEqual([]);
+        expect(errorSpy).not.toHaveBeenCalled();
+      });
+
+      it('InvalidEntityDataError 以外の例外は握りつぶさず投げる', async () => {
+        jest.spyOn(ErrorEventMapper.prototype, 'toEntity').mockImplementationOnce(() => {
+          throw new TypeError('想定外');
+        });
+        mockDocClient.send.mockResolvedValueOnce({ Items: [itemFor(sampleEvent)] } as never);
+
+        await expect(reader.list({})).rejects.toThrow('想定外');
+      });
+    });
+
     it('from > to のとき例外', async () => {
       await expect(
         reader.list({ from: '2026-05-31T00:00:00Z', to: '2026-05-01T00:00:00Z' })
@@ -159,14 +282,6 @@ describe('DynamoDBErrorEventReader', () => {
 
       const cmd = mockDocClient.send.mock.calls[0][0] as QueryCommand;
       expect(cmd.input.ExclusiveStartKey).toEqual(lastKey);
-    });
-
-    it('不正な Item が含まれる場合は除外せず例外を伝える', async () => {
-      mockDocClient.send.mockResolvedValueOnce({
-        Items: [itemFor(sampleEvent), { ...itemFor(sampleEvent), Severity: 'unknown' }],
-      } as never);
-
-      await expect(reader.list({})).rejects.toThrow('Severity');
     });
   });
 
