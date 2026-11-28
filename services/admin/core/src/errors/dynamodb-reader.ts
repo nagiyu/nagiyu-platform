@@ -17,7 +17,9 @@ import {
   assertValidRange,
   decodeCursor,
   encodeCursor,
+  logUnreadableErrorEvents,
   normalizeLimit,
+  splitReadableErrorEvents,
   type ErrorEventReader,
   type ListErrorEventsQuery,
   type ListErrorEventsResult,
@@ -114,10 +116,10 @@ export class DynamoDBErrorEventReader implements ErrorEventReader {
     const items = (result.Items ?? []) as ItemRecord[];
     const nextCursor = result.LastEvaluatedKey ? encodeCursor(result.LastEvaluatedKey) : null;
 
-    return {
-      items: items.map((item) => this.mapper.toEntity(item)),
-      nextCursor,
-    };
+    const split = splitReadableErrorEvents(this.mapper, items);
+    logUnreadableErrorEvents(split.unreadable);
+
+    return { ...split, nextCursor };
   }
 
   public async findById(

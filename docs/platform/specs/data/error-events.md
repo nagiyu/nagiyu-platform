@@ -7,7 +7,7 @@ sources:
   - services/admin/core/src/errors/dynamodb-reader.ts
   - infra/admin/lib/lambda-stack.ts
   - infra/admin/lib/batch-lambda-stack.ts
-sources_hash: 979dec932ff365fc5d328e371184dd7f647774a8e60c13c5d08a799c3e47233c
+sources_hash: 42221cb4761aa7cac5326ee1ad22fe69d8dfee5e62fa04ec16642a506cdcbc15
 ---
 
 # エラーイベントのテーブル
@@ -63,7 +63,7 @@ sources_hash: 979dec932ff365fc5d328e371184dd7f647774a8e60c13c5d08a799c3e47233c
 | `CreatedAt`、`UpdatedAt` | 書き込み時刻。書いたあとは変えないので同じ値 |
 
 - 読むときは、小文字始まりの旧い属性名 (`eventId` など。`OccurredAt` は ISO 文字列) も受け付ける
-- 読んだ項目が不正なとき (欠けている、型が違う、`Source` と `Severity` が一覧にない) は、除外せず例外にする
+- 読んだ項目が不正なとき (欠けている、型が違う、`Source` と `Severity` が一覧にない) は、黙って除外せず例外にする。一覧のように複数を読む側は、その例外を受けて読めない項目を分け、読めたことと読めなかったことの両方を示す
 
 ## 書き込みと読み取り
 
@@ -72,7 +72,7 @@ sources_hash: 979dec932ff365fc5d328e371184dd7f647774a8e60c13c5d08a799c3e47233c
 | 各サービス (Lambda、ECS タスク、Batch のジョブ) | 書き込み | エラーイベントを 1 件ずつ書く。同じキー (`serviceId`・発生時刻・`eventId` から作る) の項目があれば上書きせず拒否する |
 | Admin の alarm-ingest | 書き込み | CloudWatch Alarm の通知を書く |
 | Admin の stream-handler | 読み取り | ストリームの INSERT を受け、Web Push を送る |
-| Admin の Web | 読み取り | 一覧と詳細 |
+| Admin の Web | 読み取り | 一覧と詳細。一覧は、読めない項目があっても読めた分を返し、読めない項目はキーと理由を別に示してログに出す。詳細は読めなければ失敗する |
 
 - 書いたあとのイベントは変更できない。更新は拒否する
 

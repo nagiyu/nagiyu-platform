@@ -5,7 +5,8 @@ sources:
   - services/admin/web/src/app/error.tsx
   - services/admin/core/src/errors/reader.ts
   - services/admin/core/src/errors/dynamodb-reader.ts
-sources_hash: c873f06cda49d0a7bdee2d278f58dbda0d4a02df07b0993a397ff43051212d26
+  - services/admin/web/src/lib/errors/unreadable.ts
+sources_hash: e24959b340aa95cab42eb2048b3a88a90fb1e3522fde8ffce564aa23babf9e68
 ---
 
 # エラー履歴一覧画面
@@ -28,6 +29,7 @@ sources_hash: c873f06cda49d0a7bdee2d278f58dbda0d4a02df07b0993a397ff43051212d26
 | 部分 | 内容 |
 |---|---|
 | 絞り込み | サービス ID (文字列。完全一致)、期間 (直近 24 時間・直近 7 日・直近 30 日・指定なし)、「絞り込み」ボタン |
+| 読めない記録の警告 | そのページに読めない記録があるときだけ、絞り込みの下に出す |
 | 一覧 | 列は発生時刻 (JST。秒まで)、サービス、重大度、タイトルと概要、「詳細」のリンク |
 | 次のページ | 続きがあるときに、一覧の下に出すボタン |
 
@@ -38,12 +40,18 @@ sources_hash: c873f06cda49d0a7bdee2d278f58dbda0d4a02df07b0993a397ff43051212d26
 - 「次のページ」は、`serviceId`、`period`、続きの位置 (`cursor`) を引き継ぐ。ちょうど 50 件で終わるときも出ることがあり、その次のページは空になる
 - 「絞り込み」は、フォームの内容で `/errors` を開き直す。`cursor` は引き継がず、1 ページ目に戻る
 - 画面の下に「← ダッシュボードへ戻る」がある
+- 読めない記録は、保存された項目が欠けている、型が違う、`source` や `severity` が許可外の記録 ([エラーイベントのテーブル](../../../../platform/specs/data/error-events.md))。一覧の行には出さず、警告にまとめる
+    - 警告の文は「読めない記録が N 件あります。一覧には出していません。」で、記録ごとに「サービス: … / 発生時刻: … / ID: … / 理由: …」を 1 行ずつ並べる。発生時刻は JST の秒まで
+    - サービス・発生時刻・ID は保存のキーから取る。キーから取れないものは「不明」にする。理由は読めなかった原因の文 (例: `エンティティデータが無効です: フィールド "Severity" が不正です。許可される値: info, warning, error, critical`)
+    - 詳細へのリンクは付けない
+    - 読めない記録も 1 ページ 50 件のうちに数える。ページの全部が読めない記録なら、警告と「エラー履歴がありません」の両方が出る
+    - 読めない記録があったことは、件数と先頭 10 件の内訳をサーバーのログにも出す
 
 ## 状態
 
 - 0 件のときは「エラー履歴がありません」。期間や `serviceId` の絞り込みで 0 件のときも同じ
 - 読み込みはサーバーで済ませてから描画するので、読み込み中の表示はない
-- 履歴の読み込みが失敗したとき (保存された項目が読めない、テーブル名の環境変数がない、`cursor` が読めないなど) は、共通のエラー画面「エラーが発生しました」を出す。「もう一度試す」と「トップページへ戻る」のボタンが付く ([エラー画面](../../../../platform/specs/lib/ui/feedback-views.md))。例外の内容は画面に出さない。クライアントが受け取った例外をブラウザのコンソールに出すが、本番ではサーバー側の例外の中身はクライアントに伏せられ、`digest` だけが届く。詳しい内容は、サーバーのログで見る
+- 履歴の読み込みが失敗したとき (テーブル名の環境変数がない、`cursor` が読めないなど) は、共通のエラー画面「エラーが発生しました」を出す。「もう一度試す」と「トップページへ戻る」のボタンが付く ([エラー画面](../../../../platform/specs/lib/ui/feedback-views.md))。例外の内容は画面に出さない。クライアントが受け取った例外をブラウザのコンソールに出すが、本番ではサーバー側の例外の中身はクライアントに伏せられ、`digest` だけが届く。詳しい内容は、サーバーのログで見る
 
 ## 操作
 
@@ -98,13 +106,13 @@ sources_hash: c873f06cda49d0a7bdee2d278f58dbda0d4a02df07b0993a397ff43051212d26
 |---|---|
 | ![エラー履歴一覧画面 権限がないとき (`user-manager`) (スマホ)](../../../../images/specs/admin/screen/errors-access-denied-mobile.png) | ![エラー履歴一覧画面 権限がないとき (`user-manager`) (PC)](../../../../images/specs/admin/screen/errors-access-denied-desktop.png) |
 
-### 履歴の読み込みが失敗したとき
+### 読めない記録があるとき
 
-保存された項目が読めないときの例。共通のエラー画面を出す。
+`severity` が許可外 (`fatal`) の記録が 1 件混じった例。読めた記録は一覧に出し、読めない記録は警告にまとめる。
 
 | スマホ | PC |
 |---|---|
-| ![エラー履歴一覧画面 履歴の読み込みが失敗したとき (スマホ)](../../../../images/specs/admin/screen/errors-fetch-error-mobile.png) | ![エラー履歴一覧画面 履歴の読み込みが失敗したとき (PC)](../../../../images/specs/admin/screen/errors-fetch-error-desktop.png) |
+| ![エラー履歴一覧画面 読めない記録があるとき (スマホ)](../../../../images/specs/admin/screen/errors-unreadable-mobile.png) | ![エラー履歴一覧画面 読めない記録があるとき (PC)](../../../../images/specs/admin/screen/errors-unreadable-desktop.png) |
 
 ## つながり
 

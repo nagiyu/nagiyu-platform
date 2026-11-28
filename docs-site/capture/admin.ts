@@ -195,12 +195,12 @@ const errors: Scenario = {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await ctx.shot('next-page', { viewportOnly: true });
 
-    // 履歴に解釈できない項目がある (一覧の取得が例外になる)
+    // 履歴に解釈できない項目がある (読めた分を一覧に出し、読めない項目は警告にまとめる)
     await seedErrorEvents([...LIST_EVENTS, BROKEN_EVENT]);
     page = await ctx.freshPage();
     await page.goto('/errors?period=all');
-    await ready(page, 'エラーが発生しました');
-    await ctx.shot('fetch-error');
+    await ready(page, '読めない記録が 1 件あります');
+    await ctx.shot('unreadable');
   },
 };
 

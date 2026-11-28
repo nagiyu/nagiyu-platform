@@ -20,6 +20,7 @@ export type {
   ErrorEventReader,
   ListErrorEventsQuery,
   ListErrorEventsResult,
+  UnreadableErrorEvent,
 } from './errors/index.js';
 export {
   DEFAULT_LIST_LIMIT,

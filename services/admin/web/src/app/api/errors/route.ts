@@ -1,13 +1,8 @@
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { COMMON_ERROR_MESSAGES, InvalidInputError, hasPermission } from '@nagiyu/common';
 import { getDynamoDBDocumentClient } from '@nagiyu/aws';
 import { createErrorEventReader, type ListErrorEventsQuery } from '@nagiyu/admin-core';
-import {
-  createErrorResponse,
-  createPaginatedResponse,
-  PaginationValidationError,
-  parsePagination,
-} from '@nagiyu/nextjs';
+import { createErrorResponse, PaginationValidationError, parsePagination } from '@nagiyu/nextjs';
 import { getSession } from '@/lib/auth/session';
 import { withApiErrorReporting } from '@/lib/api-error-reporting';
 
@@ -84,7 +79,16 @@ export const GET = withApiErrorReporting(
       const reader = getReader();
       const result = await reader.list(query);
 
-      return createPaginatedResponse(result.items, result.nextCursor ?? undefined);
+      // createPaginatedResponse と同じ形に、読めなかった記録の一覧を足す。
+      // 読めない記録があっても一覧を返し、運用者に気づかせる手段として応答へ含める
+      return NextResponse.json({
+        items: result.items,
+        pagination: {
+          count: result.items.length,
+          ...(result.nextCursor && { lastKey: result.nextCursor }),
+        },
+        unreadable: result.unreadable,
+      });
     } catch (error) {
       if (error instanceof PaginationValidationError) {
         return createErrorResponse(400, 'INVALID_REQUEST', error.message);
