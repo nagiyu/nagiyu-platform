@@ -16,12 +16,13 @@ import {
   Typography,
 } from '@mui/material';
 import { formatJstDateTime, hasPermission } from '@nagiyu/common';
-import { AccessDeniedView } from '@nagiyu/ui';
+import { AccessDeniedView, ErrorAlert } from '@nagiyu/ui';
 import type { ErrorEvent, ErrorSeverity } from '@nagiyu/common';
 import { getDynamoDBDocumentClient } from '@nagiyu/aws';
 import { createErrorEventReader, type ListErrorEventsQuery } from '@nagiyu/admin-core';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/auth/session';
+import { buildUnreadableMessage, formatUnreadableDetail } from '@/lib/errors/unreadable';
 import PeriodFilterSelect from '@/components/errors/PeriodFilterSelect';
 
 const ERROR_MESSAGES = {
@@ -141,7 +142,7 @@ export default async function ErrorsListPage({
   const params = (await searchParams) ?? {};
   const query = buildQueryFromSearchParams(params);
   const reader = getReader();
-  const { items, nextCursor } = await reader.list(query);
+  const { items, unreadable, nextCursor } = await reader.list(query);
 
   const periodValue = isPeriodPreset(params.period ?? '24h') ? (params.period ?? '24h') : '24h';
 
@@ -193,6 +194,14 @@ export default async function ErrorsListPage({
           </Box>
         </form>
       </Paper>
+
+      {unreadable.length > 0 && (
+        <ErrorAlert
+          severity="warning"
+          message={buildUnreadableMessage(unreadable.length)}
+          details={unreadable.map(formatUnreadableDetail)}
+        />
+      )}
 
       {items.length === 0 ? (
         <Paper sx={{ p: 4, textAlign: 'center' }}>

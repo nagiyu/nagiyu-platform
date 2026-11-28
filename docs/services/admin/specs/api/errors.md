@@ -7,7 +7,7 @@ sources:
   - services/admin/core/src/errors/reader.ts
   - services/admin/core/src/errors/dynamodb-reader.ts
   - libs/aws/src/error-events/mapper.ts
-sources_hash: e4c272cac2a99e13d88dd819a83694f5f72d2cb817deb3e7b17885765b9bd26c
+sources_hash: 471bf55f3cb04352644c00fe8132786d451f28b8717d2e7ef644cc845ba56952
 ---
 
 # エラー履歴 API
@@ -35,9 +35,13 @@ error-events テーブルに保存された [ErrorEvent](../../../../platform/sp
 - `limit` と `lastKey` の読み方と応答の形は[ページネーション](../../../../platform/specs/lib/nextjs/pagination.md)に従う
 
 - 発生時刻の新しい順に返す。同じ時刻のものは並びキー (`OCCURRED#{ISO 8601}#{eventId}`) の降順。`serviceId` を指定すると、そのサービスのパーティションを、指定しなければ全サービスを横断する索引を引く ([エラーイベントのテーブル](../../../../platform/specs/data/error-events.md))
-- 出力は `{ items, pagination: { count, lastKey? } }`。`items` は ErrorEvent (`eventId`、`serviceId`、`source`、`severity`、`title`、`message`、`context`、`occurredAt`)。`context` は JSON の文字列で、`occurredAt` は epoch ミリ秒 ([ErrorEvent](../../../../platform/specs/term/error-event.md))
+- 出力は `{ items, pagination: { count, lastKey? }, unreadable }`。`items` は ErrorEvent (`eventId`、`serviceId`、`source`、`severity`、`title`、`message`、`context`、`occurredAt`)。`context` は JSON の文字列で、`occurredAt` は epoch ミリ秒 ([ErrorEvent](../../../../platform/specs/term/error-event.md))
 - `lastKey` は、`limit` 件に達したときに付く。ちょうど `limit` 件で終わるときも付くことがあり、その次のページは空になる
-- 保存されている項目が読めない (必須の項目がない、`source` や `severity` が許可外) と、除外せずに、そのページの取得全体が 500 になる ([エラーイベントのテーブル](../../../../platform/specs/data/error-events.md))
+- 保存されている項目が読めない (必須の項目がない、型が違う、`source` や `severity` が許可外) ときは、その項目を `items` から外し、`unreadable` に入れて 200 で返す ([エラーイベントのテーブル](../../../../platform/specs/data/error-events.md))
+    - `unreadable` は常に配列。1 件は `{ serviceId?, occurredAt?, eventId?, reason }` で、`serviceId`・`occurredAt` (epoch ミリ秒)・`eventId` は保存のキーから取り、取れないものは省く。`reason` は読めなかった原因の文
+    - 読めない項目も `limit` 件のうちに数える。`pagination.count` は `items` の件数で、読めない項目を含まない
+    - 読めない項目があったことは、件数と先頭 10 件の内訳をサーバーのログにも出す
+    - 保存データの不正以外の例外は、今までどおり 500 になる
 
 詳細 (`GET /api/errors/{eventId}`) の問い合わせ。
 
@@ -61,7 +65,7 @@ error-events テーブルに保存された [ErrorEvent](../../../../platform/sp
 | 詳細で `at` が読めない、`serviceId` がない | 400 | `INVALID_REQUEST` |
 | 詳細で `at` が数字だけで、日時の範囲を超える (20 桁など) | 500 | `INTERNAL_ERROR` |
 | 詳細で該当の履歴がない (期限切れで消えたものを含む) | 404 | `NOT_FOUND` |
-| 取得の失敗 (テーブル名の環境変数がない、保存データが読めないなど) | 500 | `INTERNAL_ERROR` |
+| 取得の失敗 (テーブル名の環境変数がない、詳細で保存データが読めないなど) | 500 | `INTERNAL_ERROR` |
 
 - 500 の本文は、一覧が「エラー履歴の取得に失敗しました」、詳細が「エラー詳細の取得に失敗しました」。形は[API のエラー応答](../term/api-error.md)
 - `lastKey` は、base64url の JSON としてデコードできるかだけを確かめる。デコードできても保存先が受け付けない値は 500 になる
