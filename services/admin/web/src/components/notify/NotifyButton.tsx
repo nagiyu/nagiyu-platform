@@ -1,23 +1,30 @@
 'use client';
 
 import { useState } from 'react';
-import { Alert } from '@mui/material';
+import { Alert, Typography } from '@mui/material';
 import { Button } from '@nagiyu/ui';
+import { getPushSubscription } from '@nagiyu/browser';
 import { usePushSubscription } from '@nagiyu/react';
+
+const SUBSCRIBE_ENDPOINT = '/api/notify/subscribe';
 
 const ERROR_MESSAGES = {
   UNKNOWN: '通知設定中にエラーが発生しました',
+  UNSUBSCRIBE_FAILED: '通知の無効化に失敗しました',
 } as const;
 
 const SUCCESS_MESSAGE = '通知を有効化しました';
+const UNSUBSCRIBE_SUCCESS_MESSAGE = '通知を無効化しました';
+const SUBSCRIBED_STATUS_MESSAGE = 'このブラウザで通知は有効です';
 
 export default function NotifyButton() {
   const [message, setMessage] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
+  const [disabling, setDisabling] = useState(false);
 
-  const { loading, subscribe } = usePushSubscription({
+  const { ready, subscribed, loading, subscribe, unsubscribe } = usePushSubscription({
     vapidPublicKeyEndpoint: '/api/notify/vapid-key',
-    subscribeEndpoint: '/api/notify/subscribe',
+    subscribeEndpoint: SUBSCRIBE_ENDPOINT,
     bodyShape: 'raw',
     swPath: '/sw-push.js',
   });
@@ -34,11 +41,51 @@ export default function NotifyButton() {
     }
   };
 
+  const handleDisableNotification = async () => {
+    setMessage(null);
+    setIsError(false);
+    setDisabling(true);
+    try {
+      // サーバーの削除を先に行う。サーバーが失敗したときにブラウザの購読を残し、
+      // 画面からもう一度消し直せるようにするため。
+      const subscription = await getPushSubscription();
+      if (subscription) {
+        const response = await fetch(SUBSCRIBE_ENDPOINT, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint: subscription.endpoint }),
+        });
+        if (!response.ok) {
+          throw new Error(ERROR_MESSAGES.UNSUBSCRIBE_FAILED);
+        }
+      }
+      await unsubscribe();
+      setMessage(UNSUBSCRIBE_SUCCESS_MESSAGE);
+    } catch {
+      setIsError(true);
+      setMessage(ERROR_MESSAGES.UNSUBSCRIBE_FAILED);
+    } finally {
+      setDisabling(false);
+    }
+  };
+
   return (
     <>
-      <Button variant="solid" onClick={handleEnableNotification} loading={loading}>
-        通知を有効にする
-      </Button>
+      {subscribed && <Typography sx={{ mb: 2 }}>{SUBSCRIBED_STATUS_MESSAGE}</Typography>}
+      {subscribed ? (
+        <Button variant="solid" onClick={handleDisableNotification} loading={loading || disabling}>
+          通知を無効にする
+        </Button>
+      ) : (
+        <Button
+          variant="solid"
+          onClick={handleEnableNotification}
+          loading={loading}
+          disabled={!ready}
+        >
+          通知を有効にする
+        </Button>
+      )}
       {message && (
         <Alert severity={isError ? 'error' : 'success'} sx={{ mt: 2 }}>
           {message}
