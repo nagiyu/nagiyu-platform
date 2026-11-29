@@ -1,12 +1,14 @@
 ---
 sources:
   - services/portal/web/src/app/tech/[slug]/page.tsx
+  - services/portal/web/src/components/ArticleBreadcrumbs.tsx
   - services/portal/web/src/components/MarkdownContent.tsx
   - services/portal/web/src/components/ArticleCardLink.tsx
+  - services/portal/web/src/lib/breadcrumb.ts
   - services/portal/web/src/lib/content.ts
   - services/portal/web/src/lib/jsonLd.ts
   - services/portal/web/src/lib/author.ts
-sources_hash: 0fd033505f07341bafef2d5c13fbb00481b2d92fbe5d14bdd87e36c069ae259a
+sources_hash: 756978895a864cae3e910bbab8c4bb3a2ab446f735792e671cf9e78a4bebf62b
 ---
 
 # 記事詳細画面
@@ -25,6 +27,7 @@ sources_hash: 0fd033505f07341bafef2d5c13fbb00481b2d92fbe5d14bdd87e36c069ae259a
 
 | 部分 | 内容 |
 |---|---|
+| パンくず | 「ホーム」「技術記事」「記事の題名」を「/」で区切って並べる。ホームと技術記事は[ホーム画面](./home.md)・[技術記事一覧画面](./tech.md)へのリンク。最後の記事の題名はリンクにせず、現在のページとして示す |
 | 題名 | 記事の `title` |
 | メタ情報 | 著者 (「About」へのリンク)、公開日、最終更新、読了目安 |
 | カテゴリ | 「カテゴリ:」と[カテゴリ](../term/category.md)のラベル。`categories` があるときだけ |
@@ -38,7 +41,9 @@ sources_hash: 0fd033505f07341bafef2d5c13fbb00481b2d92fbe5d14bdd87e36c069ae259a
 - 読了目安は「約 N 分」。本文から HTML タグと空白を除いた文字数を 500 で割り、切り上げる。最小は 1 分
 - 関連記事は、タグが 1 つ以上同じ記事のうち、同じタグの数が多い順 (同数なら公開日が新しい順) に 3 件。自分自身は除く。該当がなければ「関連記事」の枠ごと出さない。カードは全体が記事へのリンクで、「記事を読む」の案内は付かない
 - 本文の見た目 (見出し、表、コード、画像など) は `MarkdownContent` が決める。表は表の中で横にスクロールし、ページ幅を広げない
-- `BlogPosting` とパンくず (`BreadcrumbList`: ホーム、技術記事、記事) の構造化データ (JSON-LD) を埋め込む。パンくずは画面には出ない
+- パンくずの項目 (名前とパス) は 1 つの並びから作り、画面と、構造化データ (JSON-LD) の `BreadcrumbList` の両方に使う。JSON-LD の URL は `https://nagiyu.com` を前置した絶対 URL
+- 長い題名はパンくずの中で折り返し、スマホでもページ幅を広げない
+- `BlogPosting` の構造化データ (JSON-LD) も埋め込む
 - ページのタイトルは「{記事の題名} - nagiyu」。canonical、OGP、Twitter カードは記事から作り、画像は共通の `/og-default.png`
 
 ## 状態
@@ -50,6 +55,8 @@ sources_hash: 0fd033505f07341bafef2d5c13fbb00481b2d92fbe5d14bdd87e36c069ae259a
 
 | 操作 | 結果 |
 |---|---|
+| パンくずの「ホーム」 | [ホーム画面](./home.md)を開く。クライアントで遷移する |
+| パンくずの「技術記事」 | [技術記事一覧画面](./tech.md)を開く。クライアントで遷移する |
 | 著者名 | [About 画面](./about.md)を開く |
 | 関連記事のカード | その記事の詳細画面を開く。ページ全体を読み込み直さず、クライアントで遷移する |
 
