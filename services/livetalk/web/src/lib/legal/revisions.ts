@@ -33,7 +33,7 @@ export const termsRevisions: LegalRevision[] = [
   },
   {
     version: '1.2.0',
-    effectiveDate: '2026年11月27日',
+    effectiveDate: '2026年11月29日',
     summary: ['有料プランの申し込み・更新・解約・返金などの条件を定めました'],
   },
 ];
@@ -56,7 +56,7 @@ export const privacyRevisions: LegalRevision[] = [
   },
   {
     version: '1.2.0',
-    effectiveDate: '2026年11月27日',
+    effectiveDate: '2026年11月29日',
     summary: [
       '有料プランの決済でStripeに提供する情報と受け取る情報を追記しました',
       '利用目的に、有料サービスで利用料金を請求するためを追記しました',
