@@ -15,7 +15,6 @@ ENV NEXT_PUBLIC_VAST_TAG_URL=${NEXT_PUBLIC_VAST_TAG_URL}
 
 # モノレポ全体のファイルをコピー
 COPY package*.json ./
-COPY configs ./configs/
 COPY services/quick-clip ./services/quick-clip/
 
 # 依存関係をインストール（ソースコード存在下で実行）

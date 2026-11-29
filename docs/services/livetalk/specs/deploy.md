@@ -3,7 +3,7 @@ sources:
   - infra/livetalk/bin/livetalk.ts
   - infra/livetalk/lib/cloudfront-stack.ts
   - .github/workflows/livetalk-deploy.yml
-sources_hash: cf9264ae4eb2d64ad647fb7a7e084f6b648aea63cef5bb0562084c42f9cdc3e9
+sources_hash: 5e6ce8f100befe28fea0a3b5b334031e7de3842b819b4ca5fda0c5031a70997a
 ---
 
 # LiveTalk のデプロイ先
@@ -43,7 +43,7 @@ DNS レコードは、環境によらず `NagiyuLiveTalkCloudFront{Env}` が自�
 
 | 項目 | 内容 |
 |---|---|
-| トリガー | develop・`integration/**`・master への push (サービス・infra・configs・共有 action などのパスが変わったとき)。手動実行 (dev / prod を選ぶ) |
+| トリガー | develop・`integration/**`・master への push (サービス・infra・共有 action などのパスが変わったとき)。手動実行 (dev / prod を選ぶ) |
 | デプロイ先の環境 | [dev と prod の切り替え](../../../platform/specs/deploy.md#dev-と-prod-の切り替え) の規則 |
 | 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
 | イメージのタグ | コミットの SHA |

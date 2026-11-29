@@ -12,7 +12,6 @@ WORKDIR /app
 
 # モノレポ全体のpackage.jsonとソースをコピー
 COPY package*.json ./
-COPY configs ./configs/
 COPY services/tools ./services/tools/
 COPY services/codec-converter ./services/codec-converter/
 

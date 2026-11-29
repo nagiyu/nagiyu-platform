@@ -4,7 +4,7 @@ sources:
   - infra/root/cloudfront-lambda-stack.ts
   - infra/root/cloudfront-stack.ts
   - .github/workflows/root-deploy.yml
-sources_hash: c10d4fe8aa4d53fd45cefde89576dfd7b9ab39aaa7a817fcd73ed0a1c45081ec
+sources_hash: 96697f842fe907f670e89384568b73db4934642336e6a5564cd0bfee21aef8d1
 ---
 
 # Portal のデプロイ先
@@ -44,7 +44,7 @@ dev の CloudFront スタックは、共通の CloudFront の基底スタック�
 
 | 項目 | 内容 |
 |---|---|
-| トリガー | develop・`integration/**`・master への push (Portal・`infra/root/`・`infra/bin/`・configs・共有 action などのパスが変わったとき)。手動実行 (dev / prod を選ぶ) |
+| トリガー | develop・`integration/**`・master への push (Portal・`infra/root/`・`infra/bin/`・共有 action などのパスが変わったとき)。手動実行 (dev / prod を選ぶ) |
 | デプロイ先の環境 | [dev と prod の切り替え](../../../platform/specs/deploy.md#dev-と-prod-の切り替え) の規則 |
 | 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
 | イメージのタグ | コミットの SHA |

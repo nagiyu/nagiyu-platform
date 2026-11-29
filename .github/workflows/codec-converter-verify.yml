@@ -13,7 +13,6 @@ on:
       - 'services/codec-converter/**'
       - 'infra/codec-converter/**'
       - 'infra/common/**'
-      - 'configs/**'
       - '.github/actions/**'
       - '.github/scripts/**'
       - '.node-version'

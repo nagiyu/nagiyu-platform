@@ -1,7 +1,7 @@
 ---
 sources:
   - package.json
-sources_hash: 110b8ddc9379a17208b604054557df72a56cfe4c448710290f7a4d3bd946a81d
+sources_hash: 35b50e77c79784878b476c94d1d87be8a799aead5bc4875a40cc73d88c91eaec
 ---
 
 # バリデーションの規約

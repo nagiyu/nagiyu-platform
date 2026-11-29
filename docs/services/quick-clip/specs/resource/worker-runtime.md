@@ -7,7 +7,7 @@ sources:
   - services/quick-clip/web/src/app/api/jobs/[jobId]/highlights/[highlightId]/route.ts
   - services/quick-clip/web/src/app/api/jobs/[jobId]/highlights/[highlightId]/regenerate/route.ts
   - services/quick-clip/web/src/app/api/jobs/[jobId]/download/route.ts
-sources_hash: 254a37d961443e7cc9317cda15e6ebd73a434ff828978ee61bcec26ac42e92d5
+sources_hash: b6339120b22376cc640d167331ad62124ea3d38400daf891643c2a83ab7a06f3
 ---
 
 # ワーカーの実行環境

@@ -10,7 +10,6 @@ on:
       - 'infra/shared/**'
       # SSM キーの定義は infra-common にあり、変わったら書き込む側の shared も組み直す。
       - 'infra/common/**'
-      - 'configs/**'
       - 'package.json'
       - 'package-lock.json'
       - '.node-version'

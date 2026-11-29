@@ -77,7 +77,6 @@ paths から漏れた変更では、検証が走らないだけで CI は赤く�
 | `infra/<service>/**` | infra がある場合。ポータルは infra の置き場がサービス名と違うため、代わりに `infra/bin/**`、`infra/root/**` などを持つ |
 | `infra/common/**` | 共通のインフラ部品。変更が全サービスの infra に効く |
 | `infra/tsconfig.json` | `infra/<service>` が継承している場合 |
-| `configs/**` | 共有の next・playwright 設定。変更が全サービスに効く |
 | `.github/actions/**` | 共有 composite action。変更が全ワークフローに効く |
 | `.github/scripts/**` | composite action が呼ぶスクリプト |
 | `.node-version` | Node のバージョンを決めるファイル |
@@ -98,7 +97,6 @@ paths から漏れた変更では、検証が走らないだけで CI は赤く�
 | paths | 理由 |
 |---|---|
 | `infra/common/**` | 含めないと、共通部品の修正がそのサービスの次の変更まで dev・prod に反映されない |
-| `configs/**` | 共有の next・playwright 設定。ビルドが読む |
 | `.node-version` | `setup-node` がこのファイルで Node のバージョンを決める |
 | `infra/tsconfig.json` | `infra/<service>` が継承している場合。継承元が変わるとビルドの結果が変わる |
 | `package.json`、`package-lock.json` | 依存の変更 |
@@ -128,7 +126,7 @@ paths から漏れた変更では、検証が走らないだけで CI は赤く�
 | `dev-sync-deploy.yml` | `build-web-app`、`get-stack-output`、`health-check` (Web アプリを持たない) |
 | `livetalk-deploy.yml` | `get-stack-output` (ヘルスチェックの宛先の ALB の DNS 名を SSM から取る) |
 | `shared-deploy.yml` | `setup-cdk`、`setup-environment`、`setup-node` 以外の composite action (infra だけをデプロイする) |
-| `docs-pages-deploy.yml` | `configs/**`、`package.json`、`package-lock.json`、`.github/actions` 配下すべて (`docs/**` と `docs-site/**` を持つ) |
+| `docs-pages-deploy.yml` | `package.json`、`package-lock.json`、`.github/actions` 配下すべて (`docs/**` と `docs-site/**` を持つ) |
 | `ui-storybook-deploy.yml` | `setup-cdk`、`setup-node` 以外の composite action (`setup-environment` を使わない) |
 
 ブランチと環境にも例外がある。

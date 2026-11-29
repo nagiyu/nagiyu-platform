@@ -4,7 +4,6 @@ FROM base AS builder
 WORKDIR /app
 
 COPY package*.json ./
-COPY configs ./configs/
 COPY services/quick-clip ./services/quick-clip/
 
 RUN npm ci

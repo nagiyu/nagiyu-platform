@@ -10,7 +10,6 @@ WORKDIR /app
 
 # モノレポ全体のpackage.jsonとソースをコピー
 COPY package*.json ./
-COPY configs ./configs/
 COPY services/stock-tracker ./services/stock-tracker/
 
 # 依存関係をインストール（ソースコード存在下で実行）

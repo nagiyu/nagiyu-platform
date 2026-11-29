@@ -12,7 +12,6 @@ on:
     paths:
       - 'infra/shared/**'
       - 'infra/common/**'
-      - 'configs/**'
       - '.github/actions/**'
       - '.node-version'
       - 'package.json'

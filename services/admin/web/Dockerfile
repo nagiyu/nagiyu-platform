@@ -11,7 +11,6 @@ ENV APP_VERSION=${APP_VERSION}
 
 # モノレポ全体のファイルをコピー
 COPY package*.json ./
-COPY configs ./configs/
 COPY services/admin/core ./services/admin/core/
 COPY services/admin/web ./services/admin/web/
 
