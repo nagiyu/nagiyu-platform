@@ -27,7 +27,7 @@ sources:
   - infra/ui-storybook/bin/ui-storybook.ts
   - infra/ui-storybook/lib/storybook-stack.ts
   - .github/workflows/ui-storybook-deploy.yml
-sources_hash: fd53f30c6ae827c520eb017d81f67b52c2402c1d656e38fc0862814fbac301ae
+sources_hash: ae1dcaea83953a7967c1331e5c13a8295f089f811accd0340a723bd4714cc8a9
 ---
 
 # shared と ui-storybook のデプロイ先
@@ -253,7 +253,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     A[push または手動実行] --> B[依存のインストール + infra-common をビルド + AWS の認証]
-    B --> E[libs で npm ci と npm run build をして Storybook の静的サイトをビルド]
+    B --> E[libs で npm ci をして Storybook の静的サイトをビルド]
     E --> F[CDK Bootstrap]
     F --> G[CDK Deploy --all<br/>env=dev]
     G --> H[Summary]
