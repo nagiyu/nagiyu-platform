@@ -5,7 +5,7 @@ sources:
   - services/admin/core/src/errors/dynamodb-reader.ts
   - infra/admin/lib/lambda-stack.ts
   - infra/admin/lib/batch-lambda-stack.ts
-sources_hash: bd93320138b6cc4f9fd989b7a2ee6c892ffc5cb957e89ee10a91a5e7614c2854
+sources_hash: faa1748ea27de5e023d1f7b62f04dfb00883dfa6b2da4c914cd79426f4c02e55
 ---
 
 # エラーイベントのテーブル

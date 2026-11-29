@@ -5,7 +5,7 @@ sources:
   - services/admin/core/src/notify/web-push-sender.ts
   - infra/admin/lib/lambda-stack.ts
   - infra/admin/lib/self-monitoring-topic.ts
-sources_hash: ce7e37d89289a71be1f09989b64811c2060cfe8336cd431c254b3448627062ac
+sources_hash: 5201520b7d1396b7957246714984ea4fd3ad87e0979e0f2d2913daeef98b319d
 ---
 
 # SNS 受信 API

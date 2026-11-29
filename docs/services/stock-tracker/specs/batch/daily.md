@@ -5,7 +5,7 @@ sources:
   - infra/stock-tracker/lib/cloudwatch-alarms-stack.ts
   - services/stock-tracker/batch/src/daily.ts
   - services/stock-tracker/core/src/repositories/dynamodb-alert.repository.ts
-sources_hash: 388fb847183d75e5329025ea8c124524b5edcab210bc2bac6ea561b284b6a578
+sources_hash: 485604de30123534183d03f40849585798b79ca2bf276fe87ea69402a03c86f0
 ---
 
 # 日次バッチ (daily)

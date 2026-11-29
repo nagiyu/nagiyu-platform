@@ -3,7 +3,7 @@ sources:
   - infra/admin/lib/lambda-stack.ts
   - infra/admin/lib/self-monitoring-topic.ts
   - infra/admin/bin/admin.ts
-sources_hash: e714e4891a8bfd864a15efe3a9104607a6fe30d23ac87b99d4a8cd423fc53c5e
+sources_hash: 9afe4eda8cba974c6bf7ca27f1c61d65e9eed841cb5fa9c7f32b5f5ce8f24fec
 ---
 
 # Web の実行環境

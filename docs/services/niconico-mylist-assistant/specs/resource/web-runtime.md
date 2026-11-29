@@ -4,7 +4,7 @@ sources:
   - infra/niconico-mylist-assistant/lib/policies/web-runtime-policy.ts
   - infra/niconico-mylist-assistant/bin/niconico-mylist-assistant.ts
   - infra/common/src/grants/cloudfront-invoke.ts
-sources_hash: 3b710a2b383c47a0a6aa42cd4eab0640d4bf23d1a0d0b8a9555c677866a15298
+sources_hash: bed62a52cccea555e133e13a52a523beadf17403d3d5ba62d72a0c29d370bd93
 ---
 
 # Web の実行環境

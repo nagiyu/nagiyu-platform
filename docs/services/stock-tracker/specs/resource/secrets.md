@@ -4,7 +4,7 @@ sources:
   - infra/stock-tracker/lib/lambda-stack.ts
   - infra/stock-tracker/bin/stock-tracker.ts
   - .github/workflows/stock-tracker-deploy.yml
-sources_hash: 3affac7e1485f8dd31c3aac8b4ff1f3fc3c51a5e34dfad774f4bb89b257cc245
+sources_hash: e4c0c24894efe47eff8cc814086c56aa56aee83cb7d689fc185adb355a67a1a4
 ---
 
 # シークレット

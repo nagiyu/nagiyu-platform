@@ -17,7 +17,7 @@ sources:
   - services/livetalk/core/src/lib/llm-retry.ts
   - services/livetalk/web/src/lib/server/voice.ts
   - services/livetalk/web/src/lib/server/safety.ts
-sources_hash: 78fcdb34abd9fc43190a9b3176c3ac7b95a08715b26501c6039a356a8c1507f2
+sources_hash: 4afc4e85738a2bd22da3603f31bed6f3301cd01ef7bd7f223214c448938c8294
 ---
 
 # OpenAI の使い方
