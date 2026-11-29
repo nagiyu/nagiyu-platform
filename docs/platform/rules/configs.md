@@ -2,10 +2,12 @@
 sources:
   - package.json
   - libs/ui/eslint.config.no-restricted-mui.mjs
-  - configs/next.config.base.ts
+  - services/admin/web/next.config.ts
+  - services/portal/web/next.config.ts
+  - services/tools/next.config.ts
   - configs/playwright.config.base.ts
   - .prettierrc
-sources_hash: 98567ccdfde3bccccf716b76638cab29bb6410667a1a5dd9a73d8869b85797c7
+sources_hash: ebd7ffbb74791e971beddc8ca4cbd313b43be5a20a676a8d847e8eda6d92c81b
 ---
 
 # 設定ファイルの規約
@@ -26,7 +28,6 @@ sources_hash: 98567ccdfde3bccccf716b76638cab29bb6410667a1a5dd9a73d8869b85797c7
 | `@nagiyu/eslint-config/core` | core、batch、`lambda/*` の `eslint.config.mjs` ([アーキテクチャの規約](./architecture.md)) |
 | `@nagiyu/eslint-config-next` | web の `eslint.config.mjs`。`@nagiyu/eslint-config/base` の後ろに並べる。Next.js 向けの差分だけを持ち、base は含まない |
 | `libs/ui/eslint.config.no-restricted-mui.mjs` | web の `eslint.config.mjs`。MUI の直接 import の禁止で、相対パスで読む ([UI コンポーネントの規約](./ui-components.md)) |
-| `configs/next.config.base.ts` | web の `next.config.ts` |
 | `configs/playwright.config.base.ts` | web の `playwright.config.ts` ([E2E の規約](./e2e.md)) |
 | `.prettierrc` (ルート) | パッケージの `.prettierrc` がなければ、全パッケージ |
 
@@ -71,9 +72,13 @@ const config = {
 
 ## Next.js
 
-### `transpilePackages` は手で書かず、`createNextConfig` に導かせる
+### web の `next.config.ts` は各サービスが持ち、`transpilePackages` は手で書かず `package.json` から導く
 
-web の `next.config.ts` は `configs/next.config.base.ts` の `createNextConfig` を使う。`transpilePackages` は、サービスの `package.json` の `@nagiyu/` の依存から導かれる。手書きの一覧は、依存の増減に追従せず食い違う。サービス固有の設定 (リダイレクトやヘッダーなど) だけを、第 2 引数に渡す。
+web の `next.config.ts` は、共通の土台を import せず、各サービスが設定の中身を持つ。サービスを別のリポジトリへ移すときに、リポジトリ内の共通ファイルが妨げにならないようにするためである。同じ関数が web の数だけ重複することは受け入れる。
+
+`transpilePackages` は、そのサービスの `package.json` の `dependencies` と `devDependencies` のうち、`@nagiyu/` で始まるものから導く。手書きの一覧は、依存の増減に追従せず食い違う。`package.json` を読めなかったときは、パスと原因を含む日本語のエラーを投げる。
+
+`output: 'standalone'`・`outputFileTracingRoot`・`agentRules: false` も各ファイルに書く。`outputFileTracingRoot` は、モノレポのルートを `__dirname` からの相対で指す (`services/*/web` は 3 段上、`services/tools` は 2 段上)。standalone に共通 libs と `node_modules` を含めるためである。`agentRules: false` は、AI エージェントから `next dev` を起動したときに、サービスのディレクトリへ `AGENTS.md` と `CLAUDE.md` を作らせないためである。エージェント向けの指示はリポジトリ直下に一本化している。サービス固有の設定 (リダイレクトやヘッダーなど) は、同じオブジェクトに続けて書く。
 
 ## Jest
 
