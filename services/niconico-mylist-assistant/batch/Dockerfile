@@ -30,7 +30,6 @@ WORKDIR /app
 
 # モノレポ全体のpackage.jsonとソースをコピー
 COPY package*.json ./
-COPY configs ./configs/
 COPY services/niconico-mylist-assistant/core ./services/niconico-mylist-assistant/core/
 COPY services/niconico-mylist-assistant/batch ./services/niconico-mylist-assistant/batch/
 

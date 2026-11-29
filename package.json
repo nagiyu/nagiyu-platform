@@ -44,6 +44,7 @@
     "@jest/types": "^30.3.0",
     "@nagiyu/eslint-config": "^0.1.1",
     "@nagiyu/eslint-config-next": "^0.1.1",
+    "@nagiyu/playwright-config": "^0.1.1",
     "@nagiyu/tsconfig": "^0.1.1",
     "@playwright/test": "1.65.1",
     "@storybook/addon-a11y": "^10.6.5",

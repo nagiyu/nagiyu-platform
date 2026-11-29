@@ -5,14 +5,13 @@ sources:
   - services/admin/web/next.config.ts
   - services/portal/web/next.config.ts
   - services/tools/next.config.ts
-  - configs/playwright.config.base.ts
   - .prettierrc
-sources_hash: ebd7ffbb74791e971beddc8ca4cbd313b43be5a20a676a8d847e8eda6d92c81b
+sources_hash: 6edd3370cd93c23def16939d6446b688bbbb540b35a7330bd64e8de3ce4d23c2
 ---
 
 # 設定ファイルの規約
 
-共通の設定パッケージ (`@nagiyu/tsconfig`・`@nagiyu/eslint-config`・`@nagiyu/eslint-config-next`)、`configs/` の共通設定、`.prettierrc` を、各パッケージがどう使うかの規則。設定の中身は、そのファイルかパッケージを読む。
+共通の設定パッケージ (`@nagiyu/tsconfig`・`@nagiyu/eslint-config`・`@nagiyu/eslint-config-next`・`@nagiyu/playwright-config`)、`.prettierrc` を、各パッケージがどう使うかの規則。設定の中身は、そのファイルかパッケージを読む。
 
 ## 共通設定の継承
 
@@ -28,7 +27,7 @@ sources_hash: ebd7ffbb74791e971beddc8ca4cbd313b43be5a20a676a8d847e8eda6d92c81b
 | `@nagiyu/eslint-config/core` | core、batch、`lambda/*` の `eslint.config.mjs` ([アーキテクチャの規約](./architecture.md)) |
 | `@nagiyu/eslint-config-next` | web の `eslint.config.mjs`。`@nagiyu/eslint-config/base` の後ろに並べる。Next.js 向けの差分だけを持ち、base は含まない |
 | `libs/ui/eslint.config.no-restricted-mui.mjs` | web の `eslint.config.mjs`。MUI の直接 import の禁止で、相対パスで読む ([UI コンポーネントの規約](./ui-components.md)) |
-| `configs/playwright.config.base.ts` | web の `playwright.config.ts` ([E2E の規約](./e2e.md)) |
+| `@nagiyu/playwright-config` | web の `playwright.config.ts` ([E2E の規約](./e2e.md))。webServer は `playwright.config.ts` のあるディレクトリで `npm run dev` (CI では `npm run start`) を実行するので、web は自分のディレクトリにこの 2 つのスクリプトを持つ |
 | `.prettierrc` (ルート) | パッケージの `.prettierrc` がなければ、全パッケージ |
 
 例外は次のとおり。

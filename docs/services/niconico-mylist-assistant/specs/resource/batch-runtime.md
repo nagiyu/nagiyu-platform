@@ -6,7 +6,7 @@ sources:
   - services/niconico-mylist-assistant/batch/Dockerfile
   - services/niconico-mylist-assistant/batch/package.json
   - services/niconico-mylist-assistant/batch/src/lib/job-environment.ts
-sources_hash: 03e0b98fb546f5dc24259a3d8f4414533ee1030341367dae01bdb7d0437c05b8
+sources_hash: 0a82a78be5808ef47703e2d6f6445c682998d74f423fa194850b7d12133ef147
 ---
 
 # バッチの実行環境

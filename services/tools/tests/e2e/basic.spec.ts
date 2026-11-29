@@ -1,6 +1,6 @@
 import { test, expect, suppressMigrationDialog } from './helpers';
 /**
- * chromium-mobile プロジェクトは playwright.config.base.ts 側で `serviceWorkers: 'block'` を
+ * chromium-mobile プロジェクトは `@nagiyu/playwright-config` 側で `serviceWorkers: 'block'` を
  * 設定済みだが、chromium-desktop / webkit-mobile は未設定という非対称がある。
  * stock-tracker / niconico-mylist-assistant では実際に Service Worker
  *（`@nagiyu/react` の ServiceWorkerRegistration 経由で `/sw.js` を登録）を使っており、

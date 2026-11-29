@@ -6,7 +6,7 @@ sources:
   - .github/workflows/infra-common-verify.yml
   - .github/workflows/infra-shared-verify.yml
   - .github/workflows/ui-storybook-verify.yml
-sources_hash: d128f4b728b2fa2643d7d7ecdc46b958372d11a6268ee5695ab7c7329b3f9b78
+sources_hash: d2098b16a6e818d249aed5a8b9eeb0af0367f3566886a1ceb0b515dafc1ea4c1
 ---
 
 # infra の検証

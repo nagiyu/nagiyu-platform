@@ -14,7 +14,6 @@ on:
       - 'infra/package.json'
       - 'infra/cdk.json'
       - 'infra/tsconfig.json'
-      - 'configs/**'
       - 'package.json'
       - 'package-lock.json'
       - '.node-version'

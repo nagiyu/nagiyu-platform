@@ -7,7 +7,7 @@ sources:
   - .github/workflows/nextjs-verify.yml
   - .github/workflows/react-verify.yml
   - .github/workflows/ui-verify.yml
-sources_hash: 55eabba06ade979dc07d78b4c4c08229310853e55e1bbe16374cf140e21ff041
+sources_hash: 429273e0cbba344cf4e8e9f1e5b21e7716b1474644f47280b978dda9856d00c2
 ---
 
 # ライブラリの PR 検証
@@ -19,7 +19,7 @@ sources_hash: 55eabba06ade979dc07d78b4c4c08229310853e55e1bbe16374cf140e21ff041
 | 項目 | 内容 |
 |---|---|
 | イベント | `develop` または `integration/**` を向く PR |
-| 絞り込み | 変更したファイルが、`libs/**`、`configs/**`、`.github/actions/**`、`.node-version`、`package.json`、`package-lock.json` (`libs/package-lock.json` は `libs/**` に含まれる)、自分のワークフロー、`reusable-lib-verify.yml` のいずれかに当たると動く。`libs/**` は自分のパッケージではなく `libs/` 全体を指すので、どのライブラリを変えても 6 本すべてが動く |
+| 絞り込み | 変更したファイルが、`libs/**`、`.github/actions/**`、`.node-version`、`package.json`、`package-lock.json` (`libs/package-lock.json` は `libs/**` に含まれる)、自分のワークフロー、`reusable-lib-verify.yml` のいずれかに当たると動く。`libs/**` は自分のパッケージではなく `libs/` 全体を指すので、どのライブラリを変えても 6 本すべてが動く |
 | 同じ PR の古い run | 新しい run が来たら打ち切る |
 
 `master` 向けの PR では動かない。

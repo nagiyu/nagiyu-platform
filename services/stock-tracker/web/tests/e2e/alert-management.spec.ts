@@ -20,7 +20,7 @@ import type { Page } from '@playwright/test';
  * 直列化し、同一ファイル内での競合を防ぐ。
  *
  * ただし `mode: 'serial'` が直列化するのは同一ファイル内だけで、ファイル間の並列は防げない。
- * ファイル間の巻き込みは `playwright.config.base.ts` の `workers: isCI ? 1 : undefined` に
+ * ファイル間の巻き込みは `@nagiyu/playwright-config` の `workers: isCI ? 1 : undefined` に
  * 依存しており、CI（workers=1）でのみ安全である。ローカルで実行するときは `--workers=1` を
  * 付けること（付けない場合、本ファイルの resetState が他ファイルのデータを消しうる）。
  *

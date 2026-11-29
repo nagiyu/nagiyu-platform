@@ -1,3 +1,3 @@
-import { createPlaywrightConfig } from '../../../configs/playwright.config.base';
+import { createPlaywrightConfig } from '@nagiyu/playwright-config';
 
 export default createPlaywrightConfig({});

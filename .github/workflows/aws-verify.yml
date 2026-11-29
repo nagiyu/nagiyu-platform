@@ -7,7 +7,6 @@ on:
       - integration/**
     paths:
       - 'libs/**'
-      - 'configs/**'
       - '.github/actions/**'
       - '.node-version'
       - 'package.json'

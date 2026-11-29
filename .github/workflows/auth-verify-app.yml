@@ -13,7 +13,6 @@ on:
       - 'services/auth/**'
       - 'infra/auth/**'
       - 'infra/common/**'
-      - 'configs/**'
       - '.github/actions/**'
       - '.github/scripts/**'
       - '.node-version'

@@ -11,7 +11,6 @@ ENV APP_VERSION=${APP_VERSION}
 
 # モノレポ全体のファイルをコピー
 COPY package*.json ./
-COPY configs ./configs/
 COPY services/tools ./services/tools/
 
 # 依存関係をインストール（ソースコード存在下で実行）

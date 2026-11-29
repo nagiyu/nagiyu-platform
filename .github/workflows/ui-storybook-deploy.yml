@@ -8,7 +8,6 @@ on:
       - master
     paths:
       - 'libs/**'
-      - 'configs/**'
       - 'infra/ui-storybook/**'
       - 'infra/common/**'
       - 'infra/tsconfig.json'

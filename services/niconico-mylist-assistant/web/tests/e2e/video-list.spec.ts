@@ -11,7 +11,7 @@ import { clickNavigationItem, expectNavigationItemVisible } from './helpers/navi
  * 「Service Worker 経由のリクエストは Chromium 以外では page.route で捕捉できない」
  * により page.route のモックが素通りし、テストが非決定的になる。
  *
- * `chromium-mobile` プロジェクトは playwright.config.base.ts 側で
+ * `chromium-mobile` プロジェクトは @nagiyu/playwright-config 側で
  * `serviceWorkers: 'block'` を設定済みだが `chromium-desktop` / `webkit-mobile` は
  * 未設定という非対称があるため、spec 側で一律に打ち消す。
  */

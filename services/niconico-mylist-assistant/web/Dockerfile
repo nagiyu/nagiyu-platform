@@ -15,7 +15,6 @@ ENV DYNAMODB_TABLE_NAME=${DYNAMODB_TABLE_NAME}
 
 # モノレポ全体のファイルをコピー
 COPY package*.json ./
-COPY configs ./configs/
 COPY services/niconico-mylist-assistant/core ./services/niconico-mylist-assistant/core/
 COPY services/niconico-mylist-assistant/web ./services/niconico-mylist-assistant/web/
 

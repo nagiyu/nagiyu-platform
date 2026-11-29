@@ -9,7 +9,6 @@ WORKDIR /app
 
 # モノレポ全体の package.json とソースをコピー
 COPY package*.json ./
-COPY configs ./configs/
 COPY services/admin ./services/admin/
 
 # 依存関係をインストール（ソースコード存在下で実行）
