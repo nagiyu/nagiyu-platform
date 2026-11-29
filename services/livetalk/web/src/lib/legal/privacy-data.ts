@@ -2,7 +2,7 @@
  * LiveTalk 専用 プライバシーポリシーテキストデータ
  *
  * バージョン: 1.2.0
- * 施行日: 2026年11月27日
+ * 施行日: 2026年11月29日
  */
 
 import type { LegalSection } from '@nagiyu/ui';
@@ -347,7 +347,7 @@ export const liveTalkPrivacySections: LegalSection[] = [
           '変更後のプライバシーポリシーは、本サービス内に掲示した時点から効力を生じます。',
       },
       {
-        mainContent: '施行日: 2026年11月27日\nバージョン: 1.2.0',
+        mainContent: '施行日: 2026年11月29日\nバージョン: 1.2.0',
       },
     ],
   },

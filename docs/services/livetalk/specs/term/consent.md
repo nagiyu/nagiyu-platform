@@ -6,7 +6,7 @@ sources:
   - services/livetalk/web/src/lib/server/consent.ts
   - services/livetalk/web/src/lib/consent/notice.ts
   - services/livetalk/web/src/lib/legal/revisions.ts
-sources_hash: 90a6cec8557dc6dfb80be23336cb60a7aabf1367a19b10f185b12743f8f3a4a1
+sources_hash: 7213da11666ca1cdf19fbf22823ae723e64afbd44c9e08e4ce8193089686ee82
 ---
 
 # 同意

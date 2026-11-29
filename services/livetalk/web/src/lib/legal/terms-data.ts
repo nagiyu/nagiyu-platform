@@ -2,7 +2,7 @@
  * LiveTalk 専用 利用規約テキストデータ
  *
  * バージョン: 1.2.0
- * 施行日: 2026年11月27日
+ * 施行日: 2026年11月29日
  */
 
 import type { LegalSection } from '@nagiyu/ui';
@@ -320,7 +320,7 @@ export const liveTalkTermsSections: LegalSection[] = [
           '本規約に関する一切の紛争については、東京地方裁判所を第一審の専属的合意管轄裁判所とします。',
       },
       {
-        mainContent: '施行日: 2026年11月27日\nバージョン: 1.2.0',
+        mainContent: '施行日: 2026年11月29日\nバージョン: 1.2.0',
       },
     ],
   },
