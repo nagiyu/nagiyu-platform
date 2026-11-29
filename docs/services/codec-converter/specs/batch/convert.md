@@ -6,9 +6,7 @@ sources:
   - services/codec-converter/core/src/mappers/job.mapper.ts
   - services/codec-converter/core/src/repositories/dynamodb-job.repository.ts
   - infra/codec-converter/lib/codec-converter-stack.ts
-  - libs/aws/src/error-events/with-error-reporting.ts
-  - libs/aws/src/error-events/report.ts
-sources_hash: eb1e8df39cb00137ed99ae2862bae48188337fb024dab8c5a60b3c0823edb432
+sources_hash: 585081d219389c97549c6fa0950e0cbc2530304a12ff94fa49be013a768c4efd
 ---
 
 # 変換バッチ (convert)

@@ -10,8 +10,7 @@ sources:
   - services/auth/core/src/billing/grant-diff.ts
   - services/auth/core/src/billing/checkout.ts
   - services/auth/core/src/repositories/user-repository.ts
-  - libs/common/src/auth/role-grants.ts
-sources_hash: b51d3f67983b8f4001298f174c9faba6fbf148a0d872d44b2b62d47b2f447245
+sources_hash: 3fc150b680a4d75dc7f8bd253ca6b1c728c78c971550086bf02fa84440d79684
 ---
 
 # 契約がロールになる経路

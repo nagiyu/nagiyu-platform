@@ -28,7 +28,7 @@ sources_hash: 1727ede70d27c7aee2f76c9bbccbf50bf235749d7a319999127ba547837b318f
 | `mylistName` | 必須。前後の空白を除いて 1〜50 文字 (コードポイントで数える) |
 | `favoriteOnly` | 任意。真偽値。`true` ならお気に入りの動画だけを対象にする |
 | `excludeSkip` | 任意。真偽値。`true` ならスキップの動画を対象から外す |
-| `pushSubscription` | 任意。完了を知らせる Web Push の宛先。`endpoint`、`keys.p256dh`、`keys.auth` が要る。検証は[Web Push のルート](../../../../platform/specs/lib/nextjs/push-routes.md)の購読の検証のとおり (`endpoint` の条件は [Web Push](../../../../platform/specs/lib/common/web-push.md)) |
+| `pushSubscription` | 任意。完了を知らせる Web Push の宛先。`endpoint`、`keys.p256dh`、`keys.auth` が要る。検証は Web Push のルート (`@nagiyu/nextjs`) の購読の検証のとおり (`endpoint` の条件は Web Push (`@nagiyu/common`)) |
 
 - `favoriteOnly` と `excludeSkip` を省略すると、どちらも `false` と同じ (絞り込まない)。画面は `excludeSkip` を既定でオンにして送る
 - 保存済みの[ニコニコセッション](../term/user-session.md)が要る。リクエストには含めず、サーバーが保存した値を使う。有効かどうかは、この API では確かめない (バッチの実行前に確かめる)

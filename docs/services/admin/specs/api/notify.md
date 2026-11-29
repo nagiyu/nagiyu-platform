@@ -21,9 +21,9 @@ sources_hash: c34b65977519705f8623060117a527685cbfd0d9b40a0d2a2067378d1fc27b9b
 
 ## 入力と出力
 
-- 公開鍵の取得は `{ publicKey }` を返す。値は環境変数 `VAPID_PUBLIC_KEY`。ブラウザが購読を作るときに使う。作りは[Web Push のルート](../../../../platform/specs/lib/nextjs/push-routes.md)の VAPID 公開鍵と同じ
+- 公開鍵の取得は `{ publicKey }` を返す。値は環境変数 `VAPID_PUBLIC_KEY`。ブラウザが購読を作るときに使う。作りは Web Push のルート (`@nagiyu/nextjs`) の VAPID 公開鍵と同じ
 - 登録 (POST) の入力は購読そのもの。`{ subscription: ... }` で包まず、`endpoint` と `keys` をそのまま本文に置く
-    - 検証は[購読の検証](../../../../platform/specs/lib/nextjs/push-routes.md)に従う。`endpoint` が https の URL で、ホストが既知の Push サービスであること ([Web Push](../../../../platform/specs/lib/common/web-push.md)の許可するホスト)、`keys.p256dh`・`keys.auth` が空でない文字列であること
+    - 検証は購読の検証 (`@nagiyu/nextjs`) に従う。`endpoint` が https の URL で、ホストが既知の Push サービスであること (Web Push (`@nagiyu/common`) の許可するホスト)、`keys.p256dh`・`keys.auth` が空でない文字列であること
     - 通ると、セッションの利用者 ID を付けて保存し、200 で `{ success: true, subscriptionId }` を返す。同じ `endpoint` はすでにあれば上書きで、件数は増えない
 - 解除 (DELETE) の入力は `{ endpoint }` (空でない文字列)。その `endpoint` の購読をすべて消し、200 で `{ success: true, deletedCount }` を返す。該当がなければ `deletedCount` は 0 で、エラーにはならない
 - 登録も解除も、購読は利用者に関係なく全体で 1 つの集まりとして扱う。解除は、登録した利用者かどうかを確かめない
@@ -35,7 +35,7 @@ sources_hash: c34b65977519705f8623060117a527685cbfd0d9b40a0d2a2067378d1fc27b9b
 |---|---|---|
 | 未ログイン | 401 | `UNAUTHORIZED` |
 | `notifications:write` がない | 403 | `FORBIDDEN` |
-| 本文が JSON のオブジェクトでない ([リクエストボディの読み取り](../../../../platform/specs/lib/nextjs/request-body.md)) | 400 | `INVALID_REQUEST` (「リクエストボディが不正です」) |
+| 本文が JSON のオブジェクトでない (リクエストボディの読み取り (`@nagiyu/nextjs`)) | 400 | `INVALID_REQUEST` (「リクエストボディが不正です」) |
 | 登録で購読の形が不正 | 400 | `INVALID_REQUEST` (「サブスクリプション情報が不正です」) |
 | 解除で `endpoint` がない、空 | 400 | `INVALID_REQUEST` (「リクエストボディが不正です」) |
 | 保存・削除の失敗 (テーブル名の環境変数がないなど) | 500 | `INTERNAL_ERROR` (「サブスクリプション処理に失敗しました」) |

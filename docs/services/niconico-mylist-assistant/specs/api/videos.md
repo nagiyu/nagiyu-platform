@@ -26,7 +26,7 @@ sources_hash: 3407e33eefd08a05ecaee0dd321ba8f9d9be5a7967ec1fd4660e4a9559788af0
 
 | 項目 | 条件 |
 |---|---|
-| `limit` | 範囲と省略時の値は[ページネーション](../../../../platform/specs/lib/nextjs/pagination.md)の `limit` のとおり (画面は 20 を渡す) |
+| `limit` | 範囲と省略時の値はページネーション (`@nagiyu/nextjs`) の `limit` のとおり (画面は 20 を渡す) |
 | `offset` | 0 以上の整数。省略は 0 |
 | `isFavorite` | `true` か `false`。`true` はお気に入りのもの、`false` はそれ以外 (設定がない動画を含む) |
 | `isSkip` | `true` か `false`。`true` はスキップのものだけ、`false` はスキップでないもの (設定がない動画を含む) |
@@ -61,7 +61,7 @@ sources_hash: 3407e33eefd08a05ecaee0dd321ba8f9d9be5a7967ec1fd4660e4a9559788af0
 | 条件 | 状態 | `code` |
 |---|---|---|
 | 未ログイン | 401 | `UNAUTHORIZED` |
-| `limit` が範囲の外 (数でない場合も) | 400 | `INVALID_REQUEST` (`details` に[ページネーション](../../../../platform/specs/lib/nextjs/pagination.md)の検証のメッセージ) |
+| `limit` が範囲の外 (数でない場合も) | 400 | `INVALID_REQUEST` (`details` にページネーション (`@nagiyu/nextjs`) の検証のメッセージ) |
 | `offset` が数でない、または負 | 400 | `INVALID_REQUEST` (`details` に「offset は 0 以上である必要があります」) |
 | `isFavorite`、`isSkip` が `true` と `false` 以外 | 400 | `INVALID_REQUEST` (`details` にその旨) |
 | 想定外の失敗 | 500 | `DATABASE_ERROR` |

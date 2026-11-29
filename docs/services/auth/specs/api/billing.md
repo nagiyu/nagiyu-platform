@@ -12,8 +12,7 @@ sources:
   - services/auth/core/src/billing/checkout-policy.ts
   - services/auth/core/src/billing/stripe-client.ts
   - services/auth/core/src/billing/sync.ts
-  - libs/common/src/auth/roles.ts
-sources_hash: 38f65a40af62257db0bd4f46ae5cd63a76dc93c11e5e7bb040d2ff5c40730460
+sources_hash: bce41de676cc6f4da9d6b770022ddcc4e0e1d35e28454294648e0418f047fc03
 ---
 
 # 課金 API
@@ -22,7 +21,7 @@ sources_hash: 38f65a40af62257db0bd4f46ae5cd63a76dc93c11e5e7bb040d2ff5c40730460
 
 ## エンドポイント
 
-すべて POST で、ログインが要る。権限 ([ロールの権限](../../../../platform/specs/lib/common/roles-and-permissions.md)) は、申し込みの `billing:test` を除いて見ない。
+すべて POST で、ログインが要る。権限 (ロールの権限 (`@nagiyu/common`)) は、申し込みの `billing:test` を除いて見ない。
 
 | パス | 内容 |
 |---|---|

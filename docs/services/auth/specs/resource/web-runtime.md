@@ -68,4 +68,4 @@ Next.js の Web を動かす Lambda 関数と、その実行ロール・ログ�
 ## 理由
 
 - `NAGIYU_ENV` を別に持つのは、`NODE_ENV` が Next.js のビルド時に `production` へ置き換えられ、デプロイしたあとの dev と prod の判定に使えないため
-- 未設定のときの扱いは、用途で逆向きになる。Cookie のドメインは prod として扱い ([NextAuth の設定](../../../../platform/specs/lib/nextjs/auth-config.md))、申し込みは制限する側に倒す ([課金 API](../api/billing.md))
+- 未設定のときの扱いは、用途で逆向きになる。Cookie のドメインは prod として扱い (NextAuth の設定 (`@nagiyu/nextjs`))、申し込みは制限する側に倒す ([課金 API](../api/billing.md))

@@ -12,11 +12,7 @@ sources:
   - services/share-together/core/src/repositories/list/dynamodb-list-repository.ts
   - services/share-together/core/src/repositories/todo/dynamodb-todo-repository.ts
   - services/share-together/core/src/repositories/group/dynamodb-group-repository.ts
-  - libs/aws/src/dynamodb/validators.ts
-  - libs/aws/src/dynamodb/batch.ts
-  - libs/aws/src/dynamodb/pagination.ts
-  - libs/aws/src/dynamodb/store/entity-store-support.ts
-sources_hash: 8499a259e9dbc2b4b188bf8a4f46b2556b998efeeb0753d3f8e2203b868634e5
+sources_hash: c832d5b9780d3060579403b8036644fc7ff71e37da7006cf168c0f4333d967db
 ---
 
 # Share Together のテーブル

@@ -22,7 +22,7 @@ sources_hash: 2acb5438203c8301620150fb0a62493713ef47a7710544d43f7a2c05c8f8067b
 
 ## 経路
 
-購読の手続き (対応判定、許可、Service Worker の登録、購読の作成) はブラウザ側の共通部品が行う。手続きの詳細と失敗時のメッセージは [Web Push (ブラウザ側)](../../../../platform/specs/lib/browser/web-push.md)、状態を持つ hook は [Push 購読の React 部品](../../../../platform/specs/lib/react/push-subscription.md)、全体の流れは [Web Push](../../../../platform/specs/lib/common/web-push.md) にある。
+購読の手続き (対応判定、許可、Service Worker の登録、購読の作成) はブラウザ側の共通部品が行う。手続きの詳細と失敗時のメッセージは Web Push (ブラウザ側) (`@nagiyu/browser`)、状態を持つ hook は Push 購読の React 部品 (`@nagiyu/react`)、全体の流れは Web Push (`@nagiyu/common`) にある。
 
 ```mermaid
 flowchart TD

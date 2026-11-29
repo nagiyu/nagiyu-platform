@@ -2,8 +2,7 @@
 sources:
   - services/portal/web/src/app/not-found.tsx
   - services/portal/web/src/app/tech/[slug]/page.tsx
-  - libs/ui/src/components/feedback/NotFoundView.tsx
-sources_hash: d48ce96336286a24ba50627495df80549350165976ec83cc1195cdc5e8bd1562
+sources_hash: f1923255f5a53a7028ae3ea0fc23192f89007eeb27868df76ade75e8511b3fc8
 ---
 
 # 404 画面

@@ -6,8 +6,7 @@ sources:
   - services/admin/web/src/app/api/errors/[eventId]/route.ts
   - services/admin/batch/src/stream-handler.ts
   - services/admin/web/public/sw-push.js
-  - libs/aws/src/error-events/mapper.ts
-sources_hash: cb42ea804697a13a529466dd88cc3124a2b1b7b7565fb48b1f3147f9f5d06a7a
+sources_hash: 4452eb0abd9ff2a22c65d90872b127eb295f4d325a3a9f59639c75128a9917c3
 ---
 
 # エラー詳細のキー

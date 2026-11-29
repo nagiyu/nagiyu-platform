@@ -2,10 +2,7 @@
 sources:
   - services/auth/web/src/app/dashboard/users/page.tsx
   - services/auth/web/src/app/dashboard/users/users-table.tsx
-  - libs/common/src/auth/roles.ts
-  - libs/common/src/auth/permissions.ts
-  - libs/ui/src/components/feedback/AccessDeniedView.tsx
-sources_hash: ec55f2eb8f7b8f1739b6b02a0e66dfa5769cc0b56d3686ab1edc30c531c1b298
+sources_hash: e6f357177414ca02afd4b3320e181360a85caaa824c8d11dd75c44c19b359779
 ---
 
 # ユーザー一覧画面
@@ -19,7 +16,7 @@ sources_hash: ec55f2eb8f7b8f1739b6b02a0e66dfa5769cc0b56d3686ab1edc30c531c1b298
 
 ## 表示の条件
 
-- `users:read` を持つ利用者だけ。権限がなければ URL を変えずに「アクセス権限がありません」(共通の [`AccessDeniedView`](../../../../platform/specs/lib/ui/feedback-views.md)) を出す ([ロールと権限](../../../../platform/specs/lib/common/roles-and-permissions.md))。画面には「アクセスを更新」([権限更新画面](./refresh.md)へ) と「再ログイン」(サインアウトへ) のボタンが付く
+- `users:read` を持つ利用者だけ。権限がなければ URL を変えずに「アクセス権限がありません」(共通の `AccessDeniedView` (`@nagiyu/ui`)) を出す (ロールと権限 (`@nagiyu/common`))。画面には「アクセスを更新」([権限更新画面](./refresh.md)へ) と「再ログイン」(サインアウトへ) のボタンが付く
 
 ## 表示するもの
 

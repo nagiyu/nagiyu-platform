@@ -5,11 +5,10 @@ sources:
   - infra/stock-tracker/lib/cloudwatch-alarms-stack.ts
   - services/stock-tracker/batch/src/forecast.ts
   - services/stock-tracker/batch/src/lib/error-reporter.ts
-  - libs/aws/src/lambda/scheduled-handler.ts
   - services/stock-tracker/core/src/forecast/constants.ts
   - services/stock-tracker/core/src/forecast/time.ts
   - services/stock-tracker/core/src/forecast/preprocessing.ts
-sources_hash: a9a946ce5c7134e206ebb35e41d0ad178d07d1a73e977190823cc65b7551921c
+sources_hash: 12aa4e8ce382f2d767e36a47213e0d90f7d9272a050891d31d853ce85fe4da2b
 ---
 
 # 確度算出バッチ (forecast)

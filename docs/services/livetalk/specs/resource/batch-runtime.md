@@ -33,7 +33,7 @@ sources_hash: ade4233f44b7361dacb1680e075b9256e4f6f56972256de237dc591b21ee12a3
 
 - 表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ、エラー履歴への書き込み) は、[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の既定値のまま
 - タグは、関数が `Service` を `livetalk` とし、スタックが `Component` を `livetalk-batch` とする
-- 関数の中の処理の骨格 (開始のログ、失敗の報告と投げ直し) は[定期実行 Lambda の骨格](../../../../platform/specs/lib/aws/scheduled-handler.md)にある
+- 関数の中の処理の骨格 (開始のログ、失敗の報告と投げ直し) は定期実行 Lambda の骨格 (`@nagiyu/aws`) にある
 
 ### スケジュール
 

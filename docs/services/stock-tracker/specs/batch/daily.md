@@ -4,9 +4,8 @@ sources:
   - infra/stock-tracker/lib/lambda-stack.ts
   - infra/stock-tracker/lib/cloudwatch-alarms-stack.ts
   - services/stock-tracker/batch/src/daily.ts
-  - libs/aws/src/lambda/scheduled-handler.ts
   - services/stock-tracker/core/src/repositories/dynamodb-alert.repository.ts
-sources_hash: 21c62f71ca7583796f273c2507bcab0c4a540e1b14f6ef6252e2f0f56375f4cb
+sources_hash: 388fb847183d75e5329025ea8c124524b5edcab210bc2bac6ea561b284b6a578
 ---
 
 # 日次バッチ (daily)

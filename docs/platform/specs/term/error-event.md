@@ -1,8 +1,5 @@
 ---
-sources:
-  - libs/common/src/error-event/types.ts
-  - libs/aws/src/error-events/mapper.ts
-sources_hash: c88520758918fa5371d843412123f380e4d2db033b7c3284cb519a5c2e6d9af5
+sources: []
 ---
 
 # ErrorEvent (エラーイベント)

@@ -2,8 +2,7 @@
 sources:
   - services/tools/src/app/url-encoder/UrlEncoderClient.tsx
   - services/tools/src/lib/url-encoder.ts
-  - libs/browser/src/clipboard.ts
-sources_hash: ad4de47fa80546cd555bad7cc937baa04a5c0fde28d3c971484c25eefdada49e
+sources_hash: cc2db5d5b3867594d0ec0d12bfcd1412a720b8a5c4023faabcc70204a91160bc
 ---
 
 # URL エンコーダー / デコーダー

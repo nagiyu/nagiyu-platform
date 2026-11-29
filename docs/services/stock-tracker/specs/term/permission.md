@@ -1,8 +1,5 @@
 ---
-sources:
-  - libs/common/src/auth/roles.ts
-  - libs/nextjs/src/auth.ts
-sources_hash: a5e54ead124c3735e24ea0a15fec96e63c6e2a4990bff8ebb298f45afd883788
+sources: []
 ---
 
 # 権限とロール

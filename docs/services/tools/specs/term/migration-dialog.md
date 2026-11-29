@@ -12,7 +12,7 @@ sources_hash: 0d68d9f5075a6c26b30c1453ab58e492aa36e6708883f7242bcfada52058db17
 ## 説明
 
 - 共通レイアウトに置かれていて、どの画面を最初に開いても出る
-- 出る条件は、ブラウザの `localStorage` に `tools-migration-dialog-shown` がないとき。ページを開いたあと、描画の次のタイミングで出る。`localStorage` を読めない環境では、値がないものとして扱うので出る (読み書きの扱いは [localStorage](../../../../platform/specs/lib/browser/local-storage.md))
+- 出る条件は、ブラウザの `localStorage` に `tools-migration-dialog-shown` がないとき。ページを開いたあと、描画の次のタイミングで出る。`localStorage` を読めない環境では、値がないものとして扱うので出る (読み書きの扱いは localStorage (`@nagiyu/browser`))
 - 内容
 
 | 部分 | 内容 |

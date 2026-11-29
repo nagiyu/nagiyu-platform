@@ -3,8 +3,7 @@ sources:
   - services/codec-converter/web/src/app/page.tsx
   - services/codec-converter/core/src/validation.ts
   - services/codec-converter/core/src/constants.ts
-  - libs/common/src/format/file-size.ts
-sources_hash: f1678f1e402f4f7cf44517ed283b2527480b2bda84eda3747f7efcaeab45a180
+sources_hash: 0735e8f6098832ce252d7d0f485932f8e3d5650152022e84ed438e4ed157c998
 ---
 
 # アップロード画面

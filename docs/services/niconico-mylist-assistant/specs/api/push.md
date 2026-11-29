@@ -18,14 +18,14 @@ sources_hash: 4602ea7ccf0468b12de46a7106e7ffa7a7a2acd5356262122605b2d373ac0e17
 
 ## 入力と出力
 
-- 二つのルートは、共通ライブラリの[Web Push のルート](../../../../platform/specs/lib/nextjs/push-routes.md)のとおりに動く。入力・出力・購読の検証 (`endpoint` の条件を含む) もそこにある
+- 二つのルートは、共通ライブラリの Web Push のルート (`@nagiyu/nextjs`) のとおりに動く。入力・出力・購読の検証 (`endpoint` の条件を含む) もそこにある
 - 公開鍵の取得は、ブラウザが購読を作るときに使う VAPID 公開鍵を返す。値は環境変数 `VAPID_PUBLIC_KEY`
 - 購読の情報は保存しない。受け取って検証し、ID を返すだけ (保存のフック `onSubscribe` を渡さない)
 - 権限 (ロール) は問わない。ログインしていれば呼べる (`requiredPermission` を渡さないので、403 は返らない)
 
 ## エラー
 
-形 C ([API のエラー応答](../term/api-error.md))。条件と応答は[Web Push のルート](../../../../platform/specs/lib/nextjs/push-routes.md)の表のとおり。
+形 C ([API のエラー応答](../term/api-error.md))。条件と応答は Web Push のルート (`@nagiyu/nextjs`) の表のとおり。
 
 - 500 を返す直前に、Admin へ報告する ([エラー通知の経路](../../../admin/specs/flow/error-notification.md))
 

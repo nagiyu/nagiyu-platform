@@ -14,7 +14,7 @@ sources_hash: 4ee3e91dcba4dcb67edd4b6b251ee9f63194303cb2651796a196f2869edb1536
 ## 入口
 
 - パスは `/refresh?callbackUrl=<戻る先>`。次のところから来る
-    - 各画面の「アクセス権限がありません」([共通の権限なしの画面](../../../../platform/specs/lib/ui/feedback-views.md)) の「アクセスを更新」
+    - 各画面の「アクセス権限がありません」(共通の権限なしの画面 (`@nagiyu/ui`)) の「アクセスを更新」
     - 決済を終えたあとのプラン画面 ([課金の経路](../flow/billing-entitlement.md))
 - ログインが要る (ミドルウェアが未ログインをサインインへ送る)
 

@@ -4,10 +4,7 @@ sources:
   - services/codec-converter/web/src/lib/constants/errors.ts
   - services/codec-converter/core/src/types.ts
   - services/codec-converter/core/src/format.ts
-  - libs/common/src/format/file-size.ts
-  - libs/common/src/format/jst.ts
-  - libs/common/src/constants/error-messages.ts
-sources_hash: d7f7fd81e228a5303b3e9407bc71433c01e3830f37501a99b81620a4be411a4d
+sources_hash: 1aae8b0632c43d16d429c69fbed8d27d9d3fd1cd6b80c5d5cdedf866a6da8041
 ---
 
 # ジョブ詳細画面

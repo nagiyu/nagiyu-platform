@@ -7,8 +7,7 @@ sources:
   - services/admin/web/src/components/notify/NotifyButton.tsx
   - services/admin/web/src/app/layout.tsx
   - services/admin/web/src/middleware.ts
-  - libs/react/src/hooks/usePushSubscription.ts
-sources_hash: 23eaf627723293f724d92f99815f3262fc7eefd983bfe5ed6ab1b1bf56c99025
+sources_hash: 29e1bca79a23465ff8a7f4a427c2afd31611fae4800f3599d06a5389e6821b1e
 ---
 
 # ダッシュボード画面
@@ -19,12 +18,12 @@ sources_hash: 23eaf627723293f724d92f99815f3262fc7eefd983bfe5ed6ab1b1bf56c99025
 
 - パスは `/dashboard`。`/` を開くと、ここへリダイレクトする
 - ヘッダーの「Admin」(ホームに戻るリンク) から来る
-- 未ログインのときは、ミドルウェアが Auth サービスのサインイン画面 (`/signin`) へリダイレクトし、ログイン後に戻る ([認証ミドルウェア](../../../../platform/specs/lib/nextjs/auth-middleware.md))。ログインしていても `users:read` がなければ、[権限なし画面](./forbidden.md) (`/forbidden`) へリダイレクトする。`SKIP_AUTH_CHECK` が `true` のときは、どちらもリダイレクトしない。ミドルウェアを通ったあとにセッションが取れなかったときも、画面自身が `/signin` へリダイレクトする (戻り先は付かない)。サインイン画面の場所の環境変数 (`NEXT_PUBLIC_AUTH_URL`、`NEXTAUTH_URL`) がどちらもなければ、相対の `/signin` へ移る
+- 未ログインのときは、ミドルウェアが Auth サービスのサインイン画面 (`/signin`) へリダイレクトし、ログイン後に戻る (認証ミドルウェア (`@nagiyu/nextjs`))。ログインしていても `users:read` がなければ、[権限なし画面](./forbidden.md) (`/forbidden`) へリダイレクトする。`SKIP_AUTH_CHECK` が `true` のときは、どちらもリダイレクトしない。ミドルウェアを通ったあとにセッションが取れなかったときも、画面自身が `/signin` へリダイレクトする (戻り先は付かない)。サインイン画面の場所の環境変数 (`NEXT_PUBLIC_AUTH_URL`、`NEXTAUTH_URL`) がどちらもなければ、相対の `/signin` へ移る
 
 ## 表示の条件
 
 - `users:read` を持つ利用者 (`admin` と `user-manager`) だけが開ける
-- カードは権限で出し分ける。判定は[ロールと権限](../../../../platform/specs/lib/common/roles-and-permissions.md)に従う ([権限とロール](../term/permission.md))
+- カードは権限で出し分ける。判定はロールと権限 (`@nagiyu/common`) に従う ([権限とロール](../term/permission.md))
     - 「通知設定」は `notifications:write` を持つときだけ
     - 「エラー履歴」は `errors:read` を持つときだけ
 
@@ -32,16 +31,16 @@ sources_hash: 23eaf627723293f724d92f99815f3262fc7eefd983bfe5ed6ab1b1bf56c99025
 
 | カード | 内容 | 出る条件 |
 |---|---|---|
-| ユーザー情報 | 名前 (Auth 側に名前がなく空のときは「未設定」)、メールアドレス、持っているロールの名前の札 ([ロールと権限の定義](../../../../platform/specs/lib/common/roles-and-permissions.md))。定義にないロール ID は ID のまま出す | 常に |
+| ユーザー情報 | 名前 (Auth 側に名前がなく空のときは「未設定」)、メールアドレス、持っているロールの名前の札 (ロールと権限の定義 (`@nagiyu/common`))。定義にないロール ID は ID のまま出す | 常に |
 | 認証ステータス | 「✓ Auth サービスとの SSO 連携が正常に動作しています」(固定の文言で、実際の状態は確かめていない) と、「JWT の有効期限: YYYY/MM/DD HH:mm」(JST、秒なし)。期限はセッションの有効期限で、Auth.js がセッションを読むたびに再署名する JWT の期限と同じ値 | 常に |
 | 通知設定 | このブラウザの通知の状態に応じた文とボタン (下の「状態」)。購読していないあいだは「通知を有効にする」、購読しているあいだは「このブラウザで通知は有効です」の文と「通知を無効にする」 | `notifications:write` |
 | エラー履歴 | 説明と、「エラー履歴を表示」のリンク | `errors:read` |
 
-- ヘッダーは「Admin」のタイトル (押すと `/` へ移り、ダッシュボードに戻る) とアカウントメニュー (ログアウト)。作りは[SessionHeader](../../../../platform/specs/lib/ui/session-header.md)にある。フッターはバージョン (環境変数 `APP_VERSION`、なければ `1.0.0`)、プライバシーポリシー、利用規約 ([Footer](../../../../platform/specs/lib/ui/footer.md))
+- ヘッダーは「Admin」のタイトル (押すと `/` へ移り、ダッシュボードに戻る) とアカウントメニュー (ログアウト)。作りは SessionHeader (`@nagiyu/ui`) にある。フッターはバージョン (環境変数 `APP_VERSION`、なければ `1.0.0`)、プライバシーポリシー、利用規約 (Footer (`@nagiyu/ui`))
 
 ## 状態
 
-- 通知設定カードは、このブラウザに購読があるかで出し分ける。判定はブラウザの Push 購読を読んで行う ([Push 購読の React 部品](../../../../platform/specs/lib/react/push-subscription.md))
+- 通知設定カードは、このブラウザに購読があるかで出し分ける。判定はブラウザの Push 購読を読んで行う (Push 購読の React 部品 (`@nagiyu/react`))
 
 | 状態 | 文 | ボタン |
 |---|---|---|
@@ -55,7 +54,7 @@ sources_hash: 23eaf627723293f724d92f99815f3262fc7eefd983bfe5ed6ab1b1bf56c99025
     - 有効化の成功は「通知を有効化しました」(成功の表示)。ボタンは「通知を無効にする」に変わる
     - 無効化の成功は「通知を無効化しました」(成功の表示)。ボタンは「通知を有効にする」に戻る
     - 無効化の失敗は「通知の無効化に失敗しました」(エラーの表示)。原因 (サーバーの削除が失敗した、ネットワークが切れたなど) によらず同じ文言で、ボタンは「通知を無効にする」のまま
-    - 失敗は、エラーの表示。文言は、購読の手続きが投げたエラーのメッセージをそのまま出す ([Web Push (ブラウザ側)](../../../../platform/specs/lib/browser/web-push.md)の失敗したとき)。ブラウザが対応していないなら「このブラウザはプッシュ通知に対応していません」、拒否されたなら「通知が拒否されました。ブラウザ設定から通知を許可してください」、公開鍵の取得が失敗したなら「VAPID公開鍵の取得に失敗しました」、登録 API の失敗なら「サブスクリプションの登録に失敗しました」など。`Error` でない値が投げられても、hook が `Error` に包んで投げ直す ([Push 購読の React 部品](../../../../platform/specs/lib/react/push-subscription.md))ので、その値の文字列がそのまま出る。画面の既定の文言「通知設定中にエラーが発生しました」は出ない
+    - 失敗は、エラーの表示。文言は、購読の手続きが投げたエラーのメッセージをそのまま出す (Web Push (ブラウザ側) (`@nagiyu/browser`) の失敗したとき)。ブラウザが対応していないなら「このブラウザはプッシュ通知に対応していません」、拒否されたなら「通知が拒否されました。ブラウザ設定から通知を許可してください」、公開鍵の取得が失敗したなら「VAPID公開鍵の取得に失敗しました」、登録 API の失敗なら「サブスクリプションの登録に失敗しました」など。`Error` でない値が投げられても、hook が `Error` に包んで投げ直す (Push 購読の React 部品 (`@nagiyu/react`))ので、その値の文字列がそのまま出る。画面の既定の文言「通知設定中にエラーが発生しました」は出ない
 - 押すたびに、前の結果は消える
 
 ## 操作

@@ -5,8 +5,7 @@ sources:
   - services/auth/core/src/billing/stripe-client.ts
   - services/auth/web/src/app/api/billing/webhook/route.ts
   - services/auth/web/src/lib/plans.ts
-  - libs/common/src/auth/roles.ts
-sources_hash: 9905eac7af1fff2c408c66d3010821e476b2ca1169f239babcb46652e947a498
+sources_hash: aa934d6e05f3f60a690d34faffe08a4d5bcfaa12243aa372521ba8c5678f34d9
 ---
 
 # Stripe

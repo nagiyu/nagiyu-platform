@@ -14,9 +14,7 @@ sources:
   - services/quick-clip/core/src/libs/batch-job-input.ts
   - services/quick-clip/core/src/libs/job-definition-selector.ts
   - services/quick-clip/core/src/libs/usage.service.ts
-  - libs/nextjs/src/request-body.ts
-  - libs/common/src/constants/error-messages.ts
-sources_hash: c99dd7601ec635d1f879a539277fd98bc63fa58e38da29b546872f08233b1155
+sources_hash: 50bb08b6cfa412b269cd990864b69e5f7006059333e50db919d1d6ae9ead2d48
 ---
 
 # ジョブ API

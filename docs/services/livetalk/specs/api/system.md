@@ -2,8 +2,7 @@
 sources:
   - services/livetalk/web/src/app/api/health/route.ts
   - services/livetalk/web/src/app/api/auth/[...nextauth]/route.ts
-  - libs/nextjs/src/session.ts
-sources_hash: c0bb93ce0b444677442670375fc10f6949b38e9d07283fb2d769d42b15e1c380
+sources_hash: 4333ced354206039193834b9580f573d1c492ec39e5065aa74292c2ec185e952
 ---
 
 # システム系の API

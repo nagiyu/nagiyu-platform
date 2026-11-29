@@ -3,9 +3,7 @@ sources:
   - services/stock-tracker/web/app/api/health/route.ts
   - services/stock-tracker/web/app/api/auth/[...nextauth]/route.ts
   - services/stock-tracker/web/app/api/test/reset/route.ts
-  - libs/nextjs/src/health.ts
-  - libs/nextjs/src/session.ts
-sources_hash: 3f2d7f8f034b62e289335787e5ffe90ee5bc32fc96826bdaad311253768e1cb1
+sources_hash: adc95bdb06f7399ad8c1c73771ef0176a97736e2659aa32bc3bd502add2e5377
 ---
 
 # システム系の API

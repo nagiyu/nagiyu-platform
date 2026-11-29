@@ -1,9 +1,7 @@
 ---
 sources:
   - services/auth/web/src/lib/auth/auth.ts
-  - libs/nextjs/src/auth-config.ts
-  - libs/common/src/auth/role-grants.ts
-sources_hash: f088a5d1d9f3e4cff088edb670379dceb5e0dc1bd549be6eeee30502d7519163
+sources_hash: 723a61ebcd66afb2cb90a0a78d0e356dc989ed8a091e5991c7348c147305d7b5
 ---
 
 # セッションのロール
@@ -12,13 +10,13 @@ sources_hash: f088a5d1d9f3e4cff088edb670379dceb5e0dc1bd549be6eeee30502d7519163
 
 ## 説明
 
-- ログイン時に、手動ロールと有効な[課金の権利](./role-grant.md)のロールを合わせて入れる (権利の期限は、この算出のときだけ判定する。算出は[課金の権利 (共通ライブラリ)](../../../../platform/specs/lib/common/role-grants.md)にある)
+- ログイン時に、手動ロールと有効な[課金の権利](./role-grant.md)のロールを合わせて入れる (権利の期限は、この算出のときだけ判定する。算出は課金の権利 (`@nagiyu/common`) にある)
 - Auth がセッションを読むとき、次のどれかで DB から読み直す
     - 前回の取得から 5 分を過ぎている
     - `/refresh` が更新を起こした ([権限更新画面](../screen/refresh.md))
 - 読み直したとき、ユーザーが DB にいなければロールを空にする。DB の読み取りが失敗したときは、今のロールを残して Admin のエラー履歴へ報告する
 - Auth 以外のサービスは、JWT を読むだけで DB を読み直さない。ロールの変更や権利の期限切れは、利用者が Auth を通る (再ログインや `/refresh`) まで、そのサービスに届かないことがある
-- セッションの有効期間は 30 日 ([NextAuth の設定](../../../../platform/specs/lib/nextjs/auth-config.md))
+- セッションの有効期間は 30 日 (NextAuth の設定 (`@nagiyu/nextjs`))
 
 ## 理由
 

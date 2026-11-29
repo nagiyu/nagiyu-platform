@@ -7,11 +7,8 @@ sources:
   - services/codec-converter/web/src/app/error.tsx
   - services/codec-converter/web/src/app/global-error.tsx
   - services/codec-converter/batch/src/index.ts
-  - libs/nextjs/src/error-reporting.ts
-  - libs/aws/src/error-events/report.ts
-  - libs/aws/src/error-events/with-error-reporting.ts
   - infra/codec-converter/lib/codec-converter-stack.ts
-sources_hash: 5667c2218f03dbc2f4a00a525fa1993da5b1dd105b9fc7d41f74169de85d4375
+sources_hash: 527694ba70a6ce798f9d64fd0220932ee4952887eaa669112d0b302336256804
 ---
 
 # エラー報告の経路

@@ -7,13 +7,10 @@ sources:
   - services/auth/web/src/lib/role-grant-editing.ts
   - services/auth/web/src/lib/stripe-customer-client.ts
   - services/auth/web/src/lib/user-roles-client.ts
-  - libs/common/src/auth/roles.ts
-  - libs/common/src/auth/permissions.ts
   - services/auth/web/src/lib/stripe-customer-unlink.ts
   - services/auth/web/src/app/api/users/[userId]/stripe-customer/route.ts
   - services/auth/web/src/lib/manual-roles.ts
-  - libs/common/src/auth/role-grants.ts
-sources_hash: 52871a83377f00a04fe36018246d525edee02c02fd1431b2885f99b76014e0c2
+sources_hash: 079ed9a19353f0ba877559aa565838c1a42393d3ffcea9fdb7893332f0139365
 ---
 
 # ユーザー編集画面
@@ -27,7 +24,7 @@ sources_hash: 52871a83377f00a04fe36018246d525edee02c02fd1431b2885f99b76014e0c2
 
 ## 表示の条件
 
-- `roles:assign` を持つ利用者だけ。権限がなければ URL を変えずに「アクセス権限がありません」を出し、ユーザーは読まない ([ロールと権限](../../../../platform/specs/lib/common/roles-and-permissions.md))。`users:read` だけでは開けない
+- `roles:assign` を持つ利用者だけ。権限がなければ URL を変えずに「アクセス権限がありません」を出し、ユーザーは読まない (ロールと権限 (`@nagiyu/common`))。`users:read` だけでは開けない
 
 ## 表示するもの
 

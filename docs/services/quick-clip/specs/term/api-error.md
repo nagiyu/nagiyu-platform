@@ -1,9 +1,7 @@
 ---
 sources:
   - services/quick-clip/web/src/lib/api-error-reporting.ts
-  - libs/nextjs/src/request-body.ts
-  - libs/common/src/constants/error-messages.ts
-sources_hash: eb2050353607363bb699e1c4a6f7e95eed08c4e555e84120cc7919f1f96553a4
+sources_hash: dc48b93022f9a4b63845d5b9c18d8954d229914801de389a756d2a2de49461cb
 ---
 
 # API のエラー応答
@@ -13,7 +11,7 @@ Quick Clip の API が失敗したときに返す形と、想定外の例外を 
 ## 説明
 
 - 本文は `{ error: <コード>, message: <日本語の説明> }`。各 API の仕様のエラー表の「コード」は `error` の値
-- 本文を読む API (ジョブ作成、アップロードの完了と中断、見どころの更新) は、本文が JSON のオブジェクトでない (壊れた JSON、空、配列など) ものを、入力の誤りとして 400 `INVALID_REQUEST` にする ([リクエストボディの読み取り](../../../../platform/specs/lib/nextjs/request-body.md))
+- 本文を読む API (ジョブ作成、アップロードの完了と中断、見どころの更新) は、本文が JSON のオブジェクトでない (壊れた JSON、空、配列など) ものを、入力の誤りとして 400 `INVALID_REQUEST` にする (リクエストボディの読み取り (`@nagiyu/nextjs`))
 
 | 失敗の種類 | 状態 | `error` | `message` |
 |---|---|---|---|
@@ -23,6 +21,6 @@ Quick Clip の API が失敗したときに返す形と、想定外の例外を 
 | 想定外の例外 | 500 | `INTERNAL_SERVER_ERROR` | API ごとに決めた文 (各 API の仕様にある) |
 
 - 想定外の例外は、ルートの入口で受けて 500 にする。例外の内容は本文に出さず、コンソールのログに残す
-- 入口で受けた例外を 500 にするときは、Admin へ報告する。報告する条件、`context` の中身、書き込みに失敗したときの扱いは、[API ルートのエラー報告](../../../../platform/specs/lib/nextjs/api-error-reporting.md)と[エラーの報告](../../../../platform/specs/lib/aws/error-reporting.md)にある。Quick Clip が決めるのは、`serviceId` (`quick-clip`)、題名 (API ごと。「Web API: 見どころ更新エラー」など)、500 の `message` (API ごと)
+- 入口で受けた例外を 500 にするときは、Admin へ報告する。報告する条件、`context` の中身、書き込みに失敗したときの扱いは、API ルートのエラー報告 (`@nagiyu/nextjs`) とエラーの報告 (`@nagiyu/aws`) にある。Quick Clip が決めるのは、`serviceId` (`quick-clip`)、題名 (API ごと。「Web API: 見どころ更新エラー」など)、500 の `message` (API ごと)
 - 例外を握って処理を続ける箇所は、例外が入口に届かないので、その場で報告する。報告から通知までの経路は[エラー通知の経路](../../../admin/specs/flow/error-notification.md)にある
 - 例外: `GET /api/jobs/{jobId}` は、この仕組みを使わず、どんな例外でも 404 `JOB_NOT_FOUND` を返す。報告もしない ([ジョブ API](../api/jobs.md))

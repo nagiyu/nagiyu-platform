@@ -21,10 +21,10 @@ sources_hash: 56048bb4f87e91c04e72cfc22f6309e760ca756df8bf24a5b08e1e221be64335
 
 ## 入力と出力
 
-- 死活確認は[ヘルスチェックのルート](../../../../platform/specs/lib/nextjs/health-route.md)で、`service` は `admin`。`version` は環境変数 `APP_VERSION`、なければ `1.0.0`
+- 死活確認はヘルスチェックのルート (`@nagiyu/nextjs`) で、`service` は `admin`。`version` は環境変数 `APP_VERSION`、なければ `1.0.0`
 - 認証は next-auth の GET だけを公開する。POST は公開しないので、`/api/auth/signout` への直接の POST は受け付けず、サインアウトは Auth サービスの URL へ遷移して行う
-- Admin には認証の提供元 (プロバイダー) がなく、Auth サービスが発行した JWT を検証するだけ。セッションと Cookie の設定は[NextAuth の設定](../../../../platform/specs/lib/nextjs/auth-config.md)の、ログインを別のサービスに任せる側のもの
-- 環境変数 `SKIP_AUTH_CHECK` が `true` のテスト用の設定では、`/api/auth/session` が認証せずにテスト用のセッションを返す。解決の規則は[セッション取得とテストセッション](../../../../platform/specs/lib/nextjs/session.md)にある
+- Admin には認証の提供元 (プロバイダー) がなく、Auth サービスが発行した JWT を検証するだけ。セッションと Cookie の設定は NextAuth の設定 (`@nagiyu/nextjs`) の、ログインを別のサービスに任せる側のもの
+- 環境変数 `SKIP_AUTH_CHECK` が `true` のテスト用の設定では、`/api/auth/session` が認証せずにテスト用のセッションを返す。解決の規則はセッション取得とテストセッション (`@nagiyu/nextjs`) にある
     - Admin の既定のロールは `admin`
     - サーバー側のセッションの取得 (`getSession`) も同じ既定ロールと規則を使うので、画面の中でロールの見え方が食い違わない
 

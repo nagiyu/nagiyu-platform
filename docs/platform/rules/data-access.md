@@ -4,7 +4,7 @@ sources: []
 
 # データアクセスの規約
 
-DynamoDB を使うサービスで、データアクセス層とテーブルを設計するときの規則と、その理由。部品の振る舞いは `docs/platform/specs/lib/aws/` の仕様にある。強制している設定ファイルはなく、レビューで守らせるため、出典は持たない。
+DynamoDB を使うサービスで、データアクセス層とテーブルを設計するときの規則と、その理由。部品の振る舞いは `@nagiyu/aws` の仕様にある。強制している設定ファイルはなく、レビューで守らせるため、出典は持たない。
 
 ## 抽象化の方針
 
@@ -24,13 +24,13 @@ DynamoDB を使うサービスで、データアクセス層とテーブルを�
 
 ### ページ位置は不透明トークンの文字列で受け渡し、Repository の外にキーを持ち出さない
 
-キーのオブジェクトで受け渡すと、API 層と InMemory 実装の間で形式の変換が往復し、トークンにした意味がなくなる。トークンの仕様は [ページネーション](../specs/lib/aws/pagination.md) にある。
+キーのオブジェクトで受け渡すと、API 層と InMemory 実装の間で形式の変換が往復し、トークンにした意味がなくなる。トークンの仕様は ページネーション (`@nagiyu/aws`) にある。
 
 ## テーブルの設計
 
 ### サービスごとに 1 つのテーブルを持ち、複数のエンティティを混在させる (Single Table)
 
-PK / SK は `ENTITY#id` の形にする (例: `USER#123`)。GSI のキー属性は `GSI1PK` / `GSI1SK` のように番号つきで名付ける。テーブルのキー属性は `PK` / `SK` にする。InMemory 側でこの形を再現するのが [InMemorySingleTableStore](../specs/lib/aws/in-memory-single-table-store.md) である。
+PK / SK は `ENTITY#id` の形にする (例: `USER#123`)。GSI のキー属性は `GSI1PK` / `GSI1SK` のように番号つきで名付ける。テーブルのキー属性は `PK` / `SK` にする。InMemory 側でこの形を再現するのが InMemorySingleTableStore (`@nagiyu/aws`) である。
 
 例外がある。サービスのテーブルではなく、全サービスが書き Admin が読む共有のエラーイベントのテーブル (`infra/shared` が持つ) は、サービスごとの 1 つのテーブルの外にある ([エラーイベントのテーブル](../specs/data/error-events.md))。そのほか、キーの形の例外は次のとおり。
 
@@ -66,11 +66,11 @@ GSI を使う一覧などの独自のクエリは、各 Repository が DocumentC
 | 部品 | 責務 | 仕様 |
 |---|---|---|
 | Entity | ビジネスロジックで扱うドメインオブジェクト。DynamoDB 固有の属性を持たない | |
-| Mapper | Entity と Item の相互変換。キーの組み立て、Type と GSI 属性の付与、保存形式への変換、読み出し時の検証 | [EntityMapper](../specs/lib/aws/entity-mapper.md) |
-| EntityStore | 単一アイテムの get / create / put / update / delete。条件付き書き込み、エラー変換、`UpdatedAt` の管理、旧属性名の削除 | [EntityStore](../specs/lib/aws/entity-store.md) |
+| Mapper | Entity と Item の相互変換。キーの組み立て、Type と GSI 属性の付与、保存形式への変換、読み出し時の検証 | EntityMapper (`@nagiyu/aws`) |
+| EntityStore | 単一アイテムの get / create / put / update / delete。条件付き書き込み、エラー変換、`UpdatedAt` の管理、旧属性名の削除 | EntityStore (`@nagiyu/aws`) |
 | Repository Interface | ビジネスキーでの CRUD と、意味のある名前のクエリ。DynamoDB の詳細を含めない | |
 | Repository 実装 | DynamoDB 版と InMemory 版。同じ Mapper と同じ EntityStore の振る舞いを使い、同じエラーを投げる | |
-| InMemorySingleTableStore | Single Table をインメモリで再現する共通ストア | [InMemorySingleTableStore](../specs/lib/aws/in-memory-single-table-store.md) |
+| InMemorySingleTableStore | Single Table をインメモリで再現する共通ストア | InMemorySingleTableStore (`@nagiyu/aws`) |
 
 ## 標準の書き方
 
@@ -113,11 +113,11 @@ DynamoDB に保存する属性名は PascalCase にする (`UserID`、`CreatedAt
 
 保存用の属性名ではなく、Entity の部分 (camelCase) を渡す。値が `undefined` の項目は変更せず、`null` の項目は属性を削除する。保存用の属性名・形式への変換は Mapper が担う。キー属性は update で変えられない。
 
-呼び出し側に保存用の属性名を書かせると、属性名の打ち間違いが黙って新しい属性を作り、ミリ秒と秒の取り違えも防げない。変換を Mapper に集約する方針を update にも通す。update の変更の扱い (必須項目への `null`・作成後に変えられない項目・キーから作る属性) は全 Mapper で揃える。詳細は [EntityMapper](../specs/lib/aws/entity-mapper.md) にある。
+呼び出し側に保存用の属性名を書かせると、属性名の打ち間違いが黙って新しい属性を作り、ミリ秒と秒の取り違えも防げない。変換を Mapper に集約する方針を update にも通す。update の変更の扱い (必須項目への `null`・作成後に変えられない項目・キーから作る属性) は全 Mapper で揃える。詳細は EntityMapper (`@nagiyu/aws`) にある。
 
 ### Repository のエラーは `RepositoryError` の派生で表す
 
-素の `Error` や、メッセージ文字列で判定させる形は使わない。操作ごとの振る舞いは [EntityStore](../specs/lib/aws/entity-store.md) にある。
+素の `Error` や、メッセージ文字列で判定させる形は使わない。操作ごとの振る舞いは EntityStore (`@nagiyu/aws`) にある。
 
 update は書き込んだあと、更新後のアイテムを Mapper で Entity に変換して返す。そのため、読めないアイテムに対する update は、書き込みが成功したあとで `InvalidEntityDataError` になる。呼び出し側はこのエラーを握りつぶさず、エラーとして扱う。壊れたアイテムの無効化などで、書き込みは済んでいても、読めないデータが残っていることを知らせるため。
 
@@ -127,7 +127,7 @@ update は書き込んだあと、更新後のアイテムを Mapper で Entity 
 
 ### Repository はサービスの core に置いた生成の口から得る
 
-各サービスの core に、`@nagiyu/aws` の `registerDynamoRepositories` で Repository を登録した生成の口 (`createXxxRepository()`) を置く。registry の `keyPrefix` にはサービス ID を付ける。web・batch・Lambda は DynamoDB 実装や InMemory 実装を直接 `new` せず、この口から得る。使い方は [Repository の registry](../specs/lib/aws/repository-registry.md) にある。
+各サービスの core に、`@nagiyu/aws` の `registerDynamoRepositories` で Repository を登録した生成の口 (`createXxxRepository()`) を置く。registry の `keyPrefix` にはサービス ID を付ける。web・batch・Lambda は DynamoDB 実装や InMemory 実装を直接 `new` せず、この口から得る。使い方は Repository の registry (`@nagiyu/aws`) にある。
 
 - `USE_IN_MEMORY_DB` による実装の切り替えと、共有ストアの受け渡しを 1 か所に集めるため。呼び出し側が DynamoDB 実装を直接 `new` すると、そのサービスは InMemory に切り替えられない。
 - 生成の口を web に置くと、batch や Lambda から使えず、そちらで直接 `new` することになる。core なら web・batch・Lambda のどれからも同じ口を使える。

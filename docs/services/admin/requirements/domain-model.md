@@ -11,7 +11,7 @@ sources: []
 | 概念 | 意味 |
 |---|---|
 | 運用者 | Admin を使う管理者。`admin` ロールを持つ |
-| ロールと権限 | 運用者に付く役割と、その役割が持つ操作の許可。Admin は、権限で使える機能を分ける ([権限とロール](../specs/term/permission.md)、[ロールと権限の定義](../../../platform/specs/lib/common/roles-and-permissions.md)) |
+| ロールと権限 | 運用者に付く役割と、その役割が持つ操作の許可。Admin は、権限で使える機能を分ける ([権限とロール](../specs/term/permission.md)、ロールと権限の定義 (`@nagiyu/common`)) |
 | エラー | プラットフォーム上で起きた失敗の 1 件の記録 (ErrorEvent)。一定期間で消える ([ErrorEvent](../../../platform/specs/term/error-event.md)) |
 | 失敗の信号 | エラーを作るきっかけ。アプリの報告、CloudWatch Alarm、AWS Batch のジョブ失敗の 3 つがある |
 | 通知の購読 | 運用者の端末が、Push 通知を受け取るために登録するもの ([Push 購読](../specs/term/push-subscription.md)) |

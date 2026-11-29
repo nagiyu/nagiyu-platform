@@ -46,7 +46,7 @@ flowchart TD
 | ⑤ | 題名は `title`、本文は `message` (空なら「エラー通知を受信しました」)、アイコンは `/icon-192x192.png`。このファイルは `services/admin/web/public/` になく、Admin には今ない。`data` に `url`、`eventId`、`tag` (`eventId` と同じ値) を入れる |
 | ⑥ | 通知の `data.url` は `{APP_URL}/errors/{eventId}?at={発生時刻のミリ秒}&serviceId={serviceId}` ([エラー詳細のキー](../term/error-event-key.md))。購読がなければ何も送らない |
 
-- 送り方と、無効な購読 (購読の失効、許可されない `endpoint`) の判定は [Web Push](../../../../platform/specs/lib/common/web-push.md) にある。無効と分かった購読は、送ったあとに削除する。削除に失敗しても、警告ログに残して続ける。それ以外の送信の失敗も、警告ログに残して次の購読へ進む
+- 送り方と、無効な購読 (購読の失効、許可されない `endpoint`) の判定は Web Push (`@nagiyu/common`) にある。無効と分かった購読は、送ったあとに削除する。削除に失敗しても、警告ログに残して続ける。それ以外の送信の失敗も、警告ログに残して次の購読へ進む
 - `notified` は、通知の中身を作って送りに行った件数で、購読が 0 件でも数える
 - 戻り値は `{ notified, skipped }`
 

@@ -3,9 +3,7 @@ sources:
   - services/share-together/web/src/app/api/health/route.ts
   - services/share-together/web/src/app/api/auth/[...nextauth]/route.ts
   - services/share-together/web/src/app/api/test/reset/route.ts
-  - libs/nextjs/src/health.ts
-  - libs/nextjs/src/session.ts
-sources_hash: 9731791da53c82fbd1cd41c91637215c4baa4331be80deb1dfeb196ad89eda22
+sources_hash: c8868bb77cb5470bdd7758474c57c69ee3038900fc3874ff411492825208d900
 ---
 
 # システム系の API

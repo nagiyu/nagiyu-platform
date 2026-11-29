@@ -1,15 +1,12 @@
 ---
 sources:
-  - libs/common/src/auth/roles.ts
-  - libs/nextjs/src/auth.ts
-  - libs/nextjs/src/middleware.ts
   - services/livetalk/web/src/middleware.ts
-sources_hash: 9f041c69e7d0bc4a7e58671649767d90a80c5bc1a4ee0fc5262f78b5d91531b1
+sources_hash: 8445cf86b933996932093c4260176c97f4f509232f416aad48331b9fca73f60c
 ---
 
 # 権限とロール
 
-リブトークは、ログインしていれば誰でも使える。管理者向けの機能だけを、ログインした利用者のロールが持つ権限 `livetalk:admin` で分ける。ロールの定義は[ロールと権限の定義](../../../../platform/specs/lib/common/roles-and-permissions.md)にある。
+リブトークは、ログインしていれば誰でも使える。管理者向けの機能だけを、ログインした利用者のロールが持つ権限 `livetalk:admin` で分ける。ロールの定義はロールと権限の定義 (`@nagiyu/common`) にある。
 
 ## 説明
 

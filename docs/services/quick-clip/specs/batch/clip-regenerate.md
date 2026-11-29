@@ -3,9 +3,7 @@ sources:
   - services/quick-clip/lambda/clip/src/handler.ts
   - infra/quick-clip/lib/lambda-stack.ts
   - infra/quick-clip/lib/monitoring-stack.ts
-  - libs/aws/src/error-events/with-error-reporting.ts
-  - libs/aws/src/error-events/report.ts
-sources_hash: 9dc158bcb979a6b0def552b9076eb57e34d5c3155dfc1ff5e3b15eda64dd0a78
+sources_hash: ce45c8521a38b04017c7d17e7744fc92565196a8a4ff4eaa881317c521a1cbb3
 ---
 
 # クリップ再生成 (clip-regenerate)
@@ -52,7 +50,7 @@ flowchart TD
 - 再試行しないので、失敗した見どころは `FAILED` のまま残る。利用者が画面のリトライを押すまで、変わらない ([見どころ API](../api/highlights.md))
 - Lambda が強制終了されるとこの処理は走らず、`GENERATING` のまま残る。見どころ確認画面が一覧を取る前に呼ぶ復旧の API が、360 秒を過ぎたものを `FAILED` にする ([見どころとクリップの状態](../term/highlight.md)、[見どころ API](../api/highlights.md))
 - Lambda の失敗を拾う CloudWatch Alarm や EventBridge のルールは、quick-clip のインフラには定義されていない。報告できるのは、アプリが例外を受けられたときだけ
-- 報告の書き込みに失敗したときの扱いは[エラーの報告](../../../../platform/specs/lib/aws/error-reporting.md)にある
+- 報告の書き込みに失敗したときの扱いはエラーの報告 (`@nagiyu/aws`) にある
 
 ## つながり
 

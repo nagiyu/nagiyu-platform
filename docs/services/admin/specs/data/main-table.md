@@ -4,9 +4,7 @@ sources:
   - services/admin/core/src/notify/subscription-mapper.ts
   - services/admin/core/src/notify/subscription-repository.ts
   - services/admin/core/src/notify/subscription-types.ts
-  - libs/aws/src/dynamodb/store/dynamodb-entity-store.ts
-  - libs/common/src/push-subscription/subscription-id.ts
-sources_hash: a49183489201698a61520fc24d9175290639073a664ae862066c0c04adc30e17
+sources_hash: 88faaf7d25564df813277e4dc21e157ec9f65d413d556dd626b2df4b49049f83
 ---
 
 # Admin のテーブル

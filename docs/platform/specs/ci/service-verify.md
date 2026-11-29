@@ -157,11 +157,11 @@ Fast と Full という名前の仕組みが 1 か所にあるのではなく、
 | ユニットテスト | `test` | `test:coverage` (持つワークスペース) | `reusable-service-verify.yml` の `check` |
 | 契約テスト、ビルド確認、Docker のビルド確認、infra の検証 | 同じ | 同じ | 出し分けなし |
 | PR コメントの見出し | `Fast Verification` | `Full Verification` | `report.js`。`fast-full` を渡したときだけ |
-| ライブラリのカバレッジ | 流す | 流す | 区別なし ([ライブラリの PR 検証](./lib-verify.md)) |
+| `libs/ui` のカバレッジ | 流す | 流す | 区別なし ([libs/ui の PR 検証](./lib-verify.md)) |
 | リポジトリ全体の lint と書式 | 流れない | 流れる | [全体の lint と format の検査](./all-verify.md) (`develop` と `master` 向けだけ) |
 | 未実装の文書の禁止 | 許す | 禁止 | [docs の検査と公開](./docs.md) (`develop` と `master` 向けで禁止) |
 
-`master` 向けの PR (リリース) では、サービス・ライブラリ・infra の verify は走らない。走るのは [全体の lint と format の検査](./all-verify.md)、[docs の検査と公開](./docs.md)、[Node のメジャー版の一致の検査](./node-version-verify.md)、[workflow の paths の漏れの検査](./workflow-paths-verify.md) だけである。
+`master` 向けの PR (リリース) では、サービス・`libs/ui`・infra の verify は走らない。走るのは [全体の lint と format の検査](./all-verify.md)、[docs の検査と公開](./docs.md)、[Node のメジャー版の一致の検査](./node-version-verify.md)、[workflow の paths の漏れの検査](./workflow-paths-verify.md) だけである。
 
 ## 失敗したとき
 

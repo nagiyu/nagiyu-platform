@@ -2,9 +2,7 @@
 sources:
   - services/livetalk/web/src/app/api/push/subscribe/route.ts
   - services/livetalk/web/src/app/api/push/vapid-public-key/route.ts
-  - libs/nextjs/src/push.ts
-  - libs/common/src/push-subscription/endpoint.ts
-sources_hash: 9f5846f185e4b6f543c5815cd339d0d98b0ea14413371c5d7aba685f477b3228
+sources_hash: e42fa2abf3ef3cdc706be183b6e944d6336c90c12aec025241a202737c4e38b8
 ---
 
 # Push 購読の API

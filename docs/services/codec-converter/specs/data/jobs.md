@@ -8,10 +8,7 @@ sources:
   - services/codec-converter/batch/src/index.ts
   - services/codec-converter/web/src/app/api/jobs/route.ts
   - services/codec-converter/web/src/app/api/jobs/[jobId]/route.ts
-  - libs/aws/src/dynamodb/validators.ts
-  - libs/aws/src/dynamodb/store/dynamodb-entity-store.ts
-  - libs/aws/src/dynamodb/store/entity-store-support.ts
-sources_hash: 0fd219025b5814f591fcb266c432b9d7be344774e59fb4b7076072ae3471649f
+sources_hash: f95c0ad2df9f6d18a1715257baa9d689062f4e3266ed7f5334c88e303be176c0
 ---
 
 # ジョブのテーブル

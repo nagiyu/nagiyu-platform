@@ -20,7 +20,7 @@ sources_hash: ce7e37d89289a71be1f09989b64811c2060cfe8336cd431c254b3448627062ac
 
 ## 入力と出力
 
-- 入力は SNS が HTTPS で送るメッセージ (JSON のオブジェクト。読み方は[リクエストボディの読み取り](../../../../platform/specs/lib/nextjs/request-body.md))。`Type` は `SubscriptionConfirmation`、`Notification`、`UnsubscribeConfirmation` のいずれか
+- 入力は SNS が HTTPS で送るメッセージ (JSON のオブジェクト。読み方はリクエストボディの読み取り (`@nagiyu/nextjs`))。`Type` は `SubscriptionConfirmation`、`Notification`、`UnsubscribeConfirmation` のいずれか
 - 受け付ける順に判定する
     1. 本文が JSON のオブジェクトであること
     2. SNS の署名が正しいこと

@@ -3,9 +3,7 @@ sources:
   - services/quick-clip/lambda/zip/src/handler.ts
   - infra/quick-clip/lib/lambda-stack.ts
   - infra/quick-clip/lib/monitoring-stack.ts
-  - libs/aws/src/error-events/with-error-reporting.ts
-  - libs/aws/src/error-events/report.ts
-sources_hash: a53be08a6435ee6c703b753bcd7ef3adf49829115924ee8f4a39c42d37260338
+sources_hash: 52e5d79e4cfb8d8b48387e7745d284c2bbf41dae2878d808272a110138ca9476
 ---
 
 # ZIP 生成 (zip-generate)
@@ -46,7 +44,7 @@ flowchart TD
 - ZIP は作られず、ジョブにも失敗の印は残らない。[ダウンロード API](../api/download.md) の取得は `PROCESSING` を返し続ける。画面は 300 秒で待つのをやめて、エラーを出す ([見どころ確認画面](../screen/highlights.md))
 - 前の ZIP は、API が開始のときに消す ([ダウンロード API](../api/download.md))
 - Lambda の失敗を拾う CloudWatch Alarm や EventBridge のルールは、quick-clip のインフラには定義されていない。報告できるのは、アプリが例外を受けられたときだけ
-- 報告の書き込みに失敗したときの扱いは[エラーの報告](../../../../platform/specs/lib/aws/error-reporting.md)にある
+- 報告の書き込みに失敗したときの扱いはエラーの報告 (`@nagiyu/aws`) にある
 
 ## つながり
 
