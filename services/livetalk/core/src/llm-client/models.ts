@@ -35,7 +35,7 @@ export const LLM_MODELS = {
  * dev 環境での実測（251 呼び出し、Issue #3780 Step 2）にもとづき、用途ごとに reasoning の
  * かけ方を変える。値は openai を import している client 側（openai-client.ts 等）で
  * `ReasoningEffort` 型と突き合わせる。このファイル自体には openai の型依存を持ち込まない
- * （`libs/common` 同様、このファイルは openai SDK を import しない方針）。
+ * （`@nagiyu/common` 同様、このファイルは openai SDK を import しない方針）。
  *
  * 一元管理しているのはあくまで livetalk の 4 用途（conversation / summarize / classify /
  * research）のみ。emotion-scoring（quick-clip）・stock-analysis（stock-tracker）の effort は
