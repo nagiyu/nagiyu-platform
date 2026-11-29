@@ -76,7 +76,11 @@ master に入れた変更は develop にも入れる。リリースは `develop`
 
 ### dev 環境で確かめる前に、自分の資材が載っているかを確かめる
 
-dev 環境は複数の integration と develop で共有しており、最後にデプロイしたものが残る。同じサービスに別の integration が push されると、自分の資材は上書きされる。さらに、デプロイの順番待ちは 1 つしか持てないため、待っているデプロイは後の push に取り消される。そのため、反映確認と動作確認の前に、デプロイが成功し、自分の資材が載っていることを確かめる。同じサービスへ同時に push する対応は並べず、1 本ずつ進める。進め方は milestone-conductor スキル (`.claude/skills/milestone-conductor/SKILL.md`) にある。
+dev 環境は複数の integration と develop で共有しており、最後にデプロイしたものが残る。同じサービスに別の integration が push されると、自分の資材は上書きされる。さらに、デプロイの順番待ちは 1 つしか持てないため、待っているデプロイは後の push に取り消される。そのため、反映確認と動作確認の前に、デプロイが成功し、自分の資材が載っていることを確かめる。同じサービスへ同時に push する対応は並べず、1 本ずつ進める。
+
+push で走るデプロイは、自分の差分ではなく、その push に含まれる変更の全体で決まる。develop を取り込んでから integration へ push すると、取り込んだ変更が `paths` に当たるデプロイも走る。develop と同じコミットで integration を作る push では、変更が無いためデプロイは走らない。
+
+進め方は milestone-conductor スキル (`.claude/skills/milestone-conductor/SKILL.md`) にある。
 
 ## デプロイと CI
 
