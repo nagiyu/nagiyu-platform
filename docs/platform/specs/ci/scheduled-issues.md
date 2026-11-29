@@ -115,7 +115,7 @@ flowchart TD
 
 - 検出のサマリー表。ルートの件数に加えて、`libs/` の脆弱性 (深刻度ごと) と更新可能なパッケージの数を、別の行に出す
 - 検出対象: Critical、High、major 更新のパッケージ名。ルートと `libs/` を分けて出す。該当がなければ節ごと省略する
-- `@nagiyu/*` の更新: 名前、`current` → `latest`、壊れる更新か。ルートの結果だけを出す (`libs/` の中の `@nagiyu/*` は workspaces のリンクのため)。該当がないか取得に失敗したときは、節ごと省略する
+- `@nagiyu/*` の更新: 名前、`current` → `latest`、壊れる更新か。ルートの結果だけを出す。`libs/` は Storybook のソースとして置いている `libs/ui` だけで、その `@nagiyu/*` が古くても、影響するのは dev の Storybook の表示だけのため (共通 UI の本体は nagiyu/nagiyu-ui にある)。該当がないか取得に失敗したときは、節ごと省略する
 - 対応方針の行。Critical と High は、ルートと `libs/` を合わせて見る
 
 - `npm outdated` と `npm audit` が実行に失敗した (出力が空か JSON として読めない) ときは、`error: true` を返す。本文の該当の件数は `取得失敗` と書き、対応方針に「一部のチェックが実行に失敗しています」を足す。0 件と区別するため。
