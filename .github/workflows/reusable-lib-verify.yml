@@ -130,7 +130,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # eslint と configs/ の設定は、ルートの install から読む
+      # eslint と共通の設定パッケージ (@nagiyu/eslint-config など) は、ルートの install から読む
       - name: Setup Node.js and install dependencies (root)
         uses: ./.github/actions/setup-node
         with:

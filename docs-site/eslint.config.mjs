@@ -1,3 +1,3 @@
-import baseConfig from '../configs/eslint.config.base.mjs';
+import baseConfig from '@nagiyu/eslint-config/base';
 
 export default baseConfig;

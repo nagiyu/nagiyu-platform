@@ -30,9 +30,9 @@ GitHub Packages は採らない。public のパッケージでも、読む側に
 | `libs/package.json` | `private: true`、`workspaces: ["*"]`。libs のビルド・テスト・Storybook に要る devDependencies を持つ |
 | lockfile | `libs/package-lock.json` |
 | libs どうしの依存 | `libs/` の workspaces が、手元のソースにリンクする |
-| `configs/` | 相対パス (`../../configs/...`) で読む。lint はルートの install を使う |
+| 共通の設定 | tsconfig は `@nagiyu/tsconfig`、ESLint は `@nagiyu/eslint-config` を、ルートの `devDependencies` から読む。lint はルートの install を使う |
 
-libs を変えても、サービスの lockfile とビルドの入力が変わらないようにするためである。同じリポジトリの中に置いたまま、install だけを分ける。リポジトリを分けないのは、`configs/` と CI の共通の部品を libs とサービスで共有したままにするためである。
+libs を変えても、サービスの lockfile とビルドの入力が変わらないようにするためである。同じリポジトリの中に置いたまま、install だけを分ける。リポジトリを分けないのは、共通の設定パッケージと CI の共通の部品を libs とサービスで共有したままにするためである。
 
 ## パッケージの形
 
