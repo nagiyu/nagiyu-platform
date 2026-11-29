@@ -28,12 +28,12 @@ description: Issueの内容から実装の指針となるMarkdownドキュメン
 3. **関連ドキュメントの確認**
     以下のドキュメントを確認し、コンテキストを把握:
     - `docs/README.md` - プロジェクト全般の方針
-    - `docs/development/rules.md` - コーディング規約
-    - `docs/development/architecture.md` - アーキテクチャ方針
+    - `docs/platform/rules/coding.md` - コーディング規約
+    - `docs/platform/rules/architecture.md` - アーキテクチャ方針
     - タスクタイプに応じた既存ドキュメント:
         - サービス: `docs/services/{サービス名}/`
-        - インフラ: `docs/infra/`
-        - ライブラリ: `docs/libs/`
+        - インフラ: `docs/platform/specs/`
+        - ライブラリ: `docs/platform/specs/lib/`
 
 ### Phase 2: タスクドキュメントの生成
 
@@ -56,14 +56,14 @@ description: Issueの内容から実装の指針となるMarkdownドキュメン
 3. **各ファイルの生成**
     テンプレートを参照しながら、Issueの内容に基づいて各ファイルを作成する。
 
-    - **`requirements.md`**: `docs/templates/services/requirements.md` をベースに、この作業スコープの要件を記述。冒頭に以下のコメントを追加:
+    - **`requirements.md`**: `docs/services/_template/requirements/purpose.md` をベースに、この作業スコープの要件を記述。冒頭に以下のコメントを追加:
         ```markdown
         <!--
             このドキュメントは開発時のみ使用します。
             開発完了後に docs/services/{service}/requirements.md に統合して削除します。
         -->
         ```
-    - **`external-design.md`**（UI変更がある場合）: `docs/templates/services/external-design.md` をベースに、画面設計・概念データモデルを記述。同様の冒頭コメントを追加。
+    - **`external-design.md`**（UI変更がある場合）: `docs/services/_template/specs/screen/example.md` をベースに、画面設計・概念データモデルを記述。同様の冒頭コメントを追加。
     - **`design.md`**: `tasks/templates/design.md` をベースに、技術設計（API仕様・データモデル・コンポーネント設計）を記述。「docs/ への移行メモ」セクションも記入する。
 
 4. **リポジトリルールの適用**
@@ -131,10 +131,10 @@ description: Issueの内容から実装の指針となるMarkdownドキュメン
 
 - **TypeScript strict mode**: 型安全性を最優先
 - **テストカバレッジ 80%以上**: ビジネスロジックを重点的にテスト
-- **ライブラリ依存の一方向性**: `ui → browser → common`（循環禁止）
+- **ライブラリ依存の一方向性**: `ui → common`、`react → browser → common`、`nextjs → common`、`aws → common`（循環禁止）
 - **UI層とビジネスロジックの分離**: `components/`, `app/` vs `lib/`
 - **エラーメッセージ日本語化**: `ERROR_MESSAGES`オブジェクトで定数化
-- **`dangerouslySetInnerHTML`禁止**: DOMPurify経由のみ許可
+- **`dangerouslySetInnerHTML`**: サニタイズ (DOMPurify) かエスケープを通した文字列だけを渡す
 
 ## 注意事項
 
@@ -150,7 +150,7 @@ description: Issueの内容から実装の指針となるMarkdownドキュメン
 
 - **実装を行わない**: コード生成や変更は task.implement エージェントの役割
 - **過度な詳細化**: 実装の詳細まで規定せず、概念レベルに留める
-- **ルール違反**: `.vscode/settings.json`、`docs/development/rules.md`に反する記述
+- **ルール違反**: `.vscode/settings.json`、`docs/platform/rules/coding.md`に反する記述
 - **実コード参照**: ドキュメントは単体で完結させる
 - **`docs/`配下への配置**: タスクドキュメントは`tasks/`配下のみ
 
@@ -164,19 +164,19 @@ description: Issueの内容から実装の指針となるMarkdownドキュメン
 
 ### インフラタスク
 
-- `docs/infra/` の構造を理解
+- `docs/platform/specs/` の構造を理解
 - 共有インフラ（VPC、IAM等）の影響範囲を考慮
 - CloudFormation/CDKのスタック構成を意識
 
 ### プラットフォームタスク
 
 - プラットフォーム全体への影響を評価
-- `docs/development/` 配下のドキュメント更新も検討
+- `docs/platform/rules/` 配下のドキュメント更新も検討
 - CI/CDパイプラインへの影響を考慮
 
 ### ライブラリタスク
 
-- 依存関係の一方向性を維持（`ui → browser → common`）
+- 依存関係の一方向性を維持（`ui → common`、`react → browser → common`、`nextjs → common`、`aws → common`）
 - パスエイリアス（`@/`）はライブラリ内で使用禁止
 - テストカバレッジ80%以上必須
 
@@ -204,8 +204,7 @@ description: Issueの内容から実装の指針となるMarkdownドキュメン
 ## 参考リソース
 
 - [task.implement エージェント](./task.implement.agent.md) - 実装を担当するエージェント
-- [開発フロー](../../docs/development/flow.md) - 2層ドキュメント構成と開発フロー
 - [tasks テンプレート](../../tasks/templates/README.md) - タスクドキュメントテンプレート一覧
-- [コーディング規約](../../docs/development/rules.md) - 実装時の必須ルール
+- [コーディング規約](../../docs/platform/rules/coding.md) - 実装時の必須ルール
 - [ドキュメント方針](../../docs/README.md) - プロジェクトの開発方針
-- [アーキテクチャ方針](../../docs/development/architecture.md) - 設計の基本方針
+- [アーキテクチャ方針](../../docs/platform/rules/architecture.md) - 設計の基本方針

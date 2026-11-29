@@ -12,11 +12,11 @@ on:
     paths:
       - 'services/dev-sync/**'
       - 'infra/dev-sync/**'
-      - 'libs/**'
       - 'infra/common/**'
       - 'infra/tsconfig.json'
       - 'configs/**'
       - '.github/actions/**'
+      - '.github/scripts/**'
       - '.node-version'
       - 'package.json'
       - 'package-lock.json'
@@ -55,7 +55,7 @@ jobs:
 
     # 他の検査と同じ実行環境で確かめるため、共通イメージの上で動かす。docker のデーモンはランナーのものを使う
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:

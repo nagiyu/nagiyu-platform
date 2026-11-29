@@ -30,14 +30,16 @@ const DEFAULT_CONTENT_SX: SxProps<Theme> = {
     borderColor: 'divider',
     my: 3,
   },
-  '& code': {
+  '& code': { fontFamily: 'monospace' },
+  // 背景と左右の余白はインラインコードだけに付ける。インライン要素の左右の余白は折り返しの先頭行にしか効かず、
+  // コードブロックに付くと 1 行目だけが右にずれる
+  // 本文中の長いインラインコードが画面幅を越えて、ページ全体を横に広げるのを防ぐ
+  '& :not(pre) > code': {
     bgcolor: 'grey.100',
     px: 0.5,
     borderRadius: 0.5,
-    fontFamily: 'monospace',
+    overflowWrap: 'anywhere',
   },
-  // 本文中の長いインラインコードが画面幅を越えて、ページ全体を横に広げるのを防ぐ
-  '& :not(pre) > code': { overflowWrap: 'anywhere' },
   // 表の中のコードは単語の途中で割れると読めないため、折り返さず表の横スクロールに任せる
   '& td > code, & th > code': { overflowWrap: 'normal' },
   // 表は表の中で横スクロールさせ、ページ幅を広げない

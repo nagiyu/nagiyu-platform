@@ -177,7 +177,7 @@ export const MANY_EVENTS: SeedEvent[] = Array.from({ length: 56 }, (_, i) => ({
   occurredAt: at('2026-02-28T01:00:00Z') - i * 10 * 60 * 1000,
 }));
 
-/** 解釈できない項目 (severity が範囲外)。一覧の取得が例外になり、エラー画面が出る */
+/** 解釈できない項目 (severity が範囲外)。一覧には出ず、警告にまとめられる */
 export const BROKEN_EVENT: SeedEvent = {
   eventId: '0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d',
   serviceId: 'auth',

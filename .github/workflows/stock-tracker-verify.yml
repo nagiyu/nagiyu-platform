@@ -11,12 +11,12 @@ on:
       - develop
     paths:
       - 'services/stock-tracker/**'
-      - 'libs/**'
       - 'infra/stock-tracker/**'
       - 'infra/common/**'
       - 'infra/tsconfig.json'
       - 'configs/**'
       - '.github/actions/**'
+      - '.github/scripts/**'
       - '.node-version'
       - 'package.json'
       - 'package-lock.json'
@@ -57,7 +57,7 @@ jobs:
 
     # E2E と同じ OS・Node で検査するため、共通イメージの上で動かす
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:
@@ -82,7 +82,7 @@ jobs:
 
     # E2E と同じ OS・Node で検査するため、共通イメージの上で動かす
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:
@@ -99,9 +99,6 @@ jobs:
           cache-dependency-path: './package-lock.json'
           # Node はイメージに入っているものを使う
           skip-setup-node: 'true'
-
-      - name: Build shared libraries
-        run: npm run build:libs
 
       - name: Build Core package
         run: npm run build --workspace @nagiyu/stock-tracker-core
@@ -113,7 +110,7 @@ jobs:
 
     # E2E と同じ OS・Node で検査するため、共通イメージの上で動かす
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:
@@ -130,9 +127,6 @@ jobs:
           cache-dependency-path: './package-lock.json'
           # Node はイメージに入っているものを使う
           skip-setup-node: 'true'
-
-      - name: Build shared libraries
-        run: npm run build:libs
 
       - name: Build core package
         run: npm run build --workspace @nagiyu/stock-tracker-core
@@ -146,7 +140,7 @@ jobs:
 
     # 他の検査と同じ実行環境で確かめるため、共通イメージの上で動かす。docker のデーモンはランナーのものを使う
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:
@@ -188,7 +182,7 @@ jobs:
 
     # 他の検査と同じ実行環境で確かめるため、共通イメージの上で動かす。docker のデーモンはランナーのものを使う
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:

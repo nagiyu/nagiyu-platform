@@ -17,9 +17,9 @@ model: sonnet
 - PR の作成、Issue の操作、ブランチの push（いずれもオーケストレーターの責務）
 - 指示された範囲を超える変更
 
-## 仕様カード
+## docs の文書
 
-変更したファイルが、いずれかの仕様カード (`docs/specs/`) の `sources` に含まれるなら、`docs-write` スキルに沿ってカードを作り直す (カードの文面だけを単独で直さない)。`grep -rl "<変更したファイルのパス>" docs/specs` で探せる。ハッシュだけを更新せず、本文が今のコードと合っているかを確かめてから `update` する。
+変更したファイルが、いずれかの docs の文書 (`docs/`) の `sources` に含まれるなら、`docs-write` スキルに沿って文書を作り直す (文書の文面だけを単独で直さない)。`grep -rl "<変更したファイルのパス>" docs` で探せる。ハッシュだけを更新せず、本文が今のコードと合っているかを確かめてから `update` する。
 
 ## 指示と既存の作りが食い違ったとき
 
@@ -29,16 +29,16 @@ model: sonnet
 
 - TypeScript strict mode
 - ライブラリ内でパスエイリアス（`@/`）を使用しない
-- ライブラリ依存の一方向性を保つ（`ui → browser → common`、循環依存禁止）
+- ライブラリ依存の一方向性を保つ（`ui → common`、`react → browser → common`、`nextjs → common`、`aws → common`、循環依存禁止）
 - エラーメッセージは日本語 + 定数化（`ERROR_MESSAGES` オブジェクト）
 - UI 層（`components/`, `app/`）とビジネスロジック（`lib/`）を分離
-- `dangerouslySetInnerHTML` を直接使用しない（DOMPurify 経由のみ）
+- `dangerouslySetInnerHTML` に、サニタイズ (DOMPurify) かエスケープを通していない文字列を渡さない
 - テストカバレッジ 80% 以上
 - すべての出力（コメント等）は日本語
 - コメントには WHY を書き、WHAT の言い換えは書かない。経緯は今後の開発に効く制約としてのみ、現在形で書く
 - コメントで、リポジトリ内のファイル・ドキュメントへの参照に説明を委ねない (外部仕様の URL は可)。Issue / PR 番号・Phase 名も書かない
 - JSDoc は原則書く。名前・型・実装から自明なものは省いてよい
-- コメントと文書の表記は [表記規約](../../docs/development/writing-style.md) に従う (記号は半角、スペースは記号の役割で決める)
+- コメントと文書の表記は [表記規約](../../docs/platform/rules/writing-style.md) に従う (記号は半角、スペースは記号の役割で決める)
 
 ## 完了時の報告
 

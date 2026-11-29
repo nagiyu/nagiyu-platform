@@ -1,8 +1,8 @@
 # ベースイメージ: Playwright公式イメージ（ブラウザ含む）
-FROM mcr.microsoft.com/playwright:v1.60.0-jammy AS base
+FROM mcr.microsoft.com/playwright:v1.65.1-jammy AS base
 
-# このイメージ同梱の Node は 24 系で、Node 26 に対応した Playwright のイメージが無い。
-# Node だけ公式バイナリの 26 に差し替える。
+# Node のパッチの版を sha256 付きで固定し、Node の版の検査が読める ARG NODE_VERSION で版を持つために、
+# イメージ同梱の Node を公式バイナリに差し替える。公式イメージの FROM からは、検査が版を読めない。
 # sha256 は https://nodejs.org/dist/v26.13.0/SHASUMS256.txt (署名付き) の値。
 # xz が入っていないため .tar.gz を使う。
 # CI は BuildKit を使わずビルドするため TARGETARCH が空になる。アーキテクチャは dpkg で判定する。
@@ -31,16 +31,13 @@ WORKDIR /app
 # モノレポ全体のpackage.jsonとソースをコピー
 COPY package*.json ./
 COPY configs ./configs/
-COPY libs ./libs/
 COPY services/niconico-mylist-assistant/core ./services/niconico-mylist-assistant/core/
 COPY services/niconico-mylist-assistant/batch ./services/niconico-mylist-assistant/batch/
 
 # 依存関係をインストール（ソースコード存在下で実行）
 RUN npm ci --omit=optional
 
-# モノレポのルートからビルド（共通ライブラリも含めて）
-RUN npm run build --workspace=@nagiyu/common
-RUN npm run build --workspace=@nagiyu/aws
+# モノレポのルートからビルド
 RUN npm run build --workspace=@nagiyu/niconico-mylist-assistant-core
 RUN npm run build --workspace=@nagiyu/niconico-mylist-assistant-batch
 
@@ -55,14 +52,6 @@ COPY --from=builder /app/node_modules ./node_modules
 
 # 必要なビルド成果物とpackage.jsonをコピー
 COPY --from=builder /app/package*.json ./
-
-# 共通ライブラリ
-COPY --from=builder /app/libs/common/package*.json ./libs/common/
-COPY --from=builder /app/libs/common/dist ./libs/common/dist
-
-# AWS ライブラリ
-COPY --from=builder /app/libs/aws/package*.json ./libs/aws/
-COPY --from=builder /app/libs/aws/dist ./libs/aws/dist
 
 # Core パッケージ
 COPY --from=builder /app/services/niconico-mylist-assistant/core/package*.json ./services/niconico-mylist-assistant/core/

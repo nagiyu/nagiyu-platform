@@ -10,13 +10,21 @@ on:
       - 'services/niconico-mylist-assistant/**'
       - 'infra/niconico-mylist-assistant/**'
       - 'infra/common/**'
-      - 'libs/**'
+      - 'infra/tsconfig.json'
       - 'configs/**'
       - 'package.json'
       - 'package-lock.json'
+      - '.node-version'
       - '.github/workflows/niconico-mylist-assistant-deploy.yml'
+      - '.github/actions/build-docker-image/**'
+      - '.github/actions/build-web-app/**'
+      - '.github/actions/get-stack-output/**'
       - '.github/actions/health-check/**'
       - '.github/actions/push-ecr-image/**'
+      - '.github/actions/setup-cdk/**'
+      - '.github/actions/setup-environment/**'
+      - '.github/actions/setup-node/**'
+      - '.github/scripts/docker-build-with-retry.sh'
   workflow_dispatch:
     inputs:
       environment:
@@ -55,7 +63,7 @@ jobs:
 
     # 検査と同じ実行環境でビルドとデプロイを行うため、共通イメージの上で動かす。docker のデーモンはランナーのものを使う
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:
@@ -70,22 +78,10 @@ jobs:
         id: setup-environment
         uses: ./.github/actions/setup-environment
 
-      - name: Setup Node.js and install dependencies
-        uses: ./.github/actions/setup-node
+      - name: Setup CDK
+        uses: ./.github/actions/setup-cdk
         with:
-          # Node はイメージに入っているものを使う
-          skip-setup-node: 'true'
-          cache-dependency-path: './package-lock.json'
-
-      - name: Build common infrastructure package
-        run: npm run build --workspace=@nagiyu/infra-common
-
-      - name: Build CDK project
-        run: npm run build --workspace=@nagiyu/infra-niconico-mylist-assistant
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
+          infra-workspace: '@nagiyu/infra-niconico-mylist-assistant'
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
@@ -136,7 +132,7 @@ jobs:
 
     # 検査と同じ実行環境でビルドとデプロイを行うため、共通イメージの上で動かす。docker のデーモンはランナーのものを使う
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:
@@ -215,7 +211,7 @@ jobs:
 
     # 検査と同じ実行環境でビルドとデプロイを行うため、共通イメージの上で動かす。docker のデーモンはランナーのものを使う
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:
@@ -283,7 +279,7 @@ jobs:
 
     # 検査と同じ実行環境でビルドとデプロイを行うため、共通イメージの上で動かす。docker のデーモンはランナーのものを使う
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:
@@ -294,22 +290,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js and install dependencies
-        uses: ./.github/actions/setup-node
+      - name: Setup CDK
+        uses: ./.github/actions/setup-cdk
         with:
-          # Node はイメージに入っているものを使う
-          skip-setup-node: 'true'
-          cache-dependency-path: './package-lock.json'
-
-      - name: Build common infrastructure package
-        run: npm run build --workspace=@nagiyu/infra-common
-
-      - name: Build CDK project
-        run: npm run build --workspace=@nagiyu/infra-niconico-mylist-assistant
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
+          infra-workspace: '@nagiyu/infra-niconico-mylist-assistant'
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
@@ -393,7 +377,7 @@ jobs:
 
     # 検査と同じ実行環境でビルドとデプロイを行うため、共通イメージの上で動かす。docker のデーモンはランナーのものを使う
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:
@@ -410,24 +394,18 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Get Lambda Function URL
-        id: get-lambda-url
-        env:
-          STACK_SUFFIX: ${{ needs.prepare-infrastructure.outputs.stack-suffix }}
-        run: |
-          FUNCTION_URL=$(aws cloudformation describe-stacks \
-            --stack-name "NagiyuNiconicoMylistAssistantLambda${STACK_SUFFIX}" \
-            --query "Stacks[0].Outputs[?OutputKey=='FunctionUrl'].OutputValue" \
-            --output text \
-            --region ${{ env.AWS_REGION }})
+      - name: Get CloudFront domain
+        id: get-cloudfront-url
+        uses: ./.github/actions/get-stack-output
+        with:
+          stack-name: NagiyuNiconicoMylistAssistantCloudFront${{ needs.prepare-infrastructure.outputs.stack-suffix }}
+          region: ${{ env.AWS_REGION }}
+          output-key: DistributionDomainName
 
-          echo "function-url=$FUNCTION_URL" >> "$GITHUB_OUTPUT"
-          echo "Function URL: $FUNCTION_URL"
-
-      - name: Verify Lambda deployment
+      - name: Verify deployment
         uses: ./.github/actions/health-check
         with:
-          base-url: ${{ steps.get-lambda-url.outputs.function-url }}
+          base-url: https://${{ steps.get-cloudfront-url.outputs.value }}
 
       - name: Display deployment summary
         env:

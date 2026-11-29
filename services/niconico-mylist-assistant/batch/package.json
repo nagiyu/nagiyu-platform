@@ -17,12 +17,12 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@nagiyu/aws": "*",
-    "@nagiyu/common": "*",
+    "@nagiyu/aws": "^0.1.1",
+    "@nagiyu/common": "^0.1.1",
     "@nagiyu/niconico-mylist-assistant-core": "*",
-    "playwright": "1.60.0"
+    "playwright": "1.65.1"
   },
   "devDependencies": {
-    "@playwright/test": "1.60.0"
+    "@playwright/test": "1.65.1"
   }
 }

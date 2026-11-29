@@ -1,0 +1,52 @@
+{
+  "placeholders": {
+    "service": "services",
+    "package": "libs"
+  },
+  "patterns": [
+    "README.md",
+    "services/<service>/requirements/purpose.md",
+    "services/<service>/requirements/domain-model.md",
+    "services/<service>/requirements/use-cases/<name>.md",
+    "services/<service>/requirements/functional/<name>.md",
+    "services/<service>/requirements/non-functional/<name>.md",
+    "services/<service>/specs/deploy.md",
+    "services/<service>/specs/screen/<name>.md",
+    "services/<service>/specs/api/<name>.md",
+    "services/<service>/specs/batch/<name>.md",
+    "services/<service>/specs/flow/<name>.md",
+    "services/<service>/specs/term/<name>.md",
+    "services/<service>/specs/resource/<name>.md",
+    "services/<service>/specs/data/<name>.md",
+    "platform/specs/deploy.md",
+    "platform/specs/lib/<package>/<name>.md",
+    "platform/specs/ci/<name>.md",
+    "platform/specs/term/<name>.md",
+    "platform/specs/resource/<name>.md",
+    "platform/specs/data/<name>.md",
+    "platform/rules/<name>.md"
+  ],
+  "template": "services/_template",
+  "labels": {
+    "services": "サービス",
+    "platform": "共通基盤",
+    "requirements": "要件",
+    "purpose.md": "目的",
+    "domain-model.md": "ドメインモデル",
+    "use-cases": "ユースケース",
+    "functional": "機能要件",
+    "non-functional": "非機能要件",
+    "specs": "仕様",
+    "deploy.md": "デプロイ先",
+    "screen": "画面",
+    "api": "API",
+    "batch": "バッチ",
+    "flow": "処理の流れ",
+    "term": "用語",
+    "resource": "リソース",
+    "data": "データ",
+    "lib": "ライブラリ",
+    "ci": "CI",
+    "rules": "規約"
+  }
+}

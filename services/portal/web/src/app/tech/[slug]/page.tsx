@@ -5,6 +5,8 @@ import { Chip, Link } from '@nagiyu/ui';
 import { getAllArticles, getArticle, getRelatedArticles, getCategoryLabel } from '@/lib/content';
 import ArticleCardLink from '@/components/ArticleCardLink';
 import MarkdownContent from '@/components/MarkdownContent';
+import ArticleBreadcrumbs from '@/components/ArticleBreadcrumbs';
+import { buildArticleBreadcrumbEntries, toAbsoluteBreadcrumbItems } from '@/lib/breadcrumb';
 import { buildBlogPostingJsonLd, buildBreadcrumbJsonLd, jsonLdScript } from '@/lib/jsonLd';
 import { AUTHOR } from '@/lib/author';
 
@@ -76,11 +78,8 @@ export default async function TechArticlePage({ params }: Params) {
     notFound();
   }
 
-  const breadcrumb = buildBreadcrumbJsonLd([
-    { name: 'ホーム', url: 'https://nagiyu.com/' },
-    { name: '技術記事', url: 'https://nagiyu.com/tech' },
-    { name: article.title, url: `https://nagiyu.com/tech/${article.slug}` },
-  ]);
+  const breadcrumbEntries = buildArticleBreadcrumbEntries(article.title, article.slug);
+  const breadcrumb = buildBreadcrumbJsonLd(toAbsoluteBreadcrumbItems(breadcrumbEntries));
 
   const authorName = article.author ?? AUTHOR.name;
   const readingMinutes = estimateReadingMinutes(article.content);
@@ -96,6 +95,7 @@ export default async function TechArticlePage({ params }: Params) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumb) }}
       />
+      <ArticleBreadcrumbs entries={breadcrumbEntries} />
       <Typography variant="h4" component="h1" gutterBottom>
         {article.title}
       </Typography>
@@ -139,7 +139,7 @@ export default async function TechArticlePage({ params }: Params) {
       </Box>
 
       {/* 記事概要 */}
-      <Typography variant="body1" color="text.secondary" sx={{ mb: 3, fontStyle: 'italic' }}>
+      <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
         {article.description}
       </Typography>
 

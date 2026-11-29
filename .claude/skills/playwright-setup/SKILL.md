@@ -40,7 +40,6 @@ sudo -E npx --yes playwright@<version> install --with-deps chromium
 
 ```bash
 npm ci
-npm run build:libs                                  # 共通ライブラリのビルド（先に必要）
 .claude/skills/playwright-setup/scripts/install.sh  # chromium
 cd services/<svc>/web
 ../../../node_modules/.bin/playwright test --project=chromium-mobile
@@ -56,4 +55,4 @@ node_modules/.bin/playwright --version  # プロジェクト要求版
 
 ## 関連
 
-- [`docs/development/claude-environment.md`](../../../docs/development/claude-environment.md) — env 固有事情の詳細
+- [`docs/platform/rules/claude-environment.md`](../../../docs/platform/rules/claude-environment.md) — env 固有事情の詳細

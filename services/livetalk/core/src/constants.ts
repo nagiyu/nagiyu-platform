@@ -1,8 +1,7 @@
 /**
  * リブトーク全体で参照するドメイン定数。
  *
- * MVP では桃瀬ひより 1 キャラのみを扱うため characterId は固定値とする
- * （将来の拡張は `docs/services/livetalk/roadmap.md` も参照）。
+ * MVP では桃瀬ひより 1 キャラのみを扱うため characterId は固定値とする。
  */
 export const DEFAULT_CHARACTER_ID = 'hiyori';
 
@@ -35,8 +34,8 @@ export const TOKEN_BUDGETED_QUERY_PAGE_SIZE = 50;
  * 利用規約・プライバシーポリシーのバージョン。
  * 改定時にインクリメントし、ユーザーの再同意を促す。
  */
-export const LIVETALK_TERMS_VERSION = '1.1.0';
-export const LIVETALK_PRIVACY_VERSION = '1.1.0';
+export const LIVETALK_TERMS_VERSION = '1.2.0';
+export const LIVETALK_PRIVACY_VERSION = '1.2.0';
 
 /**
  * 親密度: 1 件の C→B 昇格（情報開示）に対する加算量（Phase 3f）。
@@ -88,6 +87,19 @@ export const STUDY_PAUSE_AFTER_HOURS = 72;
 export const STUDY_DAILY_RESEARCH_LIMIT_PER_USER = 20;
 
 /**
+ * 無料の利用者が勉強できるお試しの長さ (日)。利用者の Profile の作成時刻 (最初に同意した時刻。Profile は同意のときに作る) から数える。
+ * お試しは新しい登録ごとに原価がかかるため、期限を設けて原価を有限にする。
+ */
+export const STUDY_FREE_TRIAL_DAYS = 7;
+
+/**
+ * 全利用者の勉強 (Web リサーチ) の合計の 1 日あたりの上限回数。日本時間の暦日で数える。
+ * 勉強 1 回の原価は約 2 円で、200 回/日は月最大で約 1.2 万円。ふだんの使い方の 15 人分ほどにあたる。
+ * 登録が急に増えたときに、利用者ごとの上限では原価を止められないため、全体にも上限を置く。
+ */
+export const STUDY_DAILY_RESEARCH_LIMIT_GLOBAL = 200;
+
+/**
  * StudyTopic に付与する DynamoDB TTL（秒）。30 日後に自動削除。
  */
 export const STUDY_TOPIC_TTL_SECONDS = 30 * 24 * 60 * 60;
@@ -135,6 +147,12 @@ export const NOTE_RECENT_LIMIT = 3;
  * サンプルが少ない場合はある分だけで中央値を取る。
  */
 export const NOTIFY_RECENT_SESSION_SAMPLE_N = 10;
+
+/**
+ * 通知の判定で読む、利用者単位の通知の記録の件数。
+ * 件数が違うと、1 日の上限や無視回数の数え方が、バッチと画面でずれる。
+ */
+export const NOTIFY_EVENT_READ_LIMIT = 60;
 
 /**
  * セッション分割の閾値（分）。
@@ -225,6 +243,18 @@ export const NOTIFICATION_EVENT_TTL_SECONDS = 30 * 24 * 60 * 60;
  * （＝当面静穏）ことを許容する設計判断。要観測・要調整。
  */
 export const NOTIFY_CRITICAL_CARE_THRESHOLD = 3;
+
+/**
+ * critical 判定の候補にする Topic の最大件数 (care 上位から)。
+ * 候補ごとに WEB fact の読み取りと LLM 判定が走るため、コストを抑えるために絞る。
+ */
+export const CRITICAL_CANDIDATE_TOPIC_LIMIT = 3;
+
+/**
+ * 通知の判定で読む Topic ヘッダの件数 (care 上位から)。平常通知の話題と、重要通知の候補の母集団になる。
+ * 通知バッチとステータス画面が同じ母集団から候補を選ぶよう、1 か所に置く。
+ */
+export const NOTIFY_TOPIC_HEADER_READ_LIMIT = 10;
 
 /**
  * クリティカル判定の「時限性あり」とみなすイベント日程の最大日数（今日から何日以内か）。

@@ -245,9 +245,22 @@ export {
   createDailyResearchAllowance,
   type ResearchAllowance,
 } from './study/research-allowance.js';
+export {
+  resolveStudyTier,
+  isStudyTrialActive,
+  getStudyTrialEndsAt,
+  getStudyTrialRemainingMs,
+  resolveStudyDailyLimit,
+  STUDY_DAILY_LIMITS,
+  STUDY_FREE_TRIAL_DURATION_MS,
+  type StudyTier,
+} from './study/study-plan.js';
 export type {
   StudyUsageRepository,
+  StudyUsageDeniedScope,
+  StudyUsageToday,
   TryConsumeStudyUsageInput,
+  TryConsumeStudyUsageResult,
 } from './repositories/study-usage.repository.interface.js';
 export { InMemoryStudyUsageRepository } from './repositories/in-memory-study-usage.repository.js';
 export { DynamoDBStudyUsageRepository } from './repositories/dynamodb-study-usage.repository.js';
@@ -320,6 +333,8 @@ export { buildNotifSK, buildNotifSKPrefix } from './mappers/keys.js';
 // Notification logic（Phase 5d / #3346）
 export {
   shouldNotifyNow,
+  computeNextEarliestAt,
+  resolveNotifyMessageSinceMs,
   extractSessionStartTimes,
   computeSessionIntervals,
   computeBaseIntervalMs,
@@ -336,6 +351,9 @@ export {
   buildSuggestedReply,
   detectCriticalTopic,
   selectNotificationsToSend,
+  selectCriticalCandidateTopics,
+  partitionCriticalCandidates,
+  toSentCriticals,
 } from './notification/index.js';
 export type {
   BuildNotificationMessageInput,
@@ -346,6 +364,7 @@ export type {
   SentCritical,
   SelectNotificationsInput,
   SelectNotificationsResult,
+  PartitionedCriticalCandidates,
 } from './notification/index.js';
 
 // 通知関連定数（Phase 5d / #3346）
@@ -361,8 +380,11 @@ export {
   NOTIFY_ACTIVE_WINDOW_MINUTES,
   NOTIFICATION_EVENT_TTL_SECONDS,
   NOTIFY_CRITICAL_CARE_THRESHOLD,
+  CRITICAL_CANDIDATE_TOPIC_LIMIT,
+  NOTIFY_TOPIC_HEADER_READ_LIMIT,
   NOTIFY_CRITICAL_EVENT_HORIZON_DAYS,
   NOTIFY_INTENSITY_WINDOW_DAYS,
+  NOTIFY_EVENT_READ_LIMIT,
   // チャット API 保護ガード（Issue #3528）
   CHAT_RATE_LIMIT_PER_MINUTE,
   CHAT_RATE_LIMIT_PER_HOUR,

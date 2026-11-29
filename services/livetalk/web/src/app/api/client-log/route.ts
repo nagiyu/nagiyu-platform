@@ -51,7 +51,7 @@ function isValidBody(b: Record<string, unknown>): b is Record<string, unknown> &
 
 export const POST = withApiErrorReporting(
   'Web API: クライアントログ受信エラー',
-  withAuth(getSession, 'livetalk:chat', async (session, request: NextRequest) => {
+  withAuth(getSession, null, async (session, request: NextRequest) => {
     const bodyResult = await readJsonObjectBody(request);
     if (!bodyResult.ok || !isValidBody(bodyResult.body)) {
       return NextResponse.json(
@@ -67,9 +67,10 @@ export const POST = withApiErrorReporting(
       severity: body.severity,
       title: body.title,
       message: body.message,
+      // 送られてきた context.userId で利用者を偽れないよう、セッションの ID を最後に置く
       context: {
-        userId: session.user.id,
         ...(body.context ?? {}),
+        userId: session.user.id,
       },
       occurredAt: body.occurredAt,
     });

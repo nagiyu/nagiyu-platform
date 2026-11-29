@@ -11,7 +11,9 @@ import {
   isStudyPaused,
   findLastUserMessageAt,
   getCharacterDefinitionById,
-  hasStaleWebFact,
+  selectCriticalCandidateTopics,
+  partitionCriticalCandidates,
+  toSentCriticals,
   requestFreshnessChecks,
   selectNotificationsToSend,
   computeIntensityFactor,
@@ -32,14 +34,11 @@ import {
   defaultUlidFactory,
   NOTIFICATION_EVENT_TTL_SECONDS,
   NOTIFY_CRITICAL_CARE_THRESHOLD,
-  NOTIFY_INTENSITY_WINDOW_DAYS,
+  NOTIFY_TOPIC_HEADER_READ_LIMIT,
+  NOTIFY_EVENT_READ_LIMIT,
+  resolveNotifyMessageSinceMs,
   NOTIFY_SESSION_GAP_MINUTES,
 } from '@nagiyu/livetalk-core';
-
-/**
- * critical 判定用に care 上位から絞り込む Topic 候補数（LLM コスト抑制）。
- */
-const CRITICAL_CANDIDATE_TOPIC_LIMIT = 3;
 
 export interface NotifyAllUsersParams {
   profileRepo: ProfileRepository;
@@ -183,7 +182,7 @@ async function processUser(params: ProcessUserParams): Promise<boolean> {
 
   // ユーザー全キャラの通知履歴を一括取得（直近 60 件）
   // 総量調停（userDailyNormalCap チェック）はここで取得した全履歴を使う
-  const allUserEvents = await notifEventRepo.listByUser(userId, 60);
+  const allUserEvents = await notifEventRepo.listByUser(userId, NOTIFY_EVENT_READ_LIMIT);
 
   // 全キャラを走査して発火候補を収集する
   const criticalCandidates: { characterId: string }[] = [];
@@ -373,9 +372,8 @@ async function evaluateCharacter(params: {
     getCharacterDefinitionById(DEFAULT_CHARACTER_ID)?.notificationName ??
     'ひより';
 
-  // 直近 NOTIFY_INTENSITY_WINDOW_DAYS 日のメッセージを時刻範囲で取得（強度サンプリング用）
-  const intensityWindowMs = NOTIFY_INTENSITY_WINDOW_DAYS * 24 * 60 * 60 * 1000;
-  const sinceMs = now.getTime() - intensityWindowMs;
+  // 判定は直近の会話だけを前提にしているため、読む期間は判定側が決めたものに従う
+  const sinceMs = resolveNotifyMessageSinceMs(now);
   const recentMessages = await messageRepo.listSince(userId, characterId, sinceMs);
   const userMessages = recentMessages.filter((m) => m.role === 'user');
 
@@ -390,14 +388,16 @@ async function evaluateCharacter(params: {
   // care 降順で Topic ヘッダを取得（ネタ源・critical 判定の候補）。止まっている間は使わない。
   const topics = studyPaused
     ? []
-    : await topicRepo.listTopicHeadersByCareDesc(userId, characterId, 10);
+    : await topicRepo.listTopicHeadersByCareDesc(
+        userId,
+        characterId,
+        NOTIFY_TOPIC_HEADER_READ_LIMIT
+      );
 
   // critical 判定用に「高 care」の Topic のみ上位から WEB fact を取得する。
   // care 閾値未満は detectCriticalTopic 側でも LLM をスキップするため、
   // ここで先に絞り込んで無駄な listWebFacts（DynamoDB Query）を避ける。
-  const criticalCandidateTopics = topics
-    .filter((t) => t.care >= NOTIFY_CRITICAL_CARE_THRESHOLD)
-    .slice(0, CRITICAL_CANDIDATE_TOPIC_LIMIT);
+  const criticalCandidateTopics = selectCriticalCandidateTopics(topics);
   const readCriticalCandidates = await Promise.all(
     criticalCandidateTopics.map(async (topic) => ({
       topic,
@@ -418,15 +418,14 @@ async function evaluateCharacter(params: {
     })),
     nowMs: now.getTime(),
   });
-  const criticalCandidates = readCriticalCandidates.filter(
-    ({ webFacts }) => !hasStaleWebFact(webFacts, now.getTime())
+  const { candidates: criticalCandidates } = partitionCriticalCandidates(
+    readCriticalCandidates,
+    now.getTime()
   );
 
   // 送り済みの重要通知は、同じ話題・同じ予定を再び選ばないよう判定へ渡す。
   // 予定の日付が記録に無い旧データは、判定側で話題ごと送り済みとして扱われる。
-  const sentCriticals = charNotifEvents
-    .filter((e) => e.kind === 'critical' && e.topicId !== undefined)
-    .map((e) => ({ topicId: e.topicId as string, eventDate: e.eventDate }));
+  const sentCriticals = toSentCriticals(charNotifEvents);
 
   // topics が空なら候補も空になり、LLM は呼ばれず critical は発火しない。
   const escalation = await detectCriticalTopic({
@@ -576,8 +575,7 @@ async function computeUserDailyNormalCap(params: {
   const { userId, allCharacterIds, messageRepo, now } = params;
 
   const sessionGapMs = NOTIFY_SESSION_GAP_MINUTES * 60 * 1000;
-  const intensityWindowMs = NOTIFY_INTENSITY_WINDOW_DAYS * 24 * 60 * 60 * 1000;
-  const sinceMs = now.getTime() - intensityWindowMs;
+  const sinceMs = resolveNotifyMessageSinceMs(now);
 
   let maxFactor = 1;
 

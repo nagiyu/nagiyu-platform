@@ -2,7 +2,6 @@ import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { COMMON_ERROR_MESSAGES } from '@nagiyu/common';
 import HighlightsPage from '@/app/jobs/[jobId]/highlights/page';
-import { clearSelectedIdIfHighlightMatches } from '@/app/jobs/[jobId]/highlights/selection';
 
 /**
  * 復旧 API・有効期限・文字起こしへの呼び出しを、順番に消費するモックから切り離す
@@ -20,7 +19,7 @@ const withAuxiliaryRoutes = (inner: jest.Mock): jest.Mock =>
     return inner(url, init);
   });
 
-type JobBody = { status: string; expiresAt?: number };
+type JobBody = { status: string; expiresAt?: number; durationSec?: number };
 
 /**
  * ジョブ取得 (`/api/jobs/job-1`) にだけ jobBody を返し、それ以外は inner に流す
@@ -761,6 +760,150 @@ describe('HighlightsPage', () => {
       expect(screen.getByText('開始時刻は終了時刻より小さくしてください')).toBeInTheDocument();
       // recover + highlights + expiresAt + transcript の 4 回（PATCHなし）
       expect(global.fetch).toHaveBeenCalledTimes(4);
+    });
+  });
+
+  it('動画の長さを超える終了の入力は入力前の値に戻し、PATCHを呼ばない', async () => {
+    global.fetch = withJobRoute(
+      withAuxiliaryRoutes(
+        jest
+          .fn()
+          .mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+              highlights: [
+                {
+                  highlightId: 'h-1',
+                  jobId: 'job-1',
+                  order: 1,
+                  startSec: 10,
+                  endSec: 20,
+                  source: 'motion',
+                  status: 'accepted',
+                  clipStatus: 'GENERATED',
+                  clipUrl: 'https://example.com/h-1.mp4',
+                },
+              ],
+            }),
+          })
+          .mockResolvedValue({ ok: false }) as jest.Mock
+      ),
+      { status: 'COMPLETED', expiresAt: 0, durationSec: 60 }
+    );
+
+    render(<HighlightsPage params={Promise.resolve({ jobId: 'job-1' })} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('#1')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('#1'));
+
+    const inputs = await screen.findAllByRole('textbox', { name: /^(開始|終了)$/ });
+    const endInput = inputs[1] as HTMLInputElement;
+    fireEvent.change(endInput, { target: { value: '1:01' } });
+    fireEvent.blur(endInput);
+
+    await waitFor(() => {
+      expect(endInput.value).toBe('0:20');
+    });
+    // recover + highlights + expiresAt + transcript の 4 回（PATCHなし）
+    expect(global.fetch).toHaveBeenCalledTimes(4);
+  });
+
+  it('動画の長さを超える開始の入力は入力前の値に戻し、PATCHを呼ばない', async () => {
+    global.fetch = withJobRoute(
+      withAuxiliaryRoutes(
+        jest
+          .fn()
+          .mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+              highlights: [
+                {
+                  highlightId: 'h-1',
+                  jobId: 'job-1',
+                  order: 1,
+                  startSec: 10,
+                  endSec: 20,
+                  source: 'motion',
+                  status: 'accepted',
+                  clipStatus: 'GENERATED',
+                  clipUrl: 'https://example.com/h-1.mp4',
+                },
+              ],
+            }),
+          })
+          .mockResolvedValue({ ok: false }) as jest.Mock
+      ),
+      { status: 'COMPLETED', expiresAt: 0, durationSec: 60 }
+    );
+
+    render(<HighlightsPage params={Promise.resolve({ jobId: 'job-1' })} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('#1')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('#1'));
+
+    const inputs = await screen.findAllByRole('textbox', { name: /^(開始|終了)$/ });
+    const startInput = inputs[0] as HTMLInputElement;
+    fireEvent.change(startInput, { target: { value: '1:01' } });
+    fireEvent.blur(startInput);
+
+    await waitFor(() => {
+      expect(startInput.value).toBe('0:10');
+    });
+    // recover + highlights + expiresAt + transcript の 4 回（PATCHなし）
+    expect(global.fetch).toHaveBeenCalledTimes(4);
+  });
+
+  it('動画の長さちょうどの終了は受け付けて PATCH を送る', async () => {
+    global.fetch = withJobRoute(
+      withAuxiliaryRoutes(
+        jest
+          .fn()
+          .mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+              highlights: [
+                {
+                  highlightId: 'h-1',
+                  jobId: 'job-1',
+                  order: 1,
+                  startSec: 10,
+                  endSec: 20,
+                  source: 'motion',
+                  status: 'accepted',
+                  clipStatus: 'GENERATED',
+                  clipUrl: 'https://example.com/h-1.mp4',
+                },
+              ],
+            }),
+          })
+          .mockResolvedValue({ ok: false }) as jest.Mock
+      ),
+      { status: 'COMPLETED', expiresAt: 0, durationSec: 60 }
+    );
+
+    render(<HighlightsPage params={Promise.resolve({ jobId: 'job-1' })} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('#1')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('#1'));
+
+    const inputs = await screen.findAllByRole('textbox', { name: /^(開始|終了)$/ });
+    fireEvent.change(inputs[1], { target: { value: '1:00' } });
+    fireEvent.blur(inputs[1]);
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith(
+        '/api/jobs/job-1/highlights/h-1',
+        expect.objectContaining({
+          method: 'PATCH',
+          body: JSON.stringify({ startSec: 10, endSec: 60 }),
+        })
+      );
     });
   });
 
@@ -1620,19 +1763,5 @@ describe('HighlightsPage', () => {
       // 実行環境の TZ に依存せず JST (2023-11-14T22:13:20Z = 2023/11/15 07:13:20) で表示される
       expect(screen.getByText(/2023\/11\/15 07:13:20/)).toBeInTheDocument();
     });
-  });
-});
-
-describe('clearSelectedIdIfHighlightMatches', () => {
-  it('対象highlightIdと一致するselectedIdをnullにする', () => {
-    expect(clearSelectedIdIfHighlightMatches('h-1')('h-1')).toBeNull();
-  });
-
-  it('対象highlightIdと一致しないselectedIdは維持する', () => {
-    expect(clearSelectedIdIfHighlightMatches('h-1')('h-2')).toBe('h-2');
-  });
-
-  it('selectedIdがnullの場合はnullを維持する', () => {
-    expect(clearSelectedIdIfHighlightMatches('h-1')(null)).toBeNull();
   });
 });

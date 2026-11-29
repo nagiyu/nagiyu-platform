@@ -4,9 +4,10 @@
  * テスト・ローカル開発用。DynamoDB 版と同じ mapper で Item を読み、発生時刻の降順で返す。
  */
 
-import type { ErrorEvent } from '@nagiyu/common';
+import { toErrorMessage, type ErrorEvent } from '@nagiyu/common';
 import {
   ErrorEventMapper,
+  InvalidEntityDataError,
   ERROR_EVENT_GSI1_PK,
   InMemoryEntityStore,
   InMemorySingleTableStore,
@@ -16,10 +17,13 @@ import {
 } from '@nagiyu/aws';
 import {
   assertValidRange,
+  describeUnreadable,
+  logUnreadableErrorEvents,
   normalizeLimit,
   type ErrorEventReader,
   type ListErrorEventsQuery,
   type ListErrorEventsResult,
+  type UnreadableErrorEvent,
 } from './reader.js';
 
 /**
@@ -63,11 +67,14 @@ export class InMemoryErrorEventReader implements ErrorEventReader {
     const partitionKey = query.serviceId ? buildErrorEventPK(query.serviceId) : undefined;
     const matched = items
       .filter((item) => partitionKey === undefined || item.PK === partitionKey)
-      .map((item) => ({ sortKey: String(item.SK), event: this.mapper.toEntity(item) }))
-      .filter(
-        ({ event }) =>
-          (fromMillis === undefined || event.occurredAt >= fromMillis) &&
-          (toMillis === undefined || event.occurredAt <= toMillis)
+      .map((item) => this.toEntry(item))
+      // SK の時刻が読めない記録は、期間指定があれば外す。DynamoDB 版は SK を文字列で範囲比較するため
+      // 結果がずれうるが、キー自体が壊れた記録に限られるので近似にとどめる
+      .filter(({ time }) =>
+        time === undefined
+          ? fromMillis === undefined && toMillis === undefined
+          : (fromMillis === undefined || time >= fromMillis) &&
+            (toMillis === undefined || time <= toMillis)
       )
       // DynamoDB 版は SK の降順で返すため、同時刻の並びも SK に揃える
       .sort((a, b) => (a.sortKey < b.sortKey ? 1 : a.sortKey > b.sortKey ? -1 : 0));
@@ -78,7 +85,43 @@ export class InMemoryErrorEventReader implements ErrorEventReader {
     // 実 DynamoDB は Limit 件を評価した時点で LastEvaluatedKey を返すため、ちょうど limit 件で終わるときも cursor が付く
     const nextCursor = page.length === limit ? String(start + page.length) : null;
 
-    return { items: page.map(({ event }) => event), nextCursor };
+    const readable: ErrorEvent[] = [];
+    const unreadable: UnreadableErrorEvent[] = [];
+    for (const entry of page) {
+      if (entry.event) {
+        readable.push(entry.event);
+      } else {
+        unreadable.push(entry.unreadable!);
+      }
+    }
+    logUnreadableErrorEvents(unreadable);
+
+    return { items: readable, unreadable, nextCursor };
+  }
+
+  /**
+   * Item を読んで、絞り込みと並びに使う情報を付ける。
+   *
+   * 読めない記録は SK の時刻で扱う (DynamoDB 版が SK の範囲で引くのと揃える)。
+   * 保存データの不正 (`InvalidEntityDataError`) 以外の例外は投げる。
+   */
+  private toEntry(item: Record<string, unknown>): {
+    sortKey: string;
+    time: number | undefined;
+    event?: ErrorEvent;
+    unreadable?: UnreadableErrorEvent;
+  } {
+    const sortKey = String(item.SK);
+    try {
+      const event = this.mapper.toEntity(item);
+      return { sortKey, time: event.occurredAt, event };
+    } catch (error) {
+      if (!(error instanceof InvalidEntityDataError)) {
+        throw error;
+      }
+      const unreadable = describeUnreadable(item, toErrorMessage(error));
+      return { sortKey, time: unreadable.occurredAt, unreadable };
+    }
   }
 
   public async findById(

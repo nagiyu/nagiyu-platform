@@ -36,7 +36,8 @@ const BILLING_TESTER_ROLES = ['billing-tester'];
 
 /** 描画が落ち着くまで待つ。待つ対象のテキストを明示する */
 async function ready(page: Page, text: string): Promise<void> {
-  await page.getByText(text, { exact: false }).first().waitFor();
+  // 一覧は表とカードの両方が DOM にあり、片方は隠れている。見えているものを待つ
+  await page.getByText(text, { exact: false }).locator('visible=true').first().waitFor();
   await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => undefined);
 }
 
@@ -46,14 +47,6 @@ async function mockJson(page: Page, pattern: string, body: unknown, status = 200
   );
 }
 
-/** 狭い画面では表が横にはみ出すので、右端 (ロールと操作の列) までスクロールして写す */
-async function scrollTableToEnd(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    const container = document.querySelector('.MuiTableContainer-root');
-    if (container) container.scrollLeft = container.scrollWidth;
-  });
-}
-
 const signin: Scenario = {
   screen: 'signin',
   async run(ctx) {
@@ -61,6 +54,11 @@ const signin: Scenario = {
     await page.goto('/signin');
     await ready(page, 'Google でサインイン');
     await ctx.shot('default');
+
+    const errorPage = await ctx.freshPage();
+    await errorPage.goto('/signin?error=OAuthCallbackError');
+    await ready(errorPage, 'Google での認証が完了しませんでした');
+    await ctx.shot('error');
   },
 };
 
@@ -126,14 +124,12 @@ const users: Scenario = {
     let page = await ctx.freshPage({ roles: ADMIN_ROLES });
     await page.goto('/dashboard/users');
     await ready(page, '山田 太郎');
-    await scrollTableToEnd(page);
     await ctx.shot('default');
 
     // roles:assign を持たない (「編集」が出ない)
     page = await ctx.freshPage({ roles: READ_ONLY_ROLES });
     await page.goto('/dashboard/users');
     await ready(page, '山田 太郎');
-    await scrollTableToEnd(page);
     await ctx.shot('read-only');
 
     // 一覧の取得に失敗した
@@ -411,13 +407,7 @@ export const auth: ServiceCapture = {
     port: 3203,
     healthPath: '/api/health',
     envFile: 'services/auth/web/.env.test',
-    requiredBuilds: [
-      'libs/ui/dist',
-      'libs/nextjs/dist',
-      'libs/aws/dist',
-      'libs/common/dist',
-      'services/auth/core/dist',
-    ],
+    requiredBuilds: ['services/auth/core/dist'],
     extraEnv: {
       AUTH_URL: 'http://localhost:3203',
       NEXTAUTH_URL: 'http://localhost:3203',

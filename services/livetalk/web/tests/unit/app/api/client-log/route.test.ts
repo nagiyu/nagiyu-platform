@@ -24,7 +24,7 @@ const validSession = {
     id: 'u1',
     email: 'u@example.com',
     name: 'U',
-    roles: ['livetalk-user'],
+    roles: [],
   },
   expires: new Date(Date.now() + 60 * 1000).toISOString(),
 };
@@ -180,6 +180,24 @@ describe('POST /api/client-log', () => {
           screen: 'chat',
           audioContextState: 'suspended',
         },
+      })
+    );
+  });
+
+  it('context.userId が送られてもセッションの userId で報告する', async () => {
+    mockGetSession.mockResolvedValue(validSession);
+    const res = await POST(
+      buildRequest({
+        severity: 'error',
+        title: 'T',
+        message: 'M',
+        context: { userId: 'attacker', screen: 'chat' },
+      })
+    );
+    expect(res.status).toBe(204);
+    expect(mockReportErrorEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        context: { userId: 'u1', screen: 'chat' },
       })
     );
   });

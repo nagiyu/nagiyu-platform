@@ -8,6 +8,9 @@ import {
   processJob,
   main,
   getECSMetadata,
+  USER_ERROR_MESSAGES,
+  FFMPEG_STDERR_MAX_LENGTH,
+  FFmpegSpawnError,
 } from '../../src/index.js';
 import { S3Client, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { DynamoDBDocumentClient, UpdateCommand } from '@aws-sdk/lib-dynamodb';
@@ -692,6 +695,349 @@ describe('processJob', () => {
     expect(JSON.parse(reported[0].context)).toEqual(
       expect.objectContaining({ jobId: 'test-job-ffmpeg', outputCodec: 'h264' })
     );
+  });
+
+  describe('時間切れ', () => {
+    const env = {
+      S3_BUCKET: 'test-bucket',
+      DYNAMODB_TABLE_NAME: 'test-table',
+      AWS_REGION: 'ap-northeast-1',
+      JOB_ID: 'test-job-timeout',
+      OUTPUT_CODEC: 'h264' as CodecType,
+    };
+
+    const getFailedSets = () =>
+      dynamodbMock
+        .calls()
+        .map((call) => parseUpdateExpression(call.args[0].input as never).set)
+        .filter((set) => set.Status === 'FAILED');
+
+    const run = (deadlineMs: number) =>
+      processJob(
+        env,
+        new S3Client({ region: 'us-east-1' }),
+        createMockDynamoDBClient(),
+        deadlineMs
+      );
+
+    beforeEach(() => {
+      dynamodbMock.on(UpdateCommand).resolves({ Attributes: buildJobItem() });
+      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('変換中に期限が来ると FFmpeg を kill し、FAILED と時間切れの文言を保存して例外を投げ直す', async () => {
+      s3Mock.on(GetObjectCommand).resolves({
+        Body: Readable.from(['test content']) as SdkStream<Readable>,
+      });
+      let onClose: ((code: number | null) => void) | undefined;
+      const kill = jest.fn(() => {
+        // kill されたプロセスは終了コードなしで close する
+        onClose?.(null);
+        return true;
+      });
+      spawnMock.mockReturnValue({
+        stdout: { on: jest.fn() },
+        stderr: { on: jest.fn() },
+        kill,
+        on: jest.fn((event, callback) => {
+          if (event === 'close') onClose = callback;
+        }),
+      } as unknown as ChildProcess);
+
+      await expect(run(30)).rejects.toThrow('変換が制限時間を超過したため打ち切りました');
+
+      expect(kill).toHaveBeenCalledWith('SIGKILL');
+      const failed = getFailedSets();
+      expect(failed).toHaveLength(1);
+      expect(failed[0].ErrorMessage).toBe(USER_ERROR_MESSAGES.TIMEOUT);
+      expect(failed[0].ErrorMessage).not.toContain('秒経過');
+      expect(unlinkMock).toHaveBeenCalledTimes(2);
+
+      const reported = getReportedEvents();
+      expect(reported).toEqual([
+        expect.objectContaining({ severity: 'critical', title: 'Batchジョブが失敗しました' }),
+      ]);
+      expect(reported[0].message).toContain('秒経過');
+    });
+
+    it('ダウンロード中に期限が来ると打ち切られ、時間切れの文言を保存する', async () => {
+      // 終わらないストリームでダウンロードを止め続ける
+      const stalled = new Readable({ read() {} });
+      s3Mock.on(GetObjectCommand).resolves({ Body: stalled as unknown as SdkStream<Readable> });
+
+      await expect(run(30)).rejects.toThrow('変換が制限時間を超過したため打ち切りました');
+
+      expect(spawnMock).not.toHaveBeenCalled();
+      const failed = getFailedSets();
+      expect(failed).toHaveLength(1);
+      expect(failed[0].ErrorMessage).toBe(USER_ERROR_MESSAGES.TIMEOUT);
+      expect(unlinkMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('S3 の send に期限の AbortSignal を渡す', async () => {
+      s3Mock.on(GetObjectCommand).resolves({
+        Body: Readable.from(['test content']) as SdkStream<Readable>,
+      });
+      s3Mock.on(PutObjectCommand).resolves({});
+      createReadStreamMock.mockReturnValue(Readable.from(['x']) as unknown as ReadStream);
+      spawnMock.mockReturnValue({
+        stdout: { on: jest.fn() },
+        stderr: { on: jest.fn() },
+        kill: jest.fn(),
+        on: jest.fn((event, callback) => {
+          if (event === 'close') callback(0);
+        }),
+      } as unknown as ChildProcess);
+
+      await run(60_000);
+
+      const sendCalls = s3Mock.calls();
+      expect(sendCalls).toHaveLength(2);
+      for (const call of sendCalls) {
+        expect(call.args[1]).toEqual({ abortSignal: expect.any(AbortSignal) });
+      }
+    });
+
+    it('正常終了したときはタイマーを解除する', async () => {
+      s3Mock.on(GetObjectCommand).resolves({
+        Body: Readable.from(['test content']) as SdkStream<Readable>,
+      });
+      s3Mock.on(PutObjectCommand).resolves({});
+      createReadStreamMock.mockReturnValue(Readable.from(['x']) as unknown as ReadStream);
+      spawnMock.mockReturnValue({
+        stdout: { on: jest.fn() },
+        stderr: { on: jest.fn() },
+        kill: jest.fn(),
+        on: jest.fn((event, callback) => {
+          if (event === 'close') callback(0);
+        }),
+      } as unknown as ChildProcess);
+      const setTimeoutSpy = jest.spyOn(global, 'setTimeout');
+      const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout');
+
+      await run(60_000);
+
+      const deadlineTimer = setTimeoutSpy.mock.results[0].value;
+      expect(clearTimeoutSpy).toHaveBeenCalledWith(deadlineTimer);
+      expect(getFailedSets()).toHaveLength(0);
+    });
+
+    it('ほかの理由で失敗したときもタイマーを解除し、時間切れの文言にしない', async () => {
+      s3Mock.on(GetObjectCommand).rejects(new Error('S3 download error'));
+      const setTimeoutSpy = jest.spyOn(global, 'setTimeout');
+      const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout');
+
+      await expect(run(60_000)).rejects.toThrow('S3からのダウンロードに失敗しました');
+
+      const deadlineTimer = setTimeoutSpy.mock.results[0].value;
+      expect(clearTimeoutSpy).toHaveBeenCalledWith(deadlineTimer);
+      expect(getFailedSets()[0].ErrorMessage).toBe(USER_ERROR_MESSAGES.DOWNLOAD_FAILED);
+    });
+  });
+
+  describe('FAILED に保存する errorMessage', () => {
+    const env = {
+      S3_BUCKET: 'test-bucket',
+      DYNAMODB_TABLE_NAME: 'test-table',
+      AWS_REGION: 'ap-northeast-1',
+      JOB_ID: 'test-job-message',
+      OUTPUT_CODEC: 'h264' as CodecType,
+    };
+
+    /** FAILED への更新で保存された ErrorMessage を取り出す */
+    const getSavedErrorMessage = (): unknown => {
+      const failedCalls = dynamodbMock
+        .calls()
+        .map((call) => parseUpdateExpression(call.args[0].input as never).set)
+        .filter((set) => set.Status === 'FAILED');
+      expect(failedCalls).toHaveLength(1);
+      return failedCalls[0].ErrorMessage;
+    };
+
+    const mockFFmpegFailure = (stderrOutput: string) => {
+      const mockFFmpeg = {
+        stdout: { on: jest.fn() },
+        stderr: {
+          on: jest.fn((event, callback) => {
+            if (event === 'data') callback(Buffer.from(stderrOutput));
+          }),
+        },
+        on: jest.fn((event, callback) => {
+          if (event === 'close') callback(1);
+        }),
+      } as unknown as ChildProcess;
+      spawnMock.mockReturnValue(mockFFmpeg);
+    };
+
+    const run = () =>
+      processJob(env, new S3Client({ region: 'us-east-1' }), createMockDynamoDBClient());
+
+    beforeEach(() => {
+      dynamodbMock.on(UpdateCommand).resolves({ Attributes: buildJobItem() });
+      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('ダウンロード失敗時は取得失敗の文言だけを保存する', async () => {
+      s3Mock.on(GetObjectCommand).rejects(new Error('AccessDenied: secret-bucket'));
+
+      await expect(run()).rejects.toThrow('S3からのダウンロードに失敗しました');
+
+      expect(getSavedErrorMessage()).toBe(USER_ERROR_MESSAGES.DOWNLOAD_FAILED);
+    });
+
+    it('FFmpeg 失敗時は変換失敗の文言だけを保存し、詳細はログと報告に残す', async () => {
+      s3Mock.on(GetObjectCommand).resolves({
+        Body: Readable.from(['test content']) as SdkStream<Readable>,
+      });
+      mockFFmpegFailure('Invalid data found when processing input');
+
+      await expect(run()).rejects.toThrow(
+        'FFmpegの実行に失敗しました: exit code 1, stderr: Invalid data found when processing input'
+      );
+
+      const saved = getSavedErrorMessage();
+      expect(saved).toBe(USER_ERROR_MESSAGES.CONVERT_FAILED);
+      expect(saved).not.toContain('exit code');
+      expect(saved).not.toContain('stderr');
+      expect(saved).not.toContain('Invalid data');
+
+      const reported = getReportedEvents();
+      expect(reported[0].message).toContain('exit code 1');
+      expect(reported[0].message).toContain('Invalid data found when processing input');
+      expect(console.error).toHaveBeenCalledWith(
+        `Job ${env.JOB_ID} failed:`,
+        expect.stringContaining('Invalid data found when processing input')
+      );
+    });
+
+    it('アップロード失敗時は保存失敗の文言だけを保存する', async () => {
+      s3Mock.on(GetObjectCommand).resolves({
+        Body: Readable.from(['test content']) as SdkStream<Readable>,
+      });
+      s3Mock.on(PutObjectCommand).rejects(new Error('S3 put error'));
+      createReadStreamMock.mockReturnValue(Readable.from(['x']) as unknown as ReadStream);
+      const mockFFmpeg = {
+        stdout: { on: jest.fn() },
+        stderr: { on: jest.fn() },
+        on: jest.fn((event, callback) => {
+          if (event === 'close') callback(0);
+        }),
+      } as unknown as ChildProcess;
+      spawnMock.mockReturnValue(mockFFmpeg);
+
+      await expect(run()).rejects.toThrow('S3へのアップロードに失敗しました');
+
+      expect(getSavedErrorMessage()).toBe(USER_ERROR_MESSAGES.UPLOAD_FAILED);
+    });
+
+    it('FFmpeg を起動できないときはそれ以外の文言を保存する', async () => {
+      s3Mock.on(GetObjectCommand).resolves({
+        Body: Readable.from(['test content']) as SdkStream<Readable>,
+      });
+      spawnMock.mockReturnValue({
+        stdout: { on: jest.fn() },
+        stderr: { on: jest.fn() },
+        on: jest.fn((event, callback) => {
+          if (event === 'error') callback(new Error('spawn ffmpeg ENOENT'));
+        }),
+      } as unknown as ChildProcess);
+
+      await expect(run()).rejects.toBeInstanceOf(FFmpegSpawnError);
+
+      expect(getSavedErrorMessage()).toBe(USER_ERROR_MESSAGES.UNKNOWN);
+    });
+
+    const mockSuccessfulConversion = () => {
+      s3Mock.on(GetObjectCommand).resolves({
+        Body: Readable.from(['test content']) as SdkStream<Readable>,
+      });
+      s3Mock.on(PutObjectCommand).resolves({});
+      createReadStreamMock.mockReturnValue(Readable.from(['x']) as unknown as ReadStream);
+      spawnMock.mockReturnValue({
+        stdout: { on: jest.fn() },
+        stderr: { on: jest.fn() },
+        on: jest.fn((event, callback) => {
+          if (event === 'close') callback(0);
+        }),
+      } as unknown as ChildProcess);
+    };
+
+    it('アップロード後の COMPLETED 更新の失敗時はそれ以外の文言を保存する', async () => {
+      mockSuccessfulConversion();
+      let callCount = 0;
+      dynamodbMock.on(UpdateCommand).callsFake(() => {
+        callCount += 1;
+        // 1: PROCESSING, 2: COMPLETED (失敗), 3: FAILED
+        if (callCount === 2) throw new Error('DynamoDB update failed');
+        return { Attributes: buildJobItem() };
+      });
+
+      await expect(run()).rejects.toThrow('DynamoDBの更新に失敗しました');
+
+      expect(getSavedErrorMessage()).toBe(USER_ERROR_MESSAGES.UNKNOWN);
+    });
+
+    it('COMPLETED 後の一時ファイル削除の失敗時はそれ以外の文言を保存する', async () => {
+      mockSuccessfulConversion();
+      (fs.unlink as jest.MockedFunction<typeof fs.unlink>).mockRejectedValue(
+        new Error('Permission denied')
+      );
+
+      await expect(run()).rejects.toThrow('一時ファイルのクリーンアップに失敗しました');
+
+      expect(getSavedErrorMessage()).toBe(USER_ERROR_MESSAGES.UNKNOWN);
+    });
+
+    it('最初のステータス更新の失敗時はそれ以外の文言を保存する', async () => {
+      let callCount = 0;
+      dynamodbMock.on(UpdateCommand).callsFake(() => {
+        callCount += 1;
+        if (callCount === 1) throw new Error('DynamoDB update failed');
+        return { Attributes: buildJobItem() };
+      });
+
+      await expect(run()).rejects.toThrow('DynamoDBの更新に失敗しました');
+
+      expect(getSavedErrorMessage()).toBe(USER_ERROR_MESSAGES.UNKNOWN);
+    });
+  });
+
+  it('FFmpeg の stderr は末尾の上限文字数だけを例外に含める', async () => {
+    const head = 'HEAD-' + 'a'.repeat(FFMPEG_STDERR_MAX_LENGTH);
+    const tail = 'b'.repeat(FFMPEG_STDERR_MAX_LENGTH - 10) + 'TAIL-REASON';
+    const mockFFmpeg = {
+      stdout: { on: jest.fn() },
+      stderr: {
+        on: jest.fn((event, callback) => {
+          if (event === 'data') {
+            callback(Buffer.from(head));
+            callback(Buffer.from(tail));
+          }
+        }),
+      },
+      on: jest.fn((event, callback) => {
+        if (event === 'close') callback(1);
+      }),
+    } as unknown as ChildProcess;
+    spawnMock.mockReturnValue(mockFFmpeg);
+
+    const error = await convertWithFFmpeg('/tmp/input.mp4', '/tmp/output.mp4', 'h264').catch(
+      (e: Error) => e
+    );
+
+    const message = (error as Error).message;
+    const stderrPart = message.slice(message.indexOf('stderr: ') + 'stderr: '.length);
+    expect(stderrPart).toHaveLength(FFMPEG_STDERR_MAX_LENGTH);
+    expect(stderrPart.endsWith('TAIL-REASON')).toBe(true);
+    expect(message).not.toContain('HEAD-');
   });
 
   it('ジョブステータス更新失敗時に ErrorEvent が error で報告される', async () => {

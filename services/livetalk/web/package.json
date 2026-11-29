@@ -1,6 +1,6 @@
 {
   "name": "@nagiyu/livetalk-web",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -18,13 +18,13 @@
     "test:e2e:report": "playwright show-report"
   },
   "dependencies": {
-    "@nagiyu/aws": "*",
-    "@nagiyu/browser": "*",
-    "@nagiyu/common": "*",
+    "@nagiyu/aws": "^0.2.0",
+    "@nagiyu/browser": "^0.2.0",
+    "@nagiyu/common": "^0.2.0",
     "@nagiyu/livetalk-core": "*",
-    "@nagiyu/nextjs": "*",
-    "@nagiyu/react": "*",
-    "@nagiyu/ui": "*",
+    "@nagiyu/nextjs": "^0.2.0",
+    "@nagiyu/react": "^0.2.0",
+    "@nagiyu/ui": "^0.2.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",

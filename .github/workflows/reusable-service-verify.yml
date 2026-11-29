@@ -25,7 +25,7 @@ jobs:
 
     # E2E と同じ OS・Node で検査するため、共通イメージの上で動かす
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:
@@ -60,7 +60,7 @@ jobs:
 
     # E2E と同じ OS・Node で検査するため、共通イメージの上で動かす
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:
@@ -103,7 +103,6 @@ jobs:
         id: build
         if: (success() || failure()) && (matrix.workspace.test || matrix.workspace.coverage)
         run: |
-          npm run build:libs
           for workspace in $PREBUILD; do
             npm run build --workspace="$workspace"
           done
@@ -131,7 +130,7 @@ jobs:
 
     # E2E と同じ OS・Node で検査するため、共通イメージの上で動かす
     container:
-      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v2
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
 
     # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
     defaults:
@@ -165,7 +164,6 @@ jobs:
 
       - name: Build dependencies
         run: |
-          npm run build:libs
           for workspace in $PREBUILD; do
             npm run build --workspace="$workspace"
           done

@@ -38,6 +38,7 @@ async function ready(page: Page, text: string): Promise<void> {
 /**
  * ブラウザの Push 購読の部品を差し替える。
  * ヘッドレスの Chromium は通知の許可ダイアログを出せず、Service Worker も使えないため。
+ * 購読は `subscribe` で作られ、`unsubscribe` で消える (実際の PushManager と同じ)。
  */
 async function mockPush(
   page: Page,
@@ -48,8 +49,13 @@ async function mockPush(
       delete (window as unknown as { PushManager?: unknown }).PushManager;
       return;
     }
+    let current: unknown = null;
     const subscription = {
       endpoint: 'https://push.example.com/send/capture',
+      async unsubscribe() {
+        current = null;
+        return true;
+      },
       toJSON() {
         return {
           endpoint: this.endpoint,
@@ -58,7 +64,13 @@ async function mockPush(
       },
     };
     const registration = {
-      pushManager: { getSubscription: async () => null, subscribe: async () => subscription },
+      pushManager: {
+        getSubscription: async () => current,
+        subscribe: async () => {
+          current = subscription;
+          return subscription;
+        },
+      },
     };
     Object.defineProperty(window, 'PushManager', {
       value: function PushManager() {},
@@ -117,7 +129,23 @@ const dashboard: Scenario = {
     await ready(page, 'ユーザー情報');
     await enable(page).click();
     await page.getByText('通知を有効化しました').waitFor();
+    await page.getByRole('button', { name: '通知を無効にする' }).waitFor();
     await ctx.shot('notify-enabled');
+
+    // 通知を無効にできた (有効にしたあと、続けて無効にする)
+    await page.route('**/api/notify/subscribe', (route) =>
+      route.request().method() === 'DELETE'
+        ? route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ success: true, deletedCount: 1 }),
+          })
+        : route.fallback()
+    );
+    await page.getByRole('button', { name: '通知を無効にする' }).click();
+    await page.getByText('通知を無効化しました').waitFor();
+    await enable(page).waitFor();
+    await ctx.shot('notify-disabled');
 
     // ブラウザで通知を拒否した
     page = await ctx.freshPage();
@@ -195,12 +223,12 @@ const errors: Scenario = {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await ctx.shot('next-page', { viewportOnly: true });
 
-    // 履歴に解釈できない項目がある (一覧の取得が例外になる)
+    // 履歴に解釈できない項目がある (読めた分を一覧に出し、読めない項目は警告にまとめる)
     await seedErrorEvents([...LIST_EVENTS, BROKEN_EVENT]);
     page = await ctx.freshPage();
     await page.goto('/errors?period=all');
-    await ready(page, 'エラーが発生しました');
-    await ctx.shot('fetch-error');
+    await ready(page, '読めない記録が 1 件あります');
+    await ctx.shot('unreadable');
   },
 };
 
@@ -231,6 +259,17 @@ const errorDetail: Scenario = {
   },
 };
 
+const forbidden: Scenario = {
+  screen: 'forbidden',
+  async run(ctx) {
+    // 通常表示 (権限がない利用者がダッシュボードから飛ばされた)
+    const page = await ctx.freshPage({ roles: [] });
+    await page.goto('/forbidden?from=%2Fdashboard');
+    await ready(page, 'アクセス権限がありません');
+    await ctx.shot('default');
+  },
+};
+
 export const admin: ServiceCapture = {
   service: 'admin',
   // 要件はスマホファーストで、デスクトップ (1920x1080 基準) とタブレットにも対応する
@@ -242,14 +281,7 @@ export const admin: ServiceCapture = {
     port: 3200,
     healthPath: '/api/health',
     envFile: 'services/admin/web/.env.test',
-    requiredBuilds: [
-      'libs/ui/dist',
-      'libs/nextjs/dist',
-      'libs/aws/dist',
-      'libs/react/dist',
-      'libs/browser/dist',
-      'services/admin/core/dist',
-    ],
+    requiredBuilds: ['services/admin/core/dist'],
     // 履歴の置き場所を、実際の AWS ではなく偽の DynamoDB に向ける。鍵はダミー
     extraEnv: {
       AWS_ENDPOINT_URL_DYNAMODB: FAKE_DDB_URL,
@@ -273,5 +305,5 @@ export const admin: ServiceCapture = {
   },
   defaultRoles: ['admin'],
   fixedTime: '2026-02-28T01:30:00Z',
-  scenarios: [dashboard, errors, errorDetail],
+  scenarios: [dashboard, errors, errorDetail, forbidden],
 };

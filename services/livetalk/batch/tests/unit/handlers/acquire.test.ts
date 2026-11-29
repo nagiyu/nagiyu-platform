@@ -1,13 +1,13 @@
-import type { ScheduledEvent } from '@nagiyu/aws';
+import type { InMemoryErrorEventWriter, ScheduledEvent } from '@nagiyu/aws';
+import { createErrorEventWriter, resetErrorEventWriter } from '@nagiyu/aws';
 
-// 骨格 (createScheduledHandler) は実物を使い、副作用のある DynamoDB 取得とエラー報告だけを差し替える
+// 骨格 (createScheduledHandler) は実物を使い、副作用のある DynamoDB 取得だけを差し替える。
+// エラー報告は in-memory の書き込み先に入る
 jest.mock('@nagiyu/aws', () => ({
   ...jest.requireActual('@nagiyu/aws'),
   getDynamoDBDocumentClient: jest.fn(() => ({})),
   getTableName: jest.fn(() => 'test-table'),
-}));
-jest.mock('../../../../../../libs/aws/src/error-events/report.js', () => ({
-  reportErrorEvent: jest.fn().mockResolvedValue(null),
+  createAuthUserRoleSourceReader: jest.fn(() => ({ kind: 'auth-reader' })),
 }));
 
 jest.mock('@nagiyu/livetalk-core', () => ({
@@ -45,9 +45,55 @@ const makeEvent = (overrides: Partial<ScheduledEvent> = {}): ScheduledEvent => (
   ...overrides,
 });
 
+/** 報告された ErrorEvent を取り出す */
+function getReportedEvents() {
+  return (createErrorEventWriter() as InMemoryErrorEventWriter).getRecords();
+}
+
 describe('acquire handler', () => {
+  const originalAuthTable = process.env.AUTH_USERS_TABLE_NAME;
+
   beforeEach(() => {
     jest.clearAllMocks();
+    process.env.USE_IN_MEMORY_DB = 'true';
+    process.env.ERROR_EVENTS_TABLE_NAME = 'test-error-events';
+    process.env.AUTH_USERS_TABLE_NAME = 'nagiyu-auth-users-dev';
+    resetErrorEventWriter();
+  });
+
+  afterEach(() => {
+    delete process.env.USE_IN_MEMORY_DB;
+    delete process.env.ERROR_EVENTS_TABLE_NAME;
+    if (originalAuthTable === undefined) {
+      delete process.env.AUTH_USERS_TABLE_NAME;
+    } else {
+      process.env.AUTH_USERS_TABLE_NAME = originalAuthTable;
+    }
+    resetErrorEventWriter();
+  });
+
+  it('auth のユーザーテーブル名から reader を作って acquire に渡す', async () => {
+    const { createAuthUserRoleSourceReader } = await import('@nagiyu/aws');
+    mockAcquireAll.mockResolvedValue({ failedUsers: 0, failedUserIds: [] });
+
+    const { handler } = await import('../../../src/handlers/acquire.js');
+    await handler(makeEvent());
+
+    expect(createAuthUserRoleSourceReader).toHaveBeenCalledWith('nagiyu-auth-users-dev', {});
+    expect(mockAcquireAll).toHaveBeenCalledWith(
+      expect.objectContaining({ authUserRoleSourceReader: { kind: 'auth-reader' } })
+    );
+  });
+
+  it('AUTH_USERS_TABLE_NAME が未設定なら、勉強を始めずにエラーにする', async () => {
+    delete process.env.AUTH_USERS_TABLE_NAME;
+
+    const { handler, ACQUIRE_HANDLER_ERROR_MESSAGES } =
+      await import('../../../src/handlers/acquire.js');
+    await expect(handler(makeEvent())).rejects.toThrow(
+      ACQUIRE_HANDLER_ERROR_MESSAGES.AUTH_USERS_TABLE_NAME_MISSING
+    );
+    expect(mockAcquireAll).not.toHaveBeenCalled();
   });
 
   it('正常処理時に 200 を返す', async () => {
@@ -89,24 +135,22 @@ describe('acquire handler', () => {
     await expect(handler(makeEvent())).rejects.toThrow('DynamoDB 接続エラー');
   });
 
-  it('例外発生時に reportErrorEvent を呼ぶ', async () => {
-    const { reportErrorEvent } = await import('@nagiyu/aws');
+  it('例外発生時に エラーを報告する', async () => {
     mockAcquireAll.mockRejectedValue(new Error('fatal'));
 
     const { handler } = await import('../../../src/handlers/acquire.js');
     await expect(handler(makeEvent({ id: 'ev-999' }))).rejects.toThrow();
 
-    expect(reportErrorEvent).toHaveBeenCalledWith(
+    expect(getReportedEvents()).toEqual([
       expect.objectContaining({
         serviceId: 'livetalk',
         severity: 'error',
         title: 'acquire バッチ: 致命的エラー',
-      })
-    );
+      }),
+    ]);
   });
 
-  it('部分失敗（failedUsers > 0）時に throw し reportErrorEvent を呼ぶ', async () => {
-    const { reportErrorEvent } = await import('@nagiyu/aws');
+  it('部分失敗（failedUsers > 0）時に throw しエラーを報告する', async () => {
     mockAcquireAll.mockResolvedValue({
       processedUsers: 1,
       skippedUsers: 0,
@@ -123,13 +167,15 @@ describe('acquire handler', () => {
     const { handler } = await import('../../../src/handlers/acquire.js');
     await expect(handler(makeEvent())).rejects.toThrow();
 
-    expect(reportErrorEvent).toHaveBeenCalledWith(
+    expect(getReportedEvents()).toEqual([
       expect.objectContaining({
         serviceId: 'livetalk',
         severity: 'error',
         title: 'acquire バッチ: 部分失敗',
-        context: expect.objectContaining({ failedUserIds: ['u1'] }),
-      })
+      }),
+    ]);
+    expect(JSON.parse(getReportedEvents()[0].context)).toEqual(
+      expect.objectContaining({ failedUserIds: ['u1'] })
     );
   });
 });

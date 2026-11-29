@@ -9,6 +9,12 @@
  *   - 現時点の通知判定結果（shouldNotifyNow の reason / toneBucket 等）
  *   - インターバル解除予測時刻（reason が not_due の場合のみ）
  *   - STUDY_TOPIC pending 件数
+ *   - 勉強が止まっている理由の要約 (studyState)
+ *   - 3 日ルール (studyPause: 停止中か / 最後の発話 / 停止する時刻)
+ *   - 勉強の日次の回数と上限 (studyUsage)
+ *   - 鮮度確認の依頼待ち (freshnessCheckRequests)
+ *   - 重要通知の判定の手前 (criticalCandidates: 判定に渡る候補 / 鮮度切れで外れた話題 / 送り済み)
+ *   - 勉強の区分・お試し・今日の回数 (study)
  *
  * chat metrics（promptTokens / latencyMs）は DynamoDB 未永続のため本 Issue のスコープ外。
  * CloudWatch Logs Insights で確認する。
@@ -16,59 +22,13 @@
 
 import { NextResponse } from 'next/server';
 import { withAuth } from '@nagiyu/nextjs';
-import {
-  DEFAULT_CHARACTER_ID,
-  LIFECYCLE_DEFAULT_BEDTIME,
-  LIFECYCLE_DEFAULT_WAKE_UP_TIME,
-  NOTIFY_BACKOFF_BASE,
-  NOTIFY_RECENT_SESSION_SAMPLE_N,
-  NOTIFY_SESSION_GAP_MINUTES,
-  resolveLifecycleState,
-  shouldNotifyNow,
-  extractSessionStartTimes,
-  computeSessionIntervals,
-  computeBaseIntervalMs,
-  computeIntensityFactor,
-  type MessageEntity,
-  type NotificationEventEntity,
-  createLifecycleRepository,
-  createNotificationEventRepository,
-  createStudyTopicRepository,
-  createMessageRepository,
-} from '@nagiyu/livetalk-core';
+import { DEFAULT_CHARACTER_ID } from '@nagiyu/livetalk-core';
 import { getSession } from '@/lib/server/session';
 import { withApiErrorReporting } from '@/lib/server/api-error-reporting';
+import { loadStatusSnapshot } from '@/lib/server/status';
+import { loadAdminStudyStatusForCharacter } from '@/lib/study/admin-study-status';
 import { STATUS_ERROR_MESSAGES } from './constants';
 import { hasCharacter } from '@/lib/characters/registry';
-
-/**
- * reason が 'not_due' のときに「インターバル条件が解除される最早時刻」を算出する。
- * shouldNotifyNow の内部ロジックを再現した純粋計算。
- * 活動時間帯ゲート・睡眠帯は考慮しないため、あくまで「インターバル解除の目安」。
- */
-function computeNextEarliestAt(
-  userMessages: Pick<MessageEntity, 'createdAt'>[],
-  notificationEvents: NotificationEventEntity[],
-  now: Date
-): number {
-  const sessionGapMs = NOTIFY_SESSION_GAP_MINUTES * 60 * 1000;
-  const sessionStarts = extractSessionStartTimes(userMessages, sessionGapMs);
-  const intervals = computeSessionIntervals(sessionStarts, NOTIFY_RECENT_SESSION_SAMPLE_N);
-  // 強度係数を反映（decision.ts と同じロジックでミラーする）
-  const intensityFactor = computeIntensityFactor(sessionStarts, now);
-  const baseIntervalMs = computeBaseIntervalMs(intervals, intensityFactor);
-
-  const lastNormalAt = notificationEvents.find((e) => e.kind === 'normal')?.createdAt ?? 0;
-  const lastInteractionAt =
-    userMessages.length > 0 ? Math.max(...userMessages.map((m) => m.createdAt)) : 0;
-  const referenceTime = Math.max(lastInteractionAt, lastNormalAt);
-
-  const missedCount = notificationEvents.filter(
-    (e) => e.kind === 'normal' && e.createdAt > lastInteractionAt
-  ).length;
-
-  return referenceTime + baseIntervalMs * Math.pow(NOTIFY_BACKOFF_BASE, missedCount);
-}
 
 export const GET = withApiErrorReporting(
   'Web API: ステータス情報取得エラー',
@@ -78,49 +38,19 @@ export const GET = withApiErrorReporting(
     const queriedId = url.searchParams.get('characterId');
     const characterId = queriedId && hasCharacter(queriedId) ? queriedId : DEFAULT_CHARACTER_ID;
     const now = new Date();
-
-    const [lifecycle, notificationEvents, allMessages, studyPending] = await Promise.all([
-      createLifecycleRepository().get({ userId, characterId }),
-      createNotificationEventRepository().listByUser(userId, 10),
-      createMessageRepository().listSince(userId, characterId, 0),
-      createStudyTopicRepository().listByStatus(userId, characterId, 'pending'),
-    ]);
-
-    const bedtime = lifecycle?.bedtime ?? LIFECYCLE_DEFAULT_BEDTIME;
-    const wakeUpTime = lifecycle?.wakeUpTime ?? LIFECYCLE_DEFAULT_WAKE_UP_TIME;
-    const state = resolveLifecycleState(now, bedtime, wakeUpTime);
-
-    const userMessages = allMessages.filter((m) => m.role === 'user');
-
-    const lifecycleForDecision = lifecycle ?? {
+    // 画面の勉強の節と止まっている理由が食い違わないよう、同じ読み取りを両方に使う
+    const { status: study, characterCount } = await loadAdminStudyStatusForCharacter(
       userId,
-      characterId,
-      bedtime: LIFECYCLE_DEFAULT_BEDTIME,
-      wakeUpTime: LIFECYCLE_DEFAULT_WAKE_UP_TIME,
-      createdAt: 0,
-      updatedAt: 0,
-    };
-
-    const notifyDecision = shouldNotifyNow({
-      userMessages,
-      lifecycle: lifecycleForDecision,
-      notificationEvents,
-      now,
-    });
-
-    let nextEarliestAt: number | undefined;
-    if (!notifyDecision.notify && notifyDecision.reason === 'not_due') {
-      nextEarliestAt = computeNextEarliestAt(userMessages, notificationEvents, now);
-    }
+      session.user.roles,
+      now.getTime(),
+      characterId
+    );
+    const snapshot = await loadStatusSnapshot(userId, characterId, now, { study, characterCount });
+    const { notifyDecision, nextEarliestAt } = snapshot;
 
     return NextResponse.json({
-      lifecycle: {
-        state,
-        bedtime,
-        wakeUpTime,
-        userActivityProfile: lifecycle?.userActivityProfile ?? null,
-      },
-      recentNotifications: notificationEvents.slice(0, 5).map((e) => ({
+      lifecycle: snapshot.lifecycle,
+      recentNotifications: snapshot.recentNotifications.map((e) => ({
         notifId: e.notifId,
         kind: e.kind,
         title: e.title,
@@ -132,7 +62,13 @@ export const GET = withApiErrorReporting(
         ...notifyDecision,
         ...(nextEarliestAt !== undefined ? { nextEarliestAt } : {}),
       },
-      studyTopicPendingCount: studyPending.length,
+      studyTopicPendingCount: snapshot.studyTopicPendingCount,
+      studyState: snapshot.studyState,
+      studyPause: snapshot.studyPause,
+      studyUsage: snapshot.studyUsage,
+      freshnessCheckRequests: snapshot.freshnessCheckRequests,
+      criticalCandidates: snapshot.criticalCandidates,
+      study,
     });
   }),
   { error: 'FETCH_FAILED', message: STATUS_ERROR_MESSAGES.FETCH_FAILED }
