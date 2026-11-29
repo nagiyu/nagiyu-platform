@@ -41,8 +41,8 @@ flowchart LR
 
 5 つの検査ジョブは並列に動く。いずれも共通イメージ `ci:base-v3` の上で、`libs/` を作業ディレクトリにして動く。`libs/` はサービスと別の npm プロジェクトで、独自の `package.json` と `package-lock.json` を持つ。
 
-- build・test・coverage・format-check は、`libs/` で `npm ci` し、`libs/` の `npm run build` で全 lib を依存順にビルドしてから、対象のワークスペースを検査する。ルートの install は行わない。依存する lib の `dist` が無いとビルドやテストが解決に失敗するため、全 lib を先にビルドする。
-- lint は、ルートの `npm ci` と `libs/` の `npm ci` の両方を行ってから、`libs/` の `npm run build` を流し、lint する。ESLint の設定 (`@nagiyu/eslint-config`) とプラグインはルートの install から読み、型の解決には `libs/` の install と `dist` が要るためである。
+- build・test・coverage・format-check は、`libs/` で `npm ci` してから、対象のワークスペースを検査する。ルートの install は行わない。`libs/ui` が読む `@nagiyu/common` は npm の版から入るため、先にビルドする lib はない。
+- lint は、ルートの `npm ci` と `libs/` の `npm ci` の両方を行ってから lint する。ESLint の設定 (`@nagiyu/eslint-config`) とプラグインはルートの install から読み、型の解決には `libs/` の install が要るためである。
 - npm のキャッシュのキーは、`libs/package-lock.json` (lint はルートの lock も) のハッシュで決める。
 
 | ジョブ | 内容 |
