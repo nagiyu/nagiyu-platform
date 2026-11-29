@@ -7,7 +7,7 @@ sources:
   - .github/workflows/nextjs-verify.yml
   - .github/workflows/react-verify.yml
   - .github/workflows/ui-verify.yml
-sources_hash: 71fb25a4614f29cda2fabfbdf81240eff20733384c21d7518ca7a6e953c9be4c
+sources_hash: 55eabba06ade979dc07d78b4c4c08229310853e55e1bbe16374cf140e21ff041
 ---
 
 # ライブラリの PR 検証
@@ -54,7 +54,7 @@ flowchart LR
 5 つの検査ジョブは並列に動く。いずれも共通イメージ `ci:base-v3` の上で、`libs/` を作業ディレクトリにして動く。`libs/` はサービスと別の npm プロジェクトで、独自の `package.json` と `package-lock.json` を持つ。
 
 - build・test・coverage・format-check は、`libs/` で `npm ci` し、`libs/` の `npm run build` で全 lib を依存順にビルドしてから、対象のワークスペースを検査する。ルートの install は行わない。依存する lib の `dist` が無いとビルドやテストが解決に失敗するため、全 lib を先にビルドする。
-- lint は、ルートの `npm ci` と `libs/` の `npm ci` の両方を行ってから、`libs/` の `npm run build` を流し、lint する。ESLint の設定 (`configs/`) とプラグインはルートの install から読み、型の解決には `libs/` の install と `dist` が要るためである。
+- lint は、ルートの `npm ci` と `libs/` の `npm ci` の両方を行ってから、`libs/` の `npm run build` を流し、lint する。ESLint の設定 (`@nagiyu/eslint-config`) とプラグインはルートの install から読み、型の解決には `libs/` の install と `dist` が要るためである。
 - npm のキャッシュのキーは、`libs/package-lock.json` (lint はルートの lock も) のハッシュで決める。
 
 | ジョブ | 内容 |
@@ -79,4 +79,4 @@ flowchart LR
 
 - **ライブラリごとにファイルを分ける**: PR のチェックとコメントをライブラリごとに分けて見せるため。ファイルは、トリガーと入力を渡すだけの薄いものにとどめ、検査は 1 つの再利用ワークフローに持つ。
 - **検査をジョブに分ける**: 落ちた検査を PR のチェックの一覧から見分けられる。
-- **lint 以外はルートの install をしない**: libs の検査が、サービスの依存の変更に左右されず、libs の lock だけで再現できるようにするため。lint だけは、設定を `configs/` に集めている都合で、ルートの install を使う。
+- **lint 以外はルートの install をしない**: libs の検査が、サービスの依存の変更に左右されず、libs の lock だけで再現できるようにするため。lint だけは、設定を共通の設定パッケージとしてルートに置いている都合で、ルートの install を使う。

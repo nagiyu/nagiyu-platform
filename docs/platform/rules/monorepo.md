@@ -1,7 +1,7 @@
 ---
 sources:
   - package.json
-sources_hash: 20a67749f85b90f2bbc78a2ff3abb4524d54cb17e58bb16c43dbda1e6285ccfe
+sources_hash: 110b8ddc9379a17208b604054557df72a56cfe4c448710290f7a4d3bd946a81d
 ---
 
 # モノレポの構成の規約

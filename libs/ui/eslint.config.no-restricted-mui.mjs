@@ -1,10 +1,10 @@
 /**
  * `@mui/material` の共通ラップ済みコンポーネントを直接 import するのを禁止する設定。
  *
- * 各サービスの `eslint.config.mjs` から spread して使うことで、`services/*` 配下のみに
- * 適用され、`libs/ui` 内部（MUI を直接利用する必要がある）には影響しない。
+ * 各サービスの web の `eslint.config.mjs` から相対パスで読んで使う。`libs/ui` 内部は
+ * MUI を直接利用する必要があるため、`libs/ui` 自身の lint には適用しない。
  *
- * 対象を増やす場合（PR 1-2-C 以降）は `paths.importNames` と `patterns.group` の両方に
+ * 対象を増やす場合は `paths.importNames` と `patterns.group` の両方に
  * コンポーネント名を追加すること。例外的に MUI を直接使いたい場合は、当該行に
  * `// eslint-disable-next-line no-restricted-imports -- 理由` を付与すること。
  *

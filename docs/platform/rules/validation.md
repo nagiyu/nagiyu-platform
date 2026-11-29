@@ -1,12 +1,12 @@
 ---
 sources:
-  - configs/eslint.config.core.mjs
-sources_hash: 86d2b72623d0f5775456deaad0b6bdd9401f742efabb1bb16b0f4ad3cf3e3f42
+  - package.json
+sources_hash: 110b8ddc9379a17208b604054557df72a56cfe4c448710290f7a4d3bd946a81d
 ---
 
 # バリデーションの規約
 
-入力を検証する関数の置き場所、戻り値、書き方と、API ルートでの使い方の規則と、その理由。`core` が UI と Next.js に依存できないことは `configs/eslint.config.core.mjs` が強制する。そのほかの規則はレビューで守らせる。検証の部品 (`ValidationResult` と判定の関数) は [バリデーションの部品](../specs/lib/common/validation.md) にある。エラーメッセージの書き方は [エラー処理の規約](./error-handling.md) に従う。
+入力を検証する関数の置き場所、戻り値、書き方と、API ルートでの使い方の規則と、その理由。`core` が UI と Next.js に依存できないことは `@nagiyu/eslint-config/core` が強制する。そのほかの規則はレビューで守らせる。検証の部品 (`ValidationResult` と判定の関数) は [バリデーションの部品](../specs/lib/common/validation.md) にある。エラーメッセージの書き方は [エラー処理の規約](./error-handling.md) に従う。
 
 ## 置き場所と戻り値
 

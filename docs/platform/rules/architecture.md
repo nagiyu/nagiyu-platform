@@ -1,12 +1,12 @@
 ---
 sources:
-  - configs/eslint.config.core.mjs
-sources_hash: 86d2b72623d0f5775456deaad0b6bdd9401f742efabb1bb16b0f4ad3cf3e3f42
+  - package.json
+sources_hash: 110b8ddc9379a17208b604054557df72a56cfe4c448710290f7a4d3bd946a81d
 ---
 
 # アーキテクチャの規約
 
-サービスを core・web・batch に分ける形と、パッケージどうしの依存の方向の規約。依存のうち UI 系のライブラリへの依存は `configs/eslint.config.core.mjs` が止め、それ以外はレビューで守らせる。パッケージの置き場所と名前は [モノレポの規約](./monorepo.md)、libs へ切り出す基準は [共通ライブラリの規約](./shared-libraries.md) にある。
+サービスを core・web・batch に分ける形と、パッケージどうしの依存の方向の規約。依存のうち UI 系のライブラリへの依存は `@nagiyu/eslint-config/core` が止め、それ以外はレビューで守らせる。パッケージの置き場所と名前は [モノレポの規約](./monorepo.md)、libs へ切り出す基準は [共通ライブラリの規約](./shared-libraries.md) にある。
 
 ## パッケージの責務
 
@@ -71,7 +71,7 @@ libs はサービスのパッケージに依存しない。サービスは、ほ
 
 core と batch (`lambda/*` を含む) が依存してよい libs は、`@nagiyu/common` と `@nagiyu/aws` だけにする。永続化を core が持つため、`@nagiyu/aws` は許す。UI の部品を core に持ち込むと、Lambda などの UI を持たない実行環境へ UI の依存ごと運ぶことになるためである。
 
-この制限は `configs/eslint.config.core.mjs` が lint で強制する。止めるのは `@nagiyu/ui`、`@nagiyu/browser`、`react`、`next`、`next/*` の import である。
+この制限は `@nagiyu/eslint-config/core` が lint で強制する。止めるのは `@nagiyu/ui`、`@nagiyu/browser`、`react`、`next`、`next/*` の import である。
 
 - **止めないもの**: `@nagiyu/react`、`@nagiyu/nextjs`、`next-auth`、`react-dom`、`@mui/*` は止めない。これらに依存しない規則はレビューで守らせる。
 - **継承**: core・batch・`quick-clip/lambda/*` は、それぞれの `eslint.config.mjs` でこの設定を参照するだけにする。禁止の設定をパッケージごとに書くと、書き忘れたパッケージで制限が効かなくなるためである。
