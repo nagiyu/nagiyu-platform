@@ -38,6 +38,7 @@ async function ready(page: Page, text: string): Promise<void> {
 /**
  * ブラウザの Push 購読の部品を差し替える。
  * ヘッドレスの Chromium は通知の許可ダイアログを出せず、Service Worker も使えないため。
+ * 購読は `subscribe` で作られ、`unsubscribe` で消える (実際の PushManager と同じ)。
  */
 async function mockPush(
   page: Page,
@@ -48,8 +49,13 @@ async function mockPush(
       delete (window as unknown as { PushManager?: unknown }).PushManager;
       return;
     }
+    let current: unknown = null;
     const subscription = {
       endpoint: 'https://push.example.com/send/capture',
+      async unsubscribe() {
+        current = null;
+        return true;
+      },
       toJSON() {
         return {
           endpoint: this.endpoint,
@@ -58,7 +64,13 @@ async function mockPush(
       },
     };
     const registration = {
-      pushManager: { getSubscription: async () => null, subscribe: async () => subscription },
+      pushManager: {
+        getSubscription: async () => current,
+        subscribe: async () => {
+          current = subscription;
+          return subscription;
+        },
+      },
     };
     Object.defineProperty(window, 'PushManager', {
       value: function PushManager() {},
@@ -117,7 +129,23 @@ const dashboard: Scenario = {
     await ready(page, 'ユーザー情報');
     await enable(page).click();
     await page.getByText('通知を有効化しました').waitFor();
+    await page.getByRole('button', { name: '通知を無効にする' }).waitFor();
     await ctx.shot('notify-enabled');
+
+    // 通知を無効にできた (有効にしたあと、続けて無効にする)
+    await page.route('**/api/notify/subscribe', (route) =>
+      route.request().method() === 'DELETE'
+        ? route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ success: true, deletedCount: 1 }),
+          })
+        : route.fallback()
+    );
+    await page.getByRole('button', { name: '通知を無効にする' }).click();
+    await page.getByText('通知を無効化しました').waitFor();
+    await enable(page).waitFor();
+    await ctx.shot('notify-disabled');
 
     // ブラウザで通知を拒否した
     page = await ctx.freshPage();
