@@ -24,7 +24,7 @@
     "@nagiyu/nextjs": "^0.1.1",
     "@nagiyu/react": "^0.1.1",
     "@nagiyu/share-together-core": "*",
-    "@nagiyu/ui": "^0.1.1",
+    "@nagiyu/ui": "^0.3.0",
     "next-auth": "^5.0.0-beta.32"
   }
 }
