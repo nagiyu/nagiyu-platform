@@ -29,12 +29,12 @@ description: 本番リリース（develop → master）を手伝う。マイル�
 `origin/master..origin/release/vX.Y.Z` の差分から、パッケージごとに上げる候補をまとめて人に提示する。
 
 - **本番資材に効く差分だけを見る**。`tests/`・`e2e/`・`playwright.config`・`.env.test`・`eslint.config` などテスト・設定だけの変更は除外する。
-- **上げるのは Web パッケージのみ**（慣例）。core / batch / libs / infra は据え置く。
-    - ただし共通ライブラリ（`@nagiyu/ui` 等）の修正は、それを使う Web パッケージの patch 候補にする（利用箇所を grep で確認する）。
+- **上げるのは Web パッケージのみ**（慣例）。core / batch / infra は据え置く。
+    - ただし共通ライブラリ（`@nagiyu/ui` 等）は各リポジトリで修正され、このリポジトリには npm の版を上げる変更として入る。版を上げた依存を使う Web パッケージを、`package.json` と `package-lock.json` の差分と利用箇所の grep で確認し、patch 候補にする。
 - 判断の目安:
     - **major**: 利用者から見て互換性のない大きな変化
     - **minor**: 機能追加・画面の刷新・データモデルの再設計。1.0 未満のパッケージでは破壊的変更も minor
-    - **patch**: バグ修正、共通ライブラリ修正の反映
+    - **patch**: バグ修正、共通ライブラリの版の更新の反映
     - **据え置き**: リファクタ・テスト・設定のみで本番の挙動が変わらない
 - 迷うもの（据え置きか patch か、minor か major か）は「迷いどころ」として分けて提示する。
 - Issue タイトルとコミットメッセージ（`git log --no-merges`）を根拠として添える。

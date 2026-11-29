@@ -22,14 +22,6 @@ services/               # アプリケーション
 |   |
 |   +-- app-A/          # アプリケーション固有
 |
-libs/                   # 共通ライブラリ
-|   |
-|   +-- common/         # 完全フレームワーク非依存の汎用ユーティリティ
-|   |
-|   +-- browser/        # ブラウザAPI依存のユーティリティ
-|   |
-|   +-- ui/             # Next.js + Material-UI 依存のUIコンポーネント
-|
 docs/                   # ドキュメント関連
 |   |
 |   +-- services/       # サービスごとの要件と仕様
@@ -38,3 +30,5 @@ docs/                   # ドキュメント関連
 ```
 
 開発の規約は [docs/platform/rules/](docs/platform/rules/) を参照。
+
+共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか) にあり、変更と publish もそちらで行う。

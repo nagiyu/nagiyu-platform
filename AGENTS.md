@@ -22,21 +22,13 @@
 ### ディレクトリ構成
 
 ```
-libs/
-├── common/   # フレームワーク非依存（外部依存なし）
-├── browser/  # ブラウザ API（Clipboard、localStorage 等）
-├── ui/       # Next.js + Material-UI
-├── react/    # React hooks 等
-├── nextjs/   # Next.js ユーティリティ
-└── aws/      # AWS SDK ユーティリティ
-
 services/     # 各アプリケーション
 infra/        # CDK インフラ定義
 docs/         # 永続ドキュメント
 tasks/        # 開発時一時ドキュメント（完了後に削除）
 ```
 
-**ライブラリ依存の一方向性**: `ui → common`、`react → browser → common`、`nextjs → common`、`aws → common`（循環依存禁止）
+共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか) にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版を使う。
 
 ---
 
@@ -50,11 +42,9 @@ tasks/        # 開発時一時ドキュメント（完了後に削除）
 - テストカバレッジ 80% 以上（Jest `coverageThreshold` で自動失敗）
 - エラーメッセージは日本語 + 定数化（`ERROR_MESSAGES` オブジェクト）
 - UI 層（`components/`, `app/`）とビジネスロジック（`lib/`）を分離
-- ライブラリ依存の一方向性を保つ（`ui → common`、`react → browser → common`、`nextjs → common`、`aws → common`）
 
 ### MUST NOT
 
-- ライブラリ内でパスエイリアス（`@/`）を使用しない
 - `dangerouslySetInnerHTML` に、サニタイズ (DOMPurify) かエスケープを通していない文字列を渡さない
 
 ---
@@ -97,6 +87,5 @@ tasks/        # 開発時一時ドキュメント（完了後に削除）
 - アーキテクチャ: `docs/platform/rules/architecture.md`
 - テスト戦略: `docs/platform/rules/testing.md`
 - ブランチ戦略: `docs/platform/rules/branching.md`
-- 共通ライブラリの設計: `docs/platform/rules/shared-libraries.md`
-- 共通ライブラリの仕様: `docs/platform/specs/lib/`
+- 共通ライブラリの使い方: `docs/platform/rules/shared-libraries.md`
 - エージェント指示: `.github/agents/`

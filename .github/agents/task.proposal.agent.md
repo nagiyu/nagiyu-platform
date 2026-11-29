@@ -23,7 +23,6 @@ description: Issueの内容から実装の指針となるMarkdownドキュメン
     - **サービスタスク**: 個別アプリケーション（tools, authなど）の開発・運用
     - **インフラタスク**: VPC、IAM、CloudFrontなど共有インフラの構築・管理
     - **プラットフォームタスク**: ブランチ戦略、CI/CDなどプラットフォーム全体の改善
-    - **ライブラリタスク**: 共通ライブラリ（@nagiyu/common等）の開発
 
 3. **関連ドキュメントの確認**
     以下のドキュメントを確認し、コンテキストを把握:
@@ -33,7 +32,6 @@ description: Issueの内容から実装の指針となるMarkdownドキュメン
     - タスクタイプに応じた既存ドキュメント:
         - サービス: `docs/services/{サービス名}/`
         - インフラ: `docs/platform/specs/`
-        - ライブラリ: `docs/platform/specs/lib/`
 
 ### Phase 2: タスクドキュメントの生成
 
@@ -131,7 +129,6 @@ description: Issueの内容から実装の指針となるMarkdownドキュメン
 
 - **TypeScript strict mode**: 型安全性を最優先
 - **テストカバレッジ 80%以上**: ビジネスロジックを重点的にテスト
-- **ライブラリ依存の一方向性**: `ui → common`、`react → browser → common`、`nextjs → common`、`aws → common`（循環禁止）
 - **UI層とビジネスロジックの分離**: `components/`, `app/` vs `lib/`
 - **エラーメッセージ日本語化**: `ERROR_MESSAGES`オブジェクトで定数化
 - **`dangerouslySetInnerHTML`**: サニタイズ (DOMPurify) かエスケープを通した文字列だけを渡す
@@ -173,12 +170,6 @@ description: Issueの内容から実装の指針となるMarkdownドキュメン
 - プラットフォーム全体への影響を評価
 - `docs/platform/rules/` 配下のドキュメント更新も検討
 - CI/CDパイプラインへの影響を考慮
-
-### ライブラリタスク
-
-- 依存関係の一方向性を維持（`ui → common`、`react → browser → common`、`nextjs → common`、`aws → common`）
-- パスエイリアス（`@/`）はライブラリ内で使用禁止
-- テストカバレッジ80%以上必須
 
 ## 完了条件
 

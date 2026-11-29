@@ -26,8 +26,6 @@ model: opus
 ## チェックする規約
 
 - TypeScript strict mode
-- ライブラリ内でパスエイリアス（`@/`）を使用しない
-- ライブラリ依存の一方向性（`ui → common`、`react → browser → common`、`nextjs → common`、`aws → common`、循環依存禁止）
 - エラーメッセージは日本語 + 定数化（`ERROR_MESSAGES` オブジェクト）
 - UI 層（`components/`, `app/`）とビジネスロジック（`lib/`）の分離
 - `dangerouslySetInnerHTML` に、サニタイズ (DOMPurify) かエスケープを通していない文字列を渡さない

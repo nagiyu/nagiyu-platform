@@ -237,7 +237,7 @@ integration は **develop の「いつでもリリース可能」を守る**た�
 - **役割境界**: 実装サブエージェントは**実装＋テストのみ**を行い、ワークツリーへのコミットまで実施する。PR 作成・Issue 操作・dev 検証は**オーケストレーターの責務**。
 - **客観検証**: オーケストレーターはサブエージェントのサマリーを鵜呑みにせず、**テスト / ビルド / diff** で結果を検証してから PR を作成する。
 - **方針と既存の作りの突き合わせ**: 方針で値やロジックの置き場所を決めるときは、似たものが既存でどう置かれているかを先に確かめ、それに沿って方針を書く。サブエージェントの結果に、既存の作りとぶつかって足した仕組みや回避策が入っていたら、受け入れる前に自分の置いた前提を疑う。残すなら人に確かめる。
-- **制約の焼き込み**: 実装担当は [`.claude/agents/implementer.md`](.claude/agents/implementer.md) にカスタム定義し、リポジトリ規約（libs でパスエイリアス禁止・エラーメッセージ日本語+定数・カバレッジ 80%・UI/ロジック分離）を定義側に持たせる。これによりオーケストレーターの責務肥大を防ぐ。
+- **制約の焼き込み**: 実装担当は [`.claude/agents/implementer.md`](.claude/agents/implementer.md) にカスタム定義し、リポジトリ規約（エラーメッセージ日本語+定数・カバレッジ 80%・UI/ロジック分離）を定義側に持たせる。これによりオーケストレーターの責務肥大を防ぐ。
 - **前提（要検証）**: 本運用はサブエージェント機構（モデル指定によるコスト最適化・worktree 並列・background 実行・SendMessage による継続・`.claude/agents/` カスタム）に依存している。これらは**実運用での検証途上**であり、パイロットの結果に応じて本ガイドラインを更新する。
 
 ### fresh-eyes レビュー
@@ -261,13 +261,11 @@ integration は **develop の「いつでもリリース可能」を守る**た�
 - テストカバレッジ 80% 以上（Jest `coverageThreshold` で自動失敗）
 - エラーメッセージは日本語 + 定数化（`ERROR_MESSAGES` オブジェクト）
 - UI 層（`components/`, `app/`）とビジネスロジック（`lib/`）を分離
-- ライブラリ依存の一方向性を保つ（`ui → common`、`react → browser → common`、`nextjs → common`、`aws → common`、循環依存禁止）
 - コメントには WHY を書き、WHAT の言い換えは書かない。経緯は今後の開発に効く制約としてのみ、現在形で書く
 - コメントと文書の表記は [表記規約](docs/platform/rules/writing-style.md) に従う
 
 ### MUST NOT
 
-- ライブラリ内でパスエイリアス（`@/`）を使用しない
 - `dangerouslySetInnerHTML` に、サニタイズ (DOMPurify) かエスケープを通していない文字列を渡さない
 - コメントで、リポジトリ内のファイル・ドキュメントへの参照に説明を委ねない (外部仕様の URL は可)
 - コメントと docs に Issue / PR 番号・Phase 名を書かない
@@ -297,24 +295,18 @@ integration は **develop の「いつでもリリース可能」を守る**た�
 ### ディレクトリ構成
 
 ```
-libs/
-├── common/   # フレームワーク非依存 (外部依存は機能単位のサブパスのみ)
-├── browser/  # ブラウザ API（Clipboard、localStorage 等）
-├── ui/       # Next.js + Material-UI
-├── react/    # React hooks 等
-├── nextjs/   # Next.js ユーティリティ
-└── aws/      # AWS SDK ユーティリティ
-
 services/     # 各アプリケーション
 infra/        # CDK インフラ定義
 docs/         # 永続ドキュメント
 ```
 
+共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか) にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版を使う。
+
 ---
 
 ## 実行環境
 
-Claude Code on the web で本リポジトリを扱う際の環境固有の事情と運用方針は [`docs/platform/rules/claude-environment.md`](docs/platform/rules/claude-environment.md) にまとめてある。Playwright / AWS CLI / shared libs ビルド等の相談を受けたら、まずそのドキュメントを参照する。
+Claude Code on the web で本リポジトリを扱う際の環境固有の事情と運用方針は [`docs/platform/rules/claude-environment.md`](docs/platform/rules/claude-environment.md) にまとめてある。Playwright / AWS CLI 等の相談を受けたら、まずそのドキュメントを参照する。
 
 要点：
 
@@ -362,7 +354,7 @@ PR 作成時は `.github/pull_request_template.md` の構造に従い、以下�
 - テスト戦略: [`docs/platform/rules/testing.md`](docs/platform/rules/testing.md)
 - docs の書き方: [`docs/platform/rules/docs.md`](docs/platform/rules/docs.md)
 - Issue の分類: [`docs/platform/rules/issues-and-prs.md`](docs/platform/rules/issues-and-prs.md)
-- 共通ライブラリの仕様: [`docs/platform/specs/lib/`](docs/platform/specs/lib/)
+- 共通ライブラリの使い方: [`docs/platform/rules/shared-libraries.md`](docs/platform/rules/shared-libraries.md)
 - 実行環境（Claude on Web）: [`docs/platform/rules/claude-environment.md`](docs/platform/rules/claude-environment.md)
 - セッション運用の実測と制約: [`docs/platform/rules/claude-sessions.md`](docs/platform/rules/claude-sessions.md)
 - エージェント資産の住み分け: [`docs/platform/rules/agent-assets.md`](docs/platform/rules/agent-assets.md)

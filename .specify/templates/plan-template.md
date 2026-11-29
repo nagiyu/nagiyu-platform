@@ -67,7 +67,7 @@ services/{service}/
 └── batch/                # バッチ処理（該当する場合）
     └── src/
 
-# オプション2: 単一パッケージ（libs/* など）
+# オプション2: 単一パッケージ
 src/
 ├── libs/
 └── types.ts

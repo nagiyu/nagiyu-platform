@@ -96,7 +96,7 @@ body:
       label: 対象ファイル・モジュール
       description: 変更する主要なファイル・モジュール（パスを記載）
       placeholder: |
-        - libs/common/src/utils/XXX.ts（修正）
+        - services/tools/src/lib/XXX.ts（修正）
         - services/tools/src/app/page.tsx（修正）
     validations:
       required: false
@@ -107,7 +107,7 @@ body:
       label: 依存関係・前提条件
       description: 実装の前提となる既存機能・ライブラリ・ブロッカーになる別 Issue
       placeholder: |
-        - @nagiyu/common の dist ビルドが必要
+        - 共通ライブラリ (@nagiyu/common) の新しい版の publish が必要
         - #1234 のマージが先行する
     validations:
       required: false
