@@ -112,14 +112,14 @@ td.n { text-align: right; }
   </div>
 </section>
 
-<!-- dev 環境の区間: デプロイ先ごとに 1 行。先頭は基盤、その下にサービスを足す。信号は 空き / 占有 / 待ち -->
+<!-- dev 環境の区間: デプロイ先ごとに 1 行。先頭は全サービスに及ぶもの、その下にサービスを足す。信号は 空き / 占有 / 待ち -->
 <section>
   <h2>dev 環境の区間 <small>デプロイ先ごとの占有状況</small></h2>
   <div class="tbl">
     <table>
       <thead><tr><th>区間</th><th>信号</th><th>占有している対応</th><th>dev に載っている資材</th><th>マージしてよい時機</th><th class="n">待ち Issue</th></tr></thead>
       <tbody>
-        <tr class="base"><td><b>基盤</b> <span class="muted">libs / infra/common</span></td><td><span class="sig green">空き</span></td><td>―</td><td class="mono">develop (PR #NNNN)</td><td>―</td><td class="n mono">N</td></tr>
+        <tr class="base"><td><b>全サービス</b> <span class="muted">全サービスのデプロイの paths に当たるもの</span></td><td><span class="sig green">空き</span></td><td>―</td><td class="mono">develop (PR #NNNN)</td><td>―</td><td class="n mono">N</td></tr>
         <tr><td>&lt;サービス名&gt;</td><td><span class="sig red">占有</span></td><td>Issue #NNNN (PR #NNNN)</td><td class="mono">integration/NNNN-&lt;slug&gt;</td><td>Issue #NNNN の解放後</td><td class="n mono">N</td></tr>
       </tbody>
     </table>
@@ -153,7 +153,7 @@ td.n { text-align: right; }
 <section>
   <h2>待ち行列 <small>Issue の一覧。上から順に動かす</small></h2>
   <div class="queue">
-    <p class="note wide">1. 基盤: Issue #NNNN (libs を触る対応どうしは 1 本ずつ)</p>
+    <p class="note wide">1. 全サービスに及ぶもの: Issue #NNNN (1 本ずつ)</p>
     <p class="note wide">2. 複数サービス: 区間が重ならなければ並行。Issue #NNNN (&lt;サービス名&gt;・&lt;サービス名&gt;)</p>
     <p class="note wide">3. サービス単体 (1 Issue 1 セッション。同じサービスの中では 1 本ずつ、違うサービスとは並行)</p>
     <div class="qgroup">
@@ -165,10 +165,12 @@ td.n { text-align: right; }
   </div>
 </section>
 
-<!-- 末尾の区画: release スキルへ渡すメモと判断ルールの要約。段落を足して使う -->
+<!-- 末尾の区画: release スキルへ渡すメモ、判断ルールの要約、合意と気づきの書き留め。段落を足して使う -->
 <div class="rule">
   <p><b>本番で気を付けること</b> (release スキルへ渡すメモ) 進行中に見つかったもの。例: &lt;テーブル名&gt; の GSI は本番で 1 つずつ段階的に反映する。時間で変わる本番の状態 (動いているジョブなど) の確認は、マージ直前に行う。</p>
-  <p><b>判断ルール</b> dev へデプロイする対応を並べるのは、片方が dev に何も出さない (docs だけなど) か、デプロイ先のサービスが重ならない場合だけ。libs を触る対応どうしは 1 本ずつ。コードが重なるなら、デプロイ先が違っても待つ。対応は、integration へ push してから develop で反映確認を終えるまで、デプロイ先を押さえる (dev で確かめる中身は問わない)。</p>
+  <p><b>判断ルール</b> デプロイ先は、変えるファイルがどのデプロイのワークフローの paths に当たるかで見立てる。dev へデプロイする対応を並べるのは、デプロイ先が重ならない場合だけ (dev に何も出さない対応は、どれとでも並べられる)。コードが重なるなら、デプロイ先が違っても待つ。対応は、develop で反映確認を終えるまで、デプロイ先を押さえる (integration を切るか、dev で確かめる中身は問わない)。docs の公開サイトは区間にしない (後勝ちでよい)。</p>
+  <p><b>人と合意済みで、Issue に書いていないこと</b> 例: 子セッションのアーカイブは、選択肢で人に聞いてから行う。</p>
+  <p><b>スキルと docs に反映したい気づき</b> release へ移る前に反映する。例: 起動プロンプトの &lt;項目&gt; が、子に &lt;誤った読み方&gt; をさせた。</p>
 </div>
 
 </div>
