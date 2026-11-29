@@ -1,8 +1,7 @@
 ---
 sources:
-  - configs/tsconfig.base.json
-  - configs/eslint.config.base.mjs
-sources_hash: 1eaf7a783176261399c12e22e74767338e625df78c2c775635fb91217f362ac6
+  - package.json
+sources_hash: 35b50e77c79784878b476c94d1d87be8a799aead5bc4875a40cc73d88c91eaec
 ---
 
 # コーディング規約
@@ -13,7 +12,7 @@ TypeScript の型・クラスの書き方と、ブラウザ API の使い方の�
 
 ### `strict` を有効にする
 
-`configs/tsconfig.base.json` が `strict: true` を持ち、libs・core・batch・`lambda/*`・`docs-site` はこれを継承し、web は `configs/tsconfig.web.json` 経由で継承する。infra は、`infra/common` が `tsconfig.base.json` を継承し、ほかは `infra/tsconfig.json` (または `infra/auth`・`infra/codec-converter`・`infra/shared` の自前の tsconfig) が自分で `strict` を有効にしている。型の誤りを実行前に見つけ、実行時エラーや予期しない動作を減らすためである。各パッケージの tsconfig で `strict` を外さない。
+`@nagiyu/tsconfig/base.json` が `strict: true` を持ち、libs・core・batch・`lambda/*`・`docs-site` はこれを継承し、web は `@nagiyu/tsconfig/web.json` 経由で継承する。infra は、`infra/common` が `base.json` を継承し、ほかは `infra/tsconfig.json` (または `infra/auth`・`infra/codec-converter`・`infra/shared` の自前の tsconfig) が自分で `strict` を有効にしている。型の誤りを実行前に見つけ、実行時エラーや予期しない動作を減らすためである。各パッケージの tsconfig で `strict` を外さない。
 
 ### 型とデフォルト値は、セットで定義する
 

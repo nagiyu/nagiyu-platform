@@ -9,7 +9,7 @@ import { test, expect, resetState, type ResetSeedData } from './fixtures';
  * という既知の制約があるため、モックが素通りしたり、UI が古い応答を表示したりして
  * テストが非決定的になる（実測で確認済み）。
  *
- * `chromium-mobile` プロジェクトは playwright.config.base.ts 側で
+ * `chromium-mobile` プロジェクトは `@nagiyu/playwright-config` 側で
  * `serviceWorkers: 'block'` を設定済みだが、`chromium-desktop` / `webkit-mobile` は
  * 未設定という非対称があるため、本サービスの spec 側で一律に打ち消す。
  * （設定の非対称そのものの解消は E2E 横断整備の範囲と判断し、本対応では触れない。）
@@ -38,7 +38,7 @@ test.use({ serviceWorkers: 'block' });
  * 直列化し、同一ファイル内での競合を防ぐ。
  *
  * ただし `mode: 'serial'` が直列化するのは同一ファイル内だけで、ファイル間の並列は防げない。
- * ファイル間の巻き込みは `playwright.config.base.ts` の `workers: isCI ? 1 : undefined` に
+ * ファイル間の巻き込みは `@nagiyu/playwright-config` の `workers: isCI ? 1 : undefined` に
  * 依存しており、CI（workers=1）でのみ安全である。ローカルで実行するときは `--workers=1` を
  * 付けること（付けない場合、本ファイルの resetState が他ファイルのデータを消しうる）。
  *

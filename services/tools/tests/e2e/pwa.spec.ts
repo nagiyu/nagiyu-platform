@@ -12,7 +12,7 @@ import { test, expect, suppressMigrationDialog } from './helpers';
  * 「SW が登録されている」「オフラインでもキャッシュから表示される」ことを検証する
  * つもりだった。しかしこの条件式は Playwright テストランナー（Node.js）側の
  * プロセス環境で評価されるものであり、`next dev` / `next start` という
- * webServer コマンドの選択（`configs/playwright.config.base.ts` 参照）とは無関係で、
+ * webServer コマンドの選択（`@nagiyu/playwright-config` 参照）とは無関係で、
  * どちらの経路でも CI・ローカルともに `NODE_ENV` は 'production' にならない
  * （常に else 分岐が実行される＝production 分岐は一度も実行されない死んだコード
  * だった）。さらに実装側に SW 自体が存在しないため、たとえ isProduction 分岐が

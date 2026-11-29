@@ -11,7 +11,6 @@ ENV APP_VERSION=${APP_VERSION}
 
 # モノレポ全体のファイルをコピー
 COPY package*.json ./
-COPY configs ./configs/
 COPY services/stock-tracker/core ./services/stock-tracker/core/
 COPY services/stock-tracker/web ./services/stock-tracker/web/
 

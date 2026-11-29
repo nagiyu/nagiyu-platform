@@ -1,20 +1,17 @@
 ---
 sources:
-  - configs/tsconfig.base.json
-  - configs/tsconfig.web.json
-  - configs/eslint.config.base.mjs
-  - configs/eslint.config.web.mjs
-  - configs/eslint.config.core.mjs
-  - configs/eslint.config.no-restricted-mui.mjs
-  - configs/next.config.base.ts
-  - configs/playwright.config.base.ts
+  - package.json
+  - libs/ui/eslint.config.no-restricted-mui.mjs
+  - services/admin/web/next.config.ts
+  - services/portal/web/next.config.ts
+  - services/tools/next.config.ts
   - .prettierrc
-sources_hash: 5cfc98fba4b97e7004861bd0a42fe3123975360432adabd3e2216cce76572e82
+sources_hash: 6edd3370cd93c23def16939d6446b688bbbb540b35a7330bd64e8de3ce4d23c2
 ---
 
 # 設定ファイルの規約
 
-`configs/` の共通設定と `.prettierrc` を、各パッケージがどう使うかの規則。設定の中身は、そのファイルを読む。
+共通の設定パッケージ (`@nagiyu/tsconfig`・`@nagiyu/eslint-config`・`@nagiyu/eslint-config-next`・`@nagiyu/playwright-config`)、`.prettierrc` を、各パッケージがどう使うかの規則。設定の中身は、そのファイルかパッケージを読む。
 
 ## 共通設定の継承
 
@@ -24,19 +21,19 @@ sources_hash: 5cfc98fba4b97e7004861bd0a42fe3123975360432adabd3e2216cce76572e82
 
 | 共通設定 | 継承するもの |
 |---|---|
-| `configs/tsconfig.base.json` | libs、core、batch、`lambda/*`、`docs-site`、`infra/common` の `tsconfig.json` |
-| `configs/tsconfig.web.json` | web の `tsconfig.json` (`services/tools` を含む。`tsconfig.base.json` を継承している) |
-| `configs/eslint.config.base.mjs` | libs、infra、`docs-site` の `eslint.config.mjs` (core と web の設定も土台にしている) |
-| `configs/eslint.config.core.mjs` | core、batch、`lambda/*` の `eslint.config.mjs` ([アーキテクチャの規約](./architecture.md)) |
-| `configs/eslint.config.web.mjs` | web の `eslint.config.mjs` (MUI の直接 import の禁止を含む。[UI コンポーネントの規約](./ui-components.md)) |
-| `configs/next.config.base.ts` | web の `next.config.ts` |
-| `configs/playwright.config.base.ts` | web の `playwright.config.ts` ([E2E の規約](./e2e.md)) |
+| `@nagiyu/tsconfig/base.json` | libs、core、batch、`lambda/*`、`docs-site`、`infra/common` の `tsconfig.json` |
+| `@nagiyu/tsconfig/web.json` | web の `tsconfig.json` (`services/tools` を含む。`base.json` を継承している) |
+| `@nagiyu/eslint-config/base` | libs、infra、`docs-site` の `eslint.config.mjs` (core と web の設定も土台にしている) |
+| `@nagiyu/eslint-config/core` | core、batch、`lambda/*` の `eslint.config.mjs` ([アーキテクチャの規約](./architecture.md)) |
+| `@nagiyu/eslint-config-next` | web の `eslint.config.mjs`。`@nagiyu/eslint-config/base` の後ろに並べる。Next.js 向けの差分だけを持ち、base は含まない |
+| `libs/ui/eslint.config.no-restricted-mui.mjs` | web の `eslint.config.mjs`。MUI の直接 import の禁止で、相対パスで読む ([UI コンポーネントの規約](./ui-components.md)) |
+| `@nagiyu/playwright-config` | web の `playwright.config.ts` ([E2E の規約](./e2e.md))。webServer は `playwright.config.ts` のあるディレクトリで `npm run dev` (CI では `npm run start`) を実行するので、web は自分のディレクトリにこの 2 つのスクリプトを持つ |
 | `.prettierrc` (ルート) | パッケージの `.prettierrc` がなければ、全パッケージ |
 
 例外は次のとおり。
 
-- infra は、`infra/common` を除き `tsconfig.base.json` ではなく `infra/tsconfig.json` を土台にする。CDK の実行に合わせた設定が要るためである。`infra/auth`・`infra/codec-converter`・`infra/shared` は何も継承せず、同じ設定を自分で書いている。
-- codec-converter と quick-clip の web は、`eslint.config.web.mjs` を使わず、同じ構成 (`eslint.config.base.mjs` と `eslint.config.no-restricted-mui.mjs` の組み合わせ) を自分で組んでいる。
+- infra は、`infra/common` を除き `@nagiyu/tsconfig/base.json` ではなく `infra/tsconfig.json` を土台にする。CDK の実行に合わせた設定が要るためである。`infra/auth`・`infra/codec-converter`・`infra/shared` は何も継承せず、同じ設定を自分で書いている。
+- codec-converter と quick-clip の web は、`.next/**` などの除外 (`globalIgnores`) を自分で足している。
 - `docs-site`・`libs/common`・`services/tools` は、ルートと同じ内容の `.prettierrc` を自分でも持つ。
 
 ### 共通設定で対応できないときだけ上書きし、理由をコメントに書く
@@ -51,18 +48,18 @@ const config = {
 };
 ```
 
-### libs・core・batch・`lambda/*` は `tsconfig.base.json` の基本設定の値を変えない
+### libs・core・batch・`lambda/*` は `base.json` の基本設定の値を変えない
 
-`target` や `moduleResolution` などの基本設定を変えたいときは、`configs/tsconfig.base.json` を変える。パッケージごとに変えると、モノレポ全体の型チェックの前提がそろわない。同じ値を書き直しても効果はなく、基本設定の変更に追従しなくなる。上書きしてよいのは、`lib`・`declaration`・`outDir` などパッケージの形に固有のものである。
+`target` や `moduleResolution` などの基本設定を変えたいときは、`@nagiyu/tsconfig` を変えて新しい版を公開する。パッケージごとに変えると、モノレポ全体の型チェックの前提がそろわない。同じ値を書き直しても効果はなく、基本設定の変更に追従しなくなる。上書きしてよいのは、`lib`・`declaration`・`outDir` などパッケージの形に固有のものである。
 
 ## web の TypeScript
 
-### web の `paths` は、共通の `tsconfig.web.json` ではなく各パッケージに書く
+### web の `paths` は、共通の `web.json` ではなく各パッケージに書く
 
 `@/*` の `paths` は、web の `tsconfig.json` ごとに書く。共通側に置かない理由は 2 つある。
 
 - Turbopack が `${configDir}` を解決できず、`@/*` が引けなくなる。
-- 相対パスで共通側に置くと、継承した設定の置き場所 (`configs/`) を基準に解決される。
+- 相対パスで共通側に置くと、継承した設定の置き場所 (`node_modules/@nagiyu/tsconfig/`) を基準に解決される。
 
 `paths`・`include`・`exclude` は継承でマージされず、子で書くと丸ごと上書きになる。`references` は継承されず、パッケージごとに書く。`paths` に別名を足すときも、`@/*` を書き直す。共通側の `include` と `exclude` は `${configDir}` でパッケージのディレクトリを指す。
 
@@ -74,9 +71,13 @@ const config = {
 
 ## Next.js
 
-### `transpilePackages` は手で書かず、`createNextConfig` に導かせる
+### web の `next.config.ts` は各サービスが持ち、`transpilePackages` は手で書かず `package.json` から導く
 
-web の `next.config.ts` は `configs/next.config.base.ts` の `createNextConfig` を使う。`transpilePackages` は、サービスの `package.json` の `@nagiyu/` の依存から導かれる。手書きの一覧は、依存の増減に追従せず食い違う。サービス固有の設定 (リダイレクトやヘッダーなど) だけを、第 2 引数に渡す。
+web の `next.config.ts` は、共通の土台を import せず、各サービスが設定の中身を持つ。サービスを別のリポジトリへ移すときに、リポジトリ内の共通ファイルが妨げにならないようにするためである。同じ関数が web の数だけ重複することは受け入れる。
+
+`transpilePackages` は、そのサービスの `package.json` の `dependencies` と `devDependencies` のうち、`@nagiyu/` で始まるものから導く。手書きの一覧は、依存の増減に追従せず食い違う。`package.json` を読めなかったときは、パスと原因を含む日本語のエラーを投げる。
+
+`output: 'standalone'`・`outputFileTracingRoot`・`agentRules: false` も各ファイルに書く。`outputFileTracingRoot` は、モノレポのルートを `__dirname` からの相対で指す (`services/*/web` は 3 段上、`services/tools` は 2 段上)。standalone に共通 libs と `node_modules` を含めるためである。`agentRules: false` は、AI エージェントから `next dev` を起動したときに、サービスのディレクトリへ `AGENTS.md` と `CLAUDE.md` を作らせないためである。エージェント向けの指示はリポジトリ直下に一本化している。サービス固有の設定 (リダイレクトやヘッダーなど) は、同じオブジェクトに続けて書く。
 
 ## Jest
 

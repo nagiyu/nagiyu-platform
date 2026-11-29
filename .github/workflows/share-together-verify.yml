@@ -14,7 +14,6 @@ on:
       - 'infra/share-together/**'
       - 'infra/common/**'
       - 'infra/tsconfig.json'
-      - 'configs/**'
       - '.github/actions/**'
       - '.github/scripts/**'
       - '.node-version'

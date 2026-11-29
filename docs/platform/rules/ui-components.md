@@ -1,8 +1,7 @@
 ---
 sources:
-  - configs/eslint.config.no-restricted-mui.mjs
-  - configs/eslint.config.web.mjs
-sources_hash: 8a9a480804407c75b0339cee637a447bd7050d7bf42d05862e228662a6f1a298
+  - libs/ui/eslint.config.no-restricted-mui.mjs
+sources_hash: eab9a943a24f570dced46fe5c3bdbd6e930ea9705ea7649be20f7af80132b4e8
 ---
 
 # 共通 UI コンポーネントの規約
@@ -13,11 +12,11 @@ sources_hash: 8a9a480804407c75b0339cee637a447bd7050d7bf42d05862e228662a6f1a298
 
 ### ラップ済みの MUI コンポーネントは、サービスから直接 import せず `@nagiyu/ui` から import する
 
-対象は `Button`、`TextField`、`Checkbox`、`Chip`、`Link`、`Select`、`MenuItem`、`FormControl`、`InputLabel` である。`@mui/material` からの import と、`@mui/material/Button` のような個別パスからの import のどちらも `no-restricted-imports` がエラーにする。設定は `configs/eslint.config.no-restricted-mui.mjs` にあり、`configs/eslint.config.web.mjs` が取り込む。サービスの `eslint.config.mjs` は `eslint.config.web.mjs` を spread して使う。例外として、codec-converter と quick-clip の web は、同じ構成 (`eslint.config.base.mjs` と `eslint.config.no-restricted-mui.mjs` の組み合わせ) を自分で組んでいる。
+対象は `Button`、`TextField`、`Checkbox`、`Chip`、`Link`、`Select`、`MenuItem`、`FormControl`、`InputLabel` である。`@mui/material` からの import と、`@mui/material/Button` のような個別パスからの import のどちらも `no-restricted-imports` がエラーにする。設定は `libs/ui/eslint.config.no-restricted-mui.mjs` にある。web の `eslint.config.mjs` は、`@nagiyu/eslint-config/base`・`@nagiyu/eslint-config-next` と並べて、この設定を相対パスで読む。
 
 共通化をレビューだけに頼ると、サービスごとに同じ部品の見た目と挙動がずれていく。機械的に止めれば、ずれの入り口が無くなる。プラグインを足さず標準ルールで済むため、保守するものも増えない。`sx` の中身までは縛らない。縛るコストに見合わないため、レビューで見る。
 
-`libs/ui` の中にはこの制限を適用しない。部品の実装で MUI を直接使う必要があるためである。サービスの `eslint.config.mjs` から取り込む形にして、`libs/ui` へ効かない構成にしている。
+`libs/ui` の中にはこの制限を適用しない。部品の実装で MUI を直接使う必要があるためである。web の `eslint.config.mjs` から取り込む形にして、`libs/ui` へ効かない構成にしている。設定のファイルは `libs/ui` の中に置くが、`libs/ui` の lint の対象 (`src` と `tests`) の外にある。
 
 ### レイアウトの部品、テーマの基盤、MUI の型は、MUI を直接使ってよい
 

@@ -5,7 +5,7 @@ sources:
   - infra/shared/bin/shared.ts
   - .github/workflows/shared-deploy.yml
   - .github/workflows/admin-verify.yml
-sources_hash: 36827eced2166cdee47bf04431969a5c359995e8ab402fcb503fe85df16e757a
+sources_hash: bae2555af5bf11a0472dcfb6cf904a1ad35333a1cd15788f098578bfbddf5c52
 ---
 
 # GitHub Actions のロール

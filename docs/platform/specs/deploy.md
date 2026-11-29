@@ -27,7 +27,7 @@ sources:
   - infra/ui-storybook/bin/ui-storybook.ts
   - infra/ui-storybook/lib/storybook-stack.ts
   - .github/workflows/ui-storybook-deploy.yml
-sources_hash: 71ea7d39496a774fd346af9eb4aad622d9ca0b43c33343e3e9e9e4cb01feeb02
+sources_hash: fd53f30c6ae827c520eb017d81f67b52c2402c1d656e38fc0862814fbac301ae
 ---
 
 # shared と ui-storybook のデプロイ先
@@ -224,7 +224,7 @@ CDK を動かすジョブ (bootstrap、synth、deploy) の前段は、`.github/a
 
 | 項目 | 内容 |
 |---|---|
-| トリガー | develop・`integration/**`・master への push (`infra/shared/**`、`infra/common/**`、`configs/**`、`package.json`、`package-lock.json`、`.node-version`、このワークフローと、使う composite action が変わったとき)。手動実行 (dev か prod を選ぶ) |
+| トリガー | develop・`integration/**`・master への push (`infra/shared/**`、`infra/common/**`、`package.json`、`package-lock.json`、`.node-version`、このワークフローと、使う composite action が変わったとき)。手動実行 (dev か prod を選ぶ) |
 | デプロイ先の環境 | 「dev と prod の切り替え」の規則 |
 | 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
 
@@ -246,7 +246,7 @@ flowchart TD
 
 | 項目 | 内容 |
 |---|---|
-| トリガー | develop・`integration/**`・master への push (`libs/**`、`configs/**`、`infra/ui-storybook/**`、`infra/common/**`、`infra/tsconfig.json`、`package.json`、`package-lock.json`、`.node-version`、このワークフローと、使う composite action が変わったとき)。手動実行 (選べる環境は dev だけ) |
+| トリガー | develop・`integration/**`・master への push (`libs/**`、`infra/ui-storybook/**`、`infra/common/**`、`infra/tsconfig.json`、`package.json`、`package-lock.json`、`.node-version`、このワークフローと、使う composite action が変わったとき)。手動実行 (選べる環境は dev だけ) |
 | デプロイ先の環境 | 常に dev。master への push でも dev にデプロイする |
 | 並行実行 | dev で直列化する。実行中の run は止めず、待機中は最新だけ残す |
 

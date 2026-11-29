@@ -10,7 +10,6 @@ on:
       - 'services/codec-converter/**'
       - 'infra/codec-converter/**'
       - 'infra/common/**'
-      - 'configs/**'
       - 'package.json'
       - 'package-lock.json'
       - '.node-version'

@@ -5,7 +5,7 @@ sources:
   - .github/workflows/quick-clip-deploy.yml
   - services/quick-clip/web/Dockerfile
   - services/quick-clip/web/src/app/jobs/[jobId]/VideoAd.tsx
-sources_hash: 44dddf820db8ce44ba4f6dc6a5e1a6b88b1d8eb58926e7d4b530e31125befbcf
+sources_hash: 4da7e31f1a7bc8a9d0121df8b9c84f3727bad992b4e7cf000601f73bf3522087
 ---
 
 # Web の実行環境

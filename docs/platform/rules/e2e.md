@@ -1,12 +1,12 @@
 ---
 sources:
-  - configs/playwright.config.base.ts
-sources_hash: e88700a9ca103336699a90e5a91daa82942e4e5dfe0bb12312e590e1c8e148eb
+  - package.json
+sources_hash: 35b50e77c79784878b476c94d1d87be8a799aead5bc4875a40cc73d88c91eaec
 ---
 
 # E2E の規約
 
-サービスの web の Playwright E2E テストを書くときの規則と、その理由。デバイスの構成と、実行時の既定値 (リトライ、ワーカー数、タイムアウト) は `configs/playwright.config.base.ts` が決める。テスト全体の層の分担は [テストの規約](./testing.md) にある。
+サービスの web の Playwright E2E テストを書くときの規則と、その理由。デバイスの構成と、実行時の既定値 (リトライ、ワーカー数、タイムアウト) は 共通の設定パッケージ `@nagiyu/playwright-config` が決める。テスト全体の層の分担は [テストの規約](./testing.md) にある。
 
 ## E2E の定義
 
@@ -28,7 +28,7 @@ sources_hash: e88700a9ca103336699a90e5a91daa82942e4e5dfe0bb12312e590e1c8e148eb
 
 ### テストは互いに状態を共有しない
 
-テストは `configs/playwright.config.base.ts` の `fullyParallel: true` により、同じファイルの中でも並列に流れうる。順序は保証されない。ほかのテストが用意したデータや実行順に依存すると、結果が揺れる。必要なデータは自分で用意する。リセットを使うときの注意は、後述の「リセットはストアの広い範囲に及ぶので〜」の節にある。
+テストは `@nagiyu/playwright-config` の `fullyParallel: true` により、同じファイルの中でも並列に流れうる。順序は保証されない。ほかのテストが用意したデータや実行順に依存すると、結果が揺れる。必要なデータは自分で用意する。リセットを使うときの注意は、後述の「リセットはストアの広い範囲に及ぶので〜」の節にある。
 
 ### 不安定なテストは、直すか消す
 
@@ -66,7 +66,7 @@ seed はリポジトリの `create` の経路で入れる。not found や空の�
 リセットは、InMemory の共有ストアを広く空にする (stock-tracker と share-together はサービス全体、niconico は呼び出したテストユーザーの動画で、ユーザーが固定のため実質同じ)。ファイル間も並列に流れる (`fullyParallel: true`) ので、あるファイルのリセットが、別のファイルが用意したデータを消す。
 
 - リセットを使うファイルは `test.describe.configure({ mode: 'serial' })` で直列にする。防げるのはファイル内の競合だけで、ファイル間は防げない。例外として、share-together はリセットを使う全ファイルで、niconico は `test-setup.spec.ts` で直列にしていない
-- ファイル間の安全は、CI がワーカー 1 本で流すことに依存している (`configs/playwright.config.base.ts`)。ローカルで流すときは `--workers=1` を付ける。付けないと、リセットを使わない別のファイルが巻き添えで落ちる
+- ファイル間の安全は、CI がワーカー 1 本で流すことに依存している (`@nagiyu/playwright-config`)。ローカルで流すときは `--workers=1` を付ける。付けないと、リセットを使わない別のファイルが巻き添えで落ちる
 - 実行順に依存して溜まったデータを前提にしない。必要なデータは自分で seed し、自分が seed したものだけを検証する
 
 ### テストデータのクリアと seed の失敗は握り潰さず、例外にする
@@ -77,7 +77,7 @@ seed はリポジトリの `create` の経路で入れる。not found や空の�
 
 ### スマホファーストで書き、デスクトップは補助にする
 
-デバイスは `chromium-desktop`、`chromium-mobile`、`webkit-mobile` の 3 つで、構成は `configs/playwright.config.base.ts` にある。どのデバイスをどの CI で流すかは [E2E](../specs/ci/e2e.md) にある。
+デバイスは `chromium-desktop`、`chromium-mobile`、`webkit-mobile` の 3 つで、構成は `@nagiyu/playwright-config` にある。どのデバイスをどの CI で流すかは [E2E](../specs/ci/e2e.md) にある。
 
 ## ブラウザ固有の落とし穴
 

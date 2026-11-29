@@ -15,7 +15,6 @@ ENV NAGIYU_ENV=${NAGIYU_ENV}
 
 # モノレポ全体のファイルをコピー
 COPY package*.json ./
-COPY configs ./configs/
 COPY services/portal/web ./services/portal/web/
 
 # 依存関係をインストール（ソースコード存在下で実行）
