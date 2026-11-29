@@ -18,6 +18,5 @@
     "storybook-static",
     "src/**/*.stories.ts",
     "src/**/*.stories.tsx"
-  ],
-  "references": [{ "path": "../common" }]
+  ]
 }
