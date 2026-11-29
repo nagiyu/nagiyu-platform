@@ -21,7 +21,7 @@ sources_hash: bce41de676cc6f4da9d6b770022ddcc4e0e1d35e28454294648e0418f047fc03
 
 ## エンドポイント
 
-すべて POST で、ログインが要る。権限 (ロールの権限 (`@nagiyu/common`)) は、申し込みの `billing:test` を除いて見ない。
+すべて POST で、ログインが要る。権限 (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`) は、申し込みの `billing:test` を除いて見ない。
 
 | パス | 内容 |
 |---|---|

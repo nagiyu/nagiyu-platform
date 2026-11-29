@@ -13,7 +13,7 @@ sources: []
 - 権限がないときは、その機能の画面と API を使えない。画面は権限がない旨を示し、API は拒否する ([API のエラー応答](../../specs/term/api-error.md))
 - 権限が要る機能の API は、ログインしていない利用者を拒否する。`/api/health`、`/api/notify/vapid-key`、`/api/notify/sns` は権限を見ない ([権限とロール](../../specs/term/permission.md))
 - 権限のない機能の入口は、ダッシュボードに出さない ([ダッシュボード画面](../../specs/screen/dashboard.md))
-- ロールと権限の定義は、コードで持つ (ロールと権限 (`@nagiyu/common`))
+- ロールと権限の定義は、コードで持つ (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`)
 
 ## やらないこと
 

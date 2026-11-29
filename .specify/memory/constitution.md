@@ -139,7 +139,7 @@ Follow-up TODOs: なし
 
 共通ライブラリ（`@nagiyu/common`・`@nagiyu/browser`・`@nagiyu/react`・`@nagiyu/nextjs`・`@nagiyu/aws`・`@nagiyu/ui`）は、パッケージごとのリポジトリ（nagiyu/nagiyu-common ほか）にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版に依存する。
 
-- `services/*/core` と `services/*/batch` は、`@nagiyu/ui`、`@nagiyu/browser` に依存してはならない（MUST NOT）。ESLint ルール（`@nagiyu/eslint-config/core`）で自動検出。
+- `services/*/core` と `services/*/batch` が依存してよい共通ライブラリは、`@nagiyu/common` と `@nagiyu/aws` だけ（MUST）。そのうち `@nagiyu/ui`、`@nagiyu/browser` への依存は ESLint ルール（`@nagiyu/eslint-config/core`）で自動検出し、`@nagiyu/react`、`@nagiyu/nextjs` への依存はレビューで止める。
 - `services/*/web` は、共通ライブラリに依存可能。
 - 共通ライブラリの機能が足りないときは、サービスに書き直さず、共通ライブラリのリポジトリで追加する。
 

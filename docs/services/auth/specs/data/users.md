@@ -10,7 +10,7 @@ sources_hash: f92bd38d06c7cdfdcd817af32f0094d8a139082735b14852d3171d83ab9c1e9d
 
 # ユーザーテーブル
 
-Auth が持つユーザーを保存する DynamoDB のテーブル。ユーザー 1 人が 1 項目で、Google アカウントとの対応、手動で付けたロール、[課金の権利](../term/role-grant.md)、Stripe の顧客 ID を持つ。書くのは Auth だけである。ほかのサービスでは、LiveTalk の勉強バッチが、勉強の区分を決めるためにロールの属性 (手動のロールと課金の権利) だけを `GetItem` で読む ([LiveTalk の勉強バッチ](../../../livetalk/specs/batch/acquire.md))。項目と `User` の変換 (mapper) は `@nagiyu/aws` に置き (auth のユーザー (`@nagiyu/aws`))、Auth のリポジトリはそれを使う。
+Auth が持つユーザーを保存する DynamoDB のテーブル。ユーザー 1 人が 1 項目で、Google アカウントとの対応、手動で付けたロール、[課金の権利](../term/role-grant.md)、Stripe の顧客 ID を持つ。書くのは Auth だけである。ほかのサービスでは、LiveTalk の勉強バッチが、勉強の区分を決めるためにロールの属性 (手動のロールと課金の権利) だけを `GetItem` で読む ([LiveTalk の勉強バッチ](../../../livetalk/specs/batch/acquire.md))。項目と `User` の変換 (mapper) は `@nagiyu/aws` に置き (nagiyu/nagiyu-aws の `docs/auth-users.md`)、Auth のリポジトリはそれを使う。
 
 ## テーブル
 
@@ -48,7 +48,7 @@ Auth が持つユーザーを保存する DynamoDB のテーブル。ユーザ�
 |---|---|
 | ユーザー 1 件 (ユーザー ID から) | `userId` を指定した GetItem |
 | ログイン・ロールの再取得のユーザー引き当て | `googleId-index` の Query (先頭の 1 件を採る) |
-| ユーザーの一覧 | テーブル全体の Scan。続きはカーソルで渡す。1 ページの件数は呼び出し側が決める (API の既定と上限は[ユーザー API](../api/users.md)とページネーション (`@nagiyu/nextjs`)) |
+| ユーザーの一覧 | テーブル全体の Scan。続きはカーソルで渡す。1 ページの件数は呼び出し側が決める (API の既定と上限は[ユーザー API](../api/users.md)と nagiyu/nagiyu-nextjs の `docs/pagination.md`) |
 
 - 1 テーブルにユーザーの項目だけを置く。`PK` / `SK` の形ではなく、複数の種類を混在させない (Single Table ではない)
 - 使われていない項目がある。属性 `Type` は書くが、どの処理も読まない
@@ -73,8 +73,8 @@ Auth が持つユーザーを保存する DynamoDB のテーブル。ユーザ�
 | `LastLoginAt` | 数値 | 任意。最後のログインの日時。旧名 `lastLoginAt` |
 
 - 保存する属性名は PascalCase にする。例外はテーブルと `googleId-index` のキー (`userId`・`googleId`) で、camelCase のまま据え置く ([データアクセスの規約](../../../../platform/rules/data-access.md))
-- `RoleGrants` の各要素の属性は camelCase (`grantId`、`roleId`、`source`、`sourceRef`、`expiresAt`、`revokedAt`、`grantedBy`、`createdAt`、`updatedAt`)。意味は課金の権利 (`@nagiyu/common`) にある。要素の `source` が出どころの定義 (`manual`、`stripe`) にない値のときは、そのユーザーの項目を読めない (`InvalidEntityDataError`)
-- 旧形式 (旧名の属性、ISO 文字列やエポック秒の時刻) の項目も読める。読み方と、書くときに旧名を消す挙動は Item の読み取り (`@nagiyu/aws`) と EntityStore (`@nagiyu/aws`) にある
+- `RoleGrants` の各要素の属性は camelCase (`grantId`、`roleId`、`source`、`sourceRef`、`expiresAt`、`revokedAt`、`grantedBy`、`createdAt`、`updatedAt`)。意味は nagiyu/nagiyu-common の `docs/role-grants.md` にある。要素の `source` が出どころの定義にない値のときは、そのユーザーの項目を読めない (`InvalidEntityDataError`)
+- 旧形式 (旧名の属性、ISO 文字列やエポック秒の時刻) の項目も読める。読み方と、書くときに旧名を消す挙動は nagiyu/nagiyu-aws の `docs/item-readers.md` と nagiyu/nagiyu-aws の `docs/entity-store.md` にある
 - 読めない項目があると、そのユーザーを引く処理は失敗する。一覧は 1 ページ分をまとめて変換するので、読めないユーザーが 1 人いるとそのページ全体が失敗する
 
 ## 理由
@@ -87,7 +87,7 @@ Auth が持つユーザーを保存する DynamoDB のテーブル。ユーザ�
 - Stripe の顧客 ID の GSI は作らない。通知から顧客 ID を受け取ったら、Stripe の顧客の `metadata.userId` からユーザーを引き、そのユーザーの `StripeCustomerId` が通知の顧客 ID と一致するかを確かめる。代わりに、同期のたびに Stripe の顧客の取得が 1 回増える。同期は毎回 Stripe に問い合わせるので、増えるのはその 1 回だけで、テーブルの定義を変えずに済む
 - 権利を書き換えるときは、読んだときの `UpdatedAt` を条件にして書く (楽観ロック)。競合したら読み直して、計算からやり直す。試行は初回を含めて 3 回で、解けなければ競合として返す。やり直しの読み取りは、強い整合性にしない。競合は同じユーザーへの書き込みがミリ秒単位で重なったときだけ起き、失敗しても変更は失われない。管理者は再読み込みして保存し直せばよく、Stripe の通知は再送される
 - Stripe との同期の書き込みも、読んだ `UpdatedAt` を条件にする。Stripe を読む前に読む理由と、競合したときのやり直しは[契約がロールになる経路](../flow/billing-entitlement.md)にある
-- 旧形式の項目は `UpdatedAt` が数値で保存されておらず、EntityStore の楽観ロック (`@nagiyu/aws`) で条件が一致しない。競合したら、中身を変えずに `UpdatedAt` だけを今の形で書き直してから読み直す。直さないと、読み直しても競合し続ける
+- 旧形式の項目は `UpdatedAt` が数値で保存されておらず、nagiyu/nagiyu-aws の `docs/entity-store.md` で条件が一致しない。競合したら、中身を変えずに `UpdatedAt` だけを今の形で書き直してから読み直す。直さないと、読み直しても競合し続ける
 - 課金の権利の読み取りは厳格にし、知らない出どころの権利があるユーザーは読めないようにする。読み飛ばすと、その版でユーザーを書き換えたときに、読めなかった権利が黙って消える。代わりに、読めない版ではそのユーザーを扱えなくなる。そのため、出どころを足すときは、読める版を先に出してから、書く版を出す (下の「手順」)
 - キー属性を camelCase に据え置くのは、テーブルを作り直さないと名前を変えられないため ([データアクセスの規約](../../../../platform/rules/data-access.md))
 
@@ -130,7 +130,7 @@ Auth が持つユーザーを保存する DynamoDB のテーブル。ユーザ�
 
 ### 課金の権利の出どころを足す
 
-出どころの定義は、`@nagiyu/common` の `ROLE_GRANT_SOURCES` (課金の権利 (`@nagiyu/common`))。知らない出どころの権利を読めない版が動いている間に、その出どころの権利を書くと、その版はそのユーザーを扱えなくなる。次の順に出す。
+出どころの定義は、`@nagiyu/common` の `ROLE_GRANT_SOURCES` (nagiyu/nagiyu-common の `docs/role-grants.md`)。知らない出どころの権利を読めない版が動いている間に、その出どころの権利を書くと、その版はそのユーザーを扱えなくなる。次の順に出す。
 
 1. 出どころの定義に足すだけの版を出す。その出どころで書くコードは入れない
 2. 1 の版を、dev と prod の両方に出す

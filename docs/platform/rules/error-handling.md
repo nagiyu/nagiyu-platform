@@ -49,7 +49,7 @@ throw new Error('データの形式が正しくありません。正しい JSON 
 
 ### 呼び出し側の誤りと対象の不在は、例外のクラスで表し、受け手はクラスで振り分ける
 
-- 呼び出し側が渡した値が規則に合わないときは `InvalidInputError` (`@nagiyu/common`)、対象が無いときは `EntityNotFoundError` (`@nagiyu/aws`) を投げる。使い方は バリデーションの部品 (`@nagiyu/common`) と リポジトリのエラー (`@nagiyu/aws`) にある。
+- 呼び出し側が渡した値が規則に合わないときは `InvalidInputError` (`@nagiyu/common`)、対象が無いときは `EntityNotFoundError` (`@nagiyu/aws`) を投げる。使い方は nagiyu/nagiyu-common の `docs/validation.md` と nagiyu/nagiyu-aws の `docs/repository-errors.md` にある。
 - 受け手 (API ルートなど) は `instanceof` で 400 と 404 に振り分け、例外の文言で照合しない。
 - 専用のコードで返し分けたい業務上のエラー (上限の超過など) は、汎用の 400 に吸われないよう、`InvalidInputError` にしない。投げる側が文言の定数を export し、受け手はその定数と照合する。文言の写しを受け手に持たせない。
 - 例外として、quick-clip と share-together の route は、対象の不在 (`HIGHLIGHT_NOT_FOUND`、`INVITATION_NOT_FOUND`、`MEMBERSHIP_NOT_FOUND` など) も文言の定数と照合して 404 にしている。
@@ -88,7 +88,7 @@ function calculateTargetPrice(price: number): number {
 
 ### エラーの報告は、例外を最後に受け止める層だけが行う
 
-- Web API は、ルートの入口のラッパー (`createApiErrorReporting`) が報告する。Lambda と Batch は `withErrorReporting` が報告する。EventBridge の定期実行のハンドラー (stock-tracker・livetalk・dev-sync の batch) は、`createScheduledHandler` が報告する (定期実行 Lambda の骨格 (`@nagiyu/aws`))。core とリポジトリは報告せず、そのまま投げる。
+- Web API は、ルートの入口のラッパー (`createApiErrorReporting`) が報告する。Lambda と Batch は `withErrorReporting` が報告する。EventBridge の定期実行のハンドラー (stock-tracker・livetalk・dev-sync の batch) は、`createScheduledHandler` が報告する (nagiyu/nagiyu-aws の `docs/scheduled-handler.md`)。core とリポジトリは報告せず、そのまま投げる。
 - 例外を握りつぶして処理を続ける箇所は、上に届かないため、その場で報告する。報告には `createErrorReporter` を使い、報告の context の例外の項目を手書きしない。どの報告も同じ項目で調べられるようにするためである。
 
 ```ts
@@ -104,7 +104,7 @@ try {
 await repository.save(item);
 ```
 
-例外は、呼び出し元をたどって最後の層に必ず届く。そこで報告すれば、漏れも重複もなくなる。途中の層が報告すると、同じ障害が複数件のエラーイベントになる。ラッパーと報告の部品の仕様は API ルートのエラー報告 (`@nagiyu/nextjs`) と エラーの報告 (`@nagiyu/aws`) にある。
+例外は、呼び出し元をたどって最後の層に必ず届く。そこで報告すれば、漏れも重複もなくなる。途中の層が報告すると、同じ障害が複数件のエラーイベントになる。ラッパーと報告の部品の仕様は nagiyu/nagiyu-nextjs の `docs/api-error-reporting.md` と nagiyu/nagiyu-aws の `docs/error-reporting.md` にある。
 
 ## API リクエストのエラーの層
 
@@ -112,8 +112,8 @@ API リクエストのエラーは、リトライ、変換、表示の 3 つの�
 
 | 層 | 受け持つこと | 仕様 |
 |---|---|---|
-| リトライ | ネットワークレベルのエラーの再試行とタイムアウト | API クライアント (`@nagiyu/common`) |
-| 変換 | HTTP ステータスとエラーコードを日本語のメッセージへ変える | API クライアント (`@nagiyu/common`) |
-| 表示 | 変換されたエラーを画面に出す | useApiRequest (`@nagiyu/react`) |
+| リトライ | ネットワークレベルのエラーの再試行とタイムアウト | nagiyu/nagiyu-common の `docs/api-client.md` |
+| 変換 | HTTP ステータスとエラーコードを日本語のメッセージへ変える | nagiyu/nagiyu-common の `docs/api-client.md` |
+| 表示 | 変換されたエラーを画面に出す | nagiyu/nagiyu-react の `docs/use-api-request.md` |
 
-サービスは、API のエラーコードに対応するメッセージを、サービスの側で定数のオブジェクトとして定義する。共通のコードとメッセージは エラーコード (`@nagiyu/common`) にある。
+サービスは、API のエラーコードに対応するメッセージを、サービスの側で定数のオブジェクトとして定義する。共通のコードとメッセージは nagiyu/nagiyu-common の `docs/error-codes.md` にある。

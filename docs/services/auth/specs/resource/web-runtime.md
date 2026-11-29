@@ -3,7 +3,7 @@ sources:
   - infra/auth/lib/lambda-stack.ts
   - infra/auth/bin/auth.ts
   - services/auth/core/src/billing/checkout-policy.ts
-sources_hash: 51e718914fccd1b20c8b00c440cfb4276e91ba0713f952b0512f9a8a12be2c09
+sources_hash: 0fcd781abad06d4bfc522df05c2d532b765d1ee0fb577800e48fff075d12de3b
 ---
 
 # Web の実行環境
@@ -68,4 +68,4 @@ Next.js の Web を動かす Lambda 関数と、その実行ロール・ログ�
 ## 理由
 
 - `NAGIYU_ENV` を別に持つのは、`NODE_ENV` が Next.js のビルド時に `production` へ置き換えられ、デプロイしたあとの dev と prod の判定に使えないため
-- 未設定のときの扱いは、用途で逆向きになる。Cookie のドメインは prod として扱い (NextAuth の設定 (`@nagiyu/nextjs`))、申し込みは制限する側に倒す ([課金 API](../api/billing.md))
+- 未設定のときの扱いは、用途で逆向きになる。Cookie のドメインは prod として扱い (nagiyu/nagiyu-nextjs の `docs/auth-config.md`)、申し込みは制限する側に倒す ([課金 API](../api/billing.md))

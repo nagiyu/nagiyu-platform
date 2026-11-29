@@ -19,7 +19,7 @@ sources_hash: 2c48e359478669e4da617c6a52db5a06ad651c0249e398a7f9250890a37c957f
 ## 表示の条件
 
 - ログインしていれば、権限がなくても開ける
-- 「管理機能」のカードは `users:read` を持つ利用者にだけ出す (ロールと権限 (`@nagiyu/common`))
+- 「管理機能」のカードは `users:read` を持つ利用者にだけ出す (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`)
 
 ## 表示するもの
 

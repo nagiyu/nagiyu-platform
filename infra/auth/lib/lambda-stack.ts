@@ -67,9 +67,9 @@ export class LambdaStack extends LambdaStackBase {
         timeout: 30,
         environment: {
           NODE_ENV: environment,
-          // NAGIYU_ENV: NextAuth の Cookie ドメイン判定用。NODE_ENV は Next.js のビルド時に
-          // 'production' へ静的置換されるため、デプロイ後の dev/prod 判定には使えない
-          // （`@nagiyu/nextjs` の auth-config 参照）。
+          // NAGIYU_ENV: 共通ライブラリ (`@nagiyu/nextjs`) が、NextAuth の Cookie のドメインと名前を
+          // dev / prod で切り替えるために読む。NODE_ENV は Next.js のビルド時に 'production' へ
+          // 静的置換されるため、デプロイ後の dev/prod 判定には使えない。未設定は prod 扱いになる。
           NAGIYU_ENV: environment,
           DYNAMODB_TABLE_NAME: `nagiyu-auth-users-${environment}`,
           APP_VERSION: appVersion,

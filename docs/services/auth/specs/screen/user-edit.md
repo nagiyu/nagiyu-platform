@@ -24,7 +24,7 @@ sources_hash: 079ed9a19353f0ba877559aa565838c1a42393d3ffcea9fdb7893332f0139365
 
 ## 表示の条件
 
-- `roles:assign` を持つ利用者だけ。権限がなければ URL を変えずに「アクセス権限がありません」を出し、ユーザーは読まない (ロールと権限 (`@nagiyu/common`))。`users:read` だけでは開けない
+- `roles:assign` を持つ利用者だけ。権限がなければ URL を変えずに「アクセス権限がありません」を出し、ユーザーは読まない (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`)。`users:read` だけでは開けない
 
 ## 表示するもの
 

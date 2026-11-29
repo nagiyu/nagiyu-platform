@@ -59,6 +59,7 @@ sources: []
 
 例外は次のとおり。
 
+- `libs/ui` は branches と functions を 80%、lines と statements を 90% にしている
 - `services/stock-tracker/web` は、対象を、テストで担保すると決めたファイルに絞って `global` を 100% とし、ディレクトリごとに 80% の閾値を足している
 - `services/niconico-mylist-assistant/batch` は閾値も `test:coverage` も持たない。中心の処理が実ブラウザを操作し、Jest では再現できないため、`tests/integration` の Playwright で確かめる
 - infra のうち、`admin`、`auth`、`niconico-mylist-assistant`、`quick-clip`、`share-together`、`tools` は Jest の設定も `test:coverage` も持たない。`quick-clip` の `test` は何も流さない (`echo`) スクリプトで、ほかの 5 つは `test` 自体を持たない
@@ -81,7 +82,7 @@ InMemory を使う設計は [データアクセス層の規約](./data-access.md
 
 通常の `npm test` に混ぜると、DynamoDB Local がない環境で壊れる。接続できないときに自分でスキップすると、契約が一度も流れないまま green になる。落とすことで、検査が流れていないことに気づける。
 
-`test:contract` スクリプトを持つワークスペースは、CI が DynamoDB Local を立てて流す。契約テストを足すときは、スクリプトを用意すればよく、ワークフローの変更は要らない。DynamoDB Local の起動は、手元と Claude on the web で手順が違う ([Claude の実行環境](./claude-environment.md))。テスト補助の関数は DynamoDB Local のテスト補助 (`@nagiyu/aws`) にある。
+`test:contract` スクリプトを持つワークスペースは、CI が DynamoDB Local を立てて流す。契約テストを足すときは、スクリプトを用意すればよく、ワークフローの変更は要らない。DynamoDB Local の起動は、手元と Claude on the web で手順が違う ([Claude の実行環境](./claude-environment.md))。テスト補助の関数は nagiyu/nagiyu-aws の `docs/testing.md` にある。
 
 ### 契約には、実 DynamoDB が仕様として保証していることだけを書く
 

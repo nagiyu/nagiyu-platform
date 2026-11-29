@@ -7,7 +7,7 @@
  * createAuthCookieOptions / createAuthCookies を通して Cookie 名・domain・secure が
  * 環境ごとに正しく設定されることを確認する。
  *
- * 判定基準（@nagiyu/nextjs の auth-config.ts 参照）:
+ * 判定基準:
  *   - NODE_ENV === 'development'（ローカル開発）: domain 未設定、secure=false、サフィックスなし
  *   - NODE_ENV !== 'development' の場合、NAGIYU_ENV（ビルド時に置換されない実行時環境変数）で判定:
  *     - NAGIYU_ENV === 'dev': domain=.dev.nagiyu.com、secure=true、Cookie 名に .dev サフィックス

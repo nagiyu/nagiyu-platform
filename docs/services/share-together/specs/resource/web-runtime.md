@@ -3,7 +3,7 @@ sources:
   - infra/share-together/lib/lambda-stack.ts
   - infra/share-together/lib/policies/web-runtime-policy.ts
   - infra/share-together/bin/share-together.ts
-sources_hash: 124f535133b3d2d6f5ffa9c23849b5fdcccdfb92b4d50c36abd77d655b349e59
+sources_hash: 8b3c1c4e88c201a934fab65ce25f2891f0ffc58a6f01386cce2f47be79816bd5
 ---
 
 # Web の実行環境

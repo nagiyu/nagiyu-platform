@@ -67,7 +67,7 @@ Service Worker (`/sw.js`) の挙動。
 
 - Push 通知は持たない (`push` のイベントは扱わない)
 - `/manifest.json`、2 つのアイコン、`/sw.js` は、ログインの判定 (ミドルウェア) の対象外
-- 登録の部品の挙動は Push 購読の React 部品 (`@nagiyu/react`) にある。Share Together は再購読を使わず、登録だけをする
+- 登録の部品の挙動は nagiyu/nagiyu-react の `docs/push-subscription.md` にある。Share Together は再購読を使わず、登録だけをする
 - Service Worker を経由した通信は、E2E で扱いにくい ([E2E の規約](../../../../platform/rules/e2e.md))
 
 ## 届く先

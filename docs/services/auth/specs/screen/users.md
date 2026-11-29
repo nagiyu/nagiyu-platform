@@ -16,7 +16,7 @@ sources_hash: e6f357177414ca02afd4b3320e181360a85caaa824c8d11dd75c44c19b359779
 
 ## 表示の条件
 
-- `users:read` を持つ利用者だけ。権限がなければ URL を変えずに「アクセス権限がありません」(共通の `AccessDeniedView` (`@nagiyu/ui`)) を出す (ロールと権限 (`@nagiyu/common`))。画面には「アクセスを更新」([権限更新画面](./refresh.md)へ) と「再ログイン」(サインアウトへ) のボタンが付く
+- `users:read` を持つ利用者だけ。権限がなければ URL を変えずに「アクセス権限がありません」(nagiyu/nagiyu-ui の `docs/feedback-views.md`) を出す (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`)。画面には「アクセスを更新」([権限更新画面](./refresh.md)へ) と「再ログイン」(サインアウトへ) のボタンが付く
 
 ## 表示するもの
 

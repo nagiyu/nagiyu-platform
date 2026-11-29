@@ -11,7 +11,7 @@ Quick Clip のプライバシーポリシー。共通の文面に、Quick Clip �
 
 ## 説明
 
-共通の文面 (法務の文書 (`@nagiyu/ui`) の `privacyPolicySections`) を土台にし、次の 2 点だけを変える。ほかの節は、共通の文面のまま。
+共通の文面 (nagiyu/nagiyu-ui の `docs/legal.md` の `privacyPolicySections`) を土台にし、次の 2 点だけを変える。ほかの節は、共通の文面のまま。
 
 | 変更 | 節の見出し | 位置 | 中身の要点 |
 |---|---|---|---|

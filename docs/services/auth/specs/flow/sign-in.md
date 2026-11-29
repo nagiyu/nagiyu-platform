@@ -13,9 +13,9 @@ sources_hash: 89145f2b8c803597778bd129d4d8553acaab5179c3e3ff99d90a823b53c1105e
 
 ## 起点
 
-- ログインが要る画面を未ログインで開く。各サービスのミドルウェア (認証ミドルウェア (`@nagiyu/nextjs`)) が、Auth のサインイン画面 (`NEXT_PUBLIC_AUTH_URL` の `/signin`) へ、`callbackUrl=<開いた画面>` を付けてリダイレクトする
+- ログインが要る画面を未ログインで開く。各サービスのミドルウェア (nagiyu/nagiyu-nextjs の `docs/auth-middleware.md`) が、Auth のサインイン画面 (`NEXT_PUBLIC_AUTH_URL` の `/signin`) へ、`callbackUrl=<開いた画面>` を付けてリダイレクトする
     - 戻り先の既定は認証ミドルウェアの仕様にある。Auth 自身は常にパスと検索語 (相対パス)
-- ログインが任意のサービスは、画面の中の導線から `buildSignInUrl` (auth サービスへの URL (`@nagiyu/ui`)) で同じサインイン画面へ送る
+- ログインが任意のサービスは、画面の中の導線から `buildSignInUrl` (nagiyu/nagiyu-ui の `docs/auth-urls.md`) で同じサインイン画面へ送る
 - ログイン済みの利用者がサインイン画面を開いたときは、`error` が付いていなければボタンを出さず、検証した戻り先 (無い・許可されない値は `/dashboard`) へ移す。この検証は ④ と同じ規則で、画面の中で行う
 
 ## 経路
@@ -45,7 +45,7 @@ sequenceDiagram
 | ④ 戻り先の検証 | 同一オリジン、または nagiyu.com とそのサブドメインの絶対 URL と、Auth 内の相対パスを通す。相対パスは絶対 URL にする。通らない値は Auth のトップ (`/`。そこからダッシュボード) にする。[戻り先](../term/callback-url.md)を参照 |
 | ⑦ ユーザーの保存 | Google のアカウント ID で探す。いなければ手動ロールなしで作り、いれば名前と画像を更新する。メールアドレスと名前が Google から返らなければサインインを拒否する |
 | ⑧ ロールの取得 | 手動ロールと、有効な課金の権利のロールを合わせた[セッションのロール](../term/session-roles.md)を JWT に入れる。最終ログイン時刻も更新する |
-| ⑨ Cookie | `.nagiyu.com` (dev は `.dev.nagiyu.com`) 全体で共有する。戻り先の Cookie も同様で、環境ごとに名前を分ける (NextAuth の設定 (`@nagiyu/nextjs`)) |
+| ⑨ Cookie | 全サービスが同じ Cookie を読めるよう、サービスの親ドメイン全体で共有する。戻り先の Cookie も同様。ドメインと名前は、環境ごとに共通ライブラリが決める (nagiyu/nagiyu-nextjs の `docs/auth-config.md`) |
 | ⑩ 再訪 | 各サービスは JWT を `AUTH_SECRET` で復号して検証し、ロールを読む。Auth へ問い合わせない |
 
 - サインアウトは逆向きで、各サービスが `/api/auth/signout?callbackUrl=` へ送り、[サインアウト確認画面](../screen/signout.md)で確認してから Cookie を消す

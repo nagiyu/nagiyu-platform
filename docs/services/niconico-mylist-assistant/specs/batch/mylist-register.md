@@ -85,11 +85,11 @@ flowchart TD
 
 セッション無効の失敗通知は、完了通知とは別の通知で、題名が「マイリスト登録失敗」、本文が「ニコニコのセッションが無効なため、マイリスト登録を開始できませんでした。セッションを再設定してください」。通知をタップすると、セッション管理があるマイリスト登録画面 (`/mylist/register`) が開く。件数は含めない。
 
-- 宛先が無効 (購読の失効、または `endpoint` が許可されない。判定は Web Push (`@nagiyu/common`) のとおり) だと、警告を出すだけ。送信のほかの失敗も、ジョブの成否には影響しない
+- 宛先が無効 (購読の失効、または `endpoint` が許可されない。判定は nagiyu/nagiyu-common の `docs/web-push.md` のとおり) だと、警告を出すだけ。送信のほかの失敗も、ジョブの成否には影響しない
 
 ## 上限
 
-- 動画ごとの再試行: `withRetry` (`@nagiyu/common`) に、再試行 3 回、最初の待機 2 秒、倍率 1 (間隔を増やさない) を渡す。1 件につき最大 4 回試す。すべて失敗した動画は失敗に数え、次の動画に進む
+- 動画ごとの再試行: nagiyu/nagiyu-common の `docs/retry.md` に、再試行 3 回、最初の待機 2 秒、倍率 1 (間隔を増やさない) を渡す。1 件につき最大 4 回試す。すべて失敗した動画は失敗に数え、次の動画に進む
 - ジョブのタイムアウトと AWS Batch の試行回数は[バッチの実行環境](../resource/batch-runtime.md)のジョブ定義で決まる。試行は 1 回だけで、Batch は再試行しない
 - 1 回の依頼で登録する動画は、API が選ぶ最大 100 件
 
@@ -104,10 +104,10 @@ flowchart TD
 | 全動画の登録に失敗 | `FAILED` | critical 「バッチジョブ全失敗」 | 送る (失敗の本文) | 1 |
 | 一部の動画の登録に失敗 | `SUCCEEDED` (`failedCount` が 1 以上) | なし | 送る (成功率の本文) | 0 |
 
-- 全体の失敗の報告は `withErrorReporting` で、`exitOnError` を真にして渡す (エラーの報告 (`@nagiyu/aws`))。終了コードが 1 のとき、AWS Batch はジョブを失敗にする。試行は 1 回なので、再実行はしない
+- 全体の失敗の報告は `withErrorReporting` で、`exitOnError` を真にして渡す (nagiyu/nagiyu-aws の `docs/error-reporting.md`)。終了コードが 1 のとき、AWS Batch はジョブを失敗にする。試行は 1 回なので、再実行はしない
 - ジョブ定義のタイムアウトを超えると Batch がジョブを止める。ワーカーは時間を見ておらず、ステータスを更新できないので、記録は `RUNNING` のまま残る。画面は 30 分で取得を打ち切る。Batch の失敗を拾う EventBridge のルールや CloudWatch Alarm は、niconico-mylist-assistant のインフラには定義されていない ([エラー通知の経路](../../../admin/specs/flow/error-notification.md)の `batch-event` の対象にならない)
 - ジョブの記録の更新が失敗しても、バッチは警告やエラーのログを出して続ける (最終ステータスの更新が失敗すると、記録は `RUNNING` のまま残る)
-- 報告は [ErrorEvent](../../../../platform/specs/term/error-event.md) で、`serviceId` は `niconico-mylist-assistant`。書き込みに失敗したときの扱いはエラーの報告 (`@nagiyu/aws`) のとおり
+- 報告は [ErrorEvent](../../../../platform/specs/term/error-event.md) で、`serviceId` は `niconico-mylist-assistant`。書き込みに失敗したときの扱いは nagiyu/nagiyu-aws の `docs/error-reporting.md` のとおり
 
 ## つながり
 

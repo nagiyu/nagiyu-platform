@@ -15,7 +15,7 @@ sources_hash: 8c2491766dce1e99e2fbfd012296e231e3a87bd59dbe7c19f801f6330d0a929c
 
 ## 説明
 
-絶対 URL の許可の基準は共通で、リダイレクト先 URL の検証 (`@nagiyu/common`) (`isAllowedNagiyuRedirectUrl`) にある。使う場所で、通らなかったときの行き先が違う。
+絶対 URL の許可の基準は共通で、nagiyu/nagiyu-common の `docs/redirect-url.md` (`isAllowedNagiyuRedirectUrl`) にある。使う場所で、通らなかったときの行き先が違う。
 
 | 使う場所 | 通らない値のとき |
 |---|---|

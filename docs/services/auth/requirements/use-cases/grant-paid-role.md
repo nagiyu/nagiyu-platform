@@ -9,7 +9,7 @@ sources: []
 ## 前提
 
 - ログインしている
-- `roles:assign` 権限を持っている (ロールと権限 (`@nagiyu/common`))
+- `roles:assign` 権限を持っている (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`)
 
 ## 流れ
 

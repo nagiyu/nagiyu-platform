@@ -6,7 +6,7 @@ sources:
   - services/stock-tracker/batch/src/summary.ts
   - services/stock-tracker/batch/src/lib/error-reporter.ts
   - services/stock-tracker/core/src/services/trading-hours-checker.ts
-sources_hash: e14b72d77a8dc8af1e0e62147dfa3992da89a7cb213d4c83ad5d07c9b2f79f5f
+sources_hash: afd38380b1703f3f0d80fed511179b36868e61904509925a69076b9bb92557cd
 ---
 
 # サマリーバッチ (summary)

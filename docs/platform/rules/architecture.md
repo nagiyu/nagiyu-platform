@@ -35,13 +35,15 @@ flowchart TB
     web["services/*/web"]
     batch["services/*/batch<br/>services/*/lambda/*"]
     core["services/*/core"]
-    npm["共通ライブラリ (npm の @nagiyu/*)"]
+    base["共通ライブラリ<br/>@nagiyu/common<br/>@nagiyu/aws"]
+    front["共通ライブラリ<br/>@nagiyu/browser・@nagiyu/react<br/>@nagiyu/nextjs・@nagiyu/ui"]
 
     web --> core
-    web --> npm
+    web --> base
+    web --> front
     batch --> core
-    batch --> npm
-    core --> npm
+    batch --> base
+    core --> base
 ```
 
 矢印は「依存してよい」向きを表す。共通ライブラリはサービスのパッケージに依存しないので、逆向きの矢印はない。共通ライブラリは、各リポジトリ (nagiyu/nagiyu-common ほか) で作り、npm に公開された版をサービスが使う。

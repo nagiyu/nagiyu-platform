@@ -50,7 +50,7 @@ flowchart TD
 - 再試行しないので、失敗した見どころは `FAILED` のまま残る。利用者が画面のリトライを押すまで、変わらない ([見どころ API](../api/highlights.md))
 - Lambda が強制終了されるとこの処理は走らず、`GENERATING` のまま残る。見どころ確認画面が一覧を取る前に呼ぶ復旧の API が、360 秒を過ぎたものを `FAILED` にする ([見どころとクリップの状態](../term/highlight.md)、[見どころ API](../api/highlights.md))
 - Lambda の失敗を拾う CloudWatch Alarm や EventBridge のルールは、quick-clip のインフラには定義されていない。報告できるのは、アプリが例外を受けられたときだけ
-- 報告の書き込みに失敗したときの扱いはエラーの報告 (`@nagiyu/aws`) にある
+- 報告の書き込みに失敗したときの扱いは nagiyu/nagiyu-aws の `docs/error-reporting.md` にある
 
 ## つながり
 

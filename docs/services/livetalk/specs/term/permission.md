@@ -6,7 +6,7 @@ sources_hash: 8445cf86b933996932093c4260176c97f4f509232f416aad48331b9fca73f60c
 
 # 権限とロール
 
-リブトークは、ログインしていれば誰でも使える。管理者向けの機能だけを、ログインした利用者のロールが持つ権限 `livetalk:admin` で分ける。ロールの定義はロールと権限の定義 (`@nagiyu/common`) にある。
+リブトークは、ログインしていれば誰でも使える。管理者向けの機能だけを、ログインした利用者のロールが持つ権限 `livetalk:admin` で分ける。ロールの定義は nagiyu/nagiyu-common の `docs/roles-and-permissions.md` にある。
 
 ## 説明
 

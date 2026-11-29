@@ -50,7 +50,7 @@ sources_hash: 4c1e85296b5fafefde28ef99e8e35e5b52f6842fec0c3f66249d4868b3561e25
 | 番線情報を表示 (ルート詳細の中) | OFF |
 
 - 「ルート詳細を表示」を OFF にすると、中の 3 項目も OFF になり、操作できなくなる
-- 設定を変えるたびに、ブラウザの `localStorage` (キーは `transit-converter-display-settings`。読み書きは localStorage (`@nagiyu/browser`)) に保存する。次に開いたときは、保存した値を初期値に重ねて復元する。読み書きに失敗しても、初期値のまま使える
+- 設定を変えるたびに、ブラウザの `localStorage` (キーは `transit-converter-display-settings`。読み書きは nagiyu/nagiyu-browser の `docs/local-storage.md`) に保存する。次に開いたときは、保存した値を初期値に重ねて復元する。読み書きに失敗しても、初期値のまま使える
 - 変換済みのときに設定を変えると、出力をその場で作り直す (入力の解析はやり直さない)
 
 ## 状態

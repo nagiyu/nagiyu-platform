@@ -6,7 +6,7 @@ sources_hash: 35b50e77c79784878b476c94d1d87be8a799aead5bc4875a40cc73d88c91eaec
 
 # E2E の規約
 
-サービスの web の Playwright E2E テストを書くときの規則と、その理由。デバイスの構成と、実行時の既定値 (リトライ、ワーカー数、タイムアウト) は 共通の設定パッケージ `@nagiyu/playwright-config` が決める。テスト全体の層の分担は [テストの規約](./testing.md) にある。
+サービスの web の Playwright E2E テストを書くときの規則と、その理由。デバイスの構成と、実行時の既定値 (リトライ、ワーカー数、タイムアウト) は共通の設定パッケージ `@nagiyu/playwright-config` が決める。テスト全体の層の分担は [テストの規約](./testing.md) にある。
 
 ## E2E の定義
 
@@ -40,7 +40,7 @@ CI は失敗したテストを再試行する (`retries`) ので、不安定な�
 
 web サーバーは起動時の環境変数 `TEST_USER_ROLES` でロールが固定されるため、テストごとにロールを変えられない。固定のままだと、「admin なら表示、それ以外はリダイレクト」を 1 つのテストで両方受ける分岐が生まれる。
 
-テストは `test.use({ role: [...] })` でロールを宣言する。フィクスチャが、ページ遷移と `request` の全 HTTP リクエストに `x-test-user-roles` ヘッダを付ける。サーバーは `SKIP_AUTH_CHECK=true` のときだけヘッダを読み、権限の判定を実際に評価したうえで結果を固定できる。ヘッダ名と解決の規則は セッション取得 (`@nagiyu/nextjs`) にある。
+テストは `test.use({ role: [...] })` でロールを宣言する。フィクスチャが、ページ遷移と `request` の全 HTTP リクエストに、宣言したロールを渡すヘッダを付ける。サーバーは `SKIP_AUTH_CHECK=true` のときだけヘッダを読み、権限の判定を実際に評価したうえで結果を固定できる。ヘッダ名と解決の規則は nagiyu/nagiyu-nextjs の `docs/session.md` にある。
 
 ### `createSessionGetter` と `createClientSessionGetHandler` には同じ `defaultRoles` を渡す
 

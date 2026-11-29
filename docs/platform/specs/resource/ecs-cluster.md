@@ -6,7 +6,7 @@ sources:
   - infra/root/ecs-cluster-stack.ts
   - infra/bin/nagiyu-platform.ts
   - infra/livetalk/lib/ecs-service-stack.ts
-sources_hash: 3ebe2ec900c188aa4a4c6fdabf0ed75a4ce5a6959515f3a96d146b1edf18c86c
+sources_hash: d13d96d5bc812ee36db0294497bfca61ebd3454ed74071ec619fd386e15177ab
 ---
 
 # 共有 ECS クラスター

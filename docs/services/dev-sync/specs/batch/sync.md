@@ -87,7 +87,7 @@ prod の読み取りは、dev の Lambda が環境変数 `SOURCE_READER_ROLE_ARN
 ## 失敗したとき
 
 - 入力の検証、`-dev` の検査、`SOURCE_READER_ROLE_ARN` の欠落、AssumeRole で認証情報が得られない、DynamoDB の読み書きの失敗は、いずれも例外になる
-- 共通の骨格 (定期実行 Lambda の骨格 (`@nagiyu/aws`)) が、`バッチ失敗` をログに出し、[ErrorEvent](../../../../platform/specs/term/error-event.md) を報告してから、元の例外を再送出して Lambda を失敗にする
+- 共通の骨格 (nagiyu/nagiyu-aws の `docs/scheduled-handler.md`) が、`バッチ失敗` をログに出し、[ErrorEvent](../../../../platform/specs/term/error-event.md) を報告してから、元の例外を再送出して Lambda を失敗にする
     - 報告の `serviceId` は `dev-sync`、重大度は `error`、タイトルは `dev-sync ジョブ失敗`、メッセージは例外のメッセージ
     - `context` には、`sourceTable`・`destTable`・`strategy`・`delete` (入力から取れたもの) と例外の情報を入れる。入力が不正でも、取れた項目だけで報告する
     - 報告先のテーブル名と書き込み権限は、Lambda を作る共通部品が付ける ([同期の実行環境](../resource/batch-runtime.md))。Admin に届くまでの経路は[エラー通知の経路](../../../admin/specs/flow/error-notification.md)

@@ -24,6 +24,10 @@ npm workspaces によるモノレポの、ディレクトリ・パッケージ�
 
 `workspaces` には、実在しない場所のパターン (`web-*`、`batch-*`、`api`) も並んでいるが、使っているサービスはない。
 
+### `libs/ui` は、ルートの `workspaces` に載せない
+
+`libs/` に置くのは `libs/ui` だけで、ルートとは別の、独立した npm プロジェクトである。共通 UI の実体は nagiyu/nagiyu-ui にあり、サービスは npm の `@nagiyu/ui` に依存する。ここに残すのは、nagiyu-ui が Storybook のデプロイを引き継ぐまでの、Storybook のソースとしてである。今の版のまま置くだけで更新しないため、ルートの依存の解決に混ぜない。混ぜると、サービスの lockfile とビルドの入力に、更新しないソースの依存が入り込む。
+
 ## ディレクトリ名
 
 ### ディレクトリ名は小文字のケバブケースにする
@@ -53,7 +57,7 @@ npm workspaces によるモノレポの、ディレクトリ・パッケージ�
 
 `npm run build --workspaces` は使わない。依存順ではなくワークスペースの定義順に実行され、依存先のビルド成果物がない状態でビルドが始まって失敗するためである。`npm run build --workspace=@nagiyu/hoge` のように個別に流す。
 
-共通ライブラリ (`@nagiyu/common` ほか) は、registry からビルド済みで入るため、このリポジトリではビルドしない。依存の方向は [アーキテクチャの規約](./architecture.md) にある。
+共通ライブラリ (`@nagiyu/common` ほか) は、registry からビルド済みで入るため、このリポジトリではビルドしない。例外は `libs/ui` で、検査と Storybook のために `libs/ui` の中だけでビルドする。サービスはこのビルドを使わず、registry の版を使う。依存の方向は [アーキテクチャの規約](./architecture.md) にある。
 
 ## 足すときの決まり
 

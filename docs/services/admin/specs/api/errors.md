@@ -31,7 +31,7 @@ error-events テーブルに保存された [ErrorEvent](../../../../platform/sp
 | `limit` | 任意。1〜100、省略するか空 (`limit=`) なら 50 |
 | `lastKey` | 任意。前のページの応答でもらった `pagination.lastKey` をそのまま渡す。空なら指定なし |
 
-- `limit` と `lastKey` の読み方と応答の形はページネーション (`@nagiyu/nextjs`) に従う
+- `limit` と `lastKey` の読み方と応答の形は nagiyu/nagiyu-nextjs の `docs/pagination.md` に従う
 
 - 発生時刻の新しい順に返す。同じ時刻のものは並びキー (`OCCURRED#{ISO 8601}#{eventId}`) の降順。`serviceId` を指定すると、そのサービスのパーティションを、指定しなければ全サービスを横断する索引を引く ([エラーイベントのテーブル](../../../../platform/specs/data/error-events.md))
 - 出力は `{ items, pagination: { count, lastKey? }, unreadable }`。`items` は ErrorEvent (`eventId`、`serviceId`、`source`、`severity`、`title`、`message`、`context`、`occurredAt`)。`context` は JSON の文字列で、`occurredAt` は epoch ミリ秒 ([ErrorEvent](../../../../platform/specs/term/error-event.md))

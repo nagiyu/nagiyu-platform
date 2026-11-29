@@ -18,7 +18,7 @@ sources_hash: 4e4ba5a7356f4bf30e211789cfc5c06ab51a42e2685af1bac0111b6a04fd4acd
 | Quick Clip | `quick-clip-standard`、`quick-clip-pro` |
 
 - 契約は、段ではなくサービスの単位。同じサービスで同時に有効な契約は 1 つで、別の段へは「切り替え」で移る (申し込みでは断る)
-- 段の順位は、有料ロールの定義が持つ (ロールと権限 (`@nagiyu/common`))。上の段は、下の段の権限も含む
+- 段の順位は、有料ロールの定義が持つ (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`)。上の段は、下の段の権限も含む
 - 価格はコードに持たず、Stripe の価格で持つ。価格の `lookup_key` を有料ロール ID にそろえて、段と結びつける。Stripe に価格がない段は、売っていないものとして扱う
 - 上げは Stripe の確認画面で即時に切り替え ([プラン画面](../screen/plans.md)・[課金 API](../api/billing.md))、下げは請求期間の終わりに切り替わる予約を作る (返金はない)。契約から段のロールが付く経路は[契約がロールになる経路](../flow/billing-entitlement.md)
 

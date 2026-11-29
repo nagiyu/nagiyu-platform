@@ -16,6 +16,7 @@
 
 ```text
 nagiyu-platform/
+├── libs/ui/            # Storybook のソース (共通 UI の実体は nagiyu-ui)
 ├── services/           # サービス固有パッケージ
 │   └── {service}/
 │       ├── core/       # ビジネスロジック（フレームワーク非依存）

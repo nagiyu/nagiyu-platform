@@ -5,7 +5,7 @@ sources:
   - services/admin/core/src/notify/web-push-sender.ts
   - infra/admin/lib/lambda-stack.ts
   - infra/admin/lib/self-monitoring-topic.ts
-sources_hash: 5201520b7d1396b7957246714984ea4fd3ad87e0979e0f2d2913daeef98b319d
+sources_hash: 3bc119756301c905225b3aa6f73f54db548339a953963de30d0d37ea85d97aff
 ---
 
 # SNS 受信 API
@@ -20,7 +20,7 @@ sources_hash: 5201520b7d1396b7957246714984ea4fd3ad87e0979e0f2d2913daeef98b319d
 
 ## 入力と出力
 
-- 入力は SNS が HTTPS で送るメッセージ (JSON のオブジェクト。読み方はリクエストボディの読み取り (`@nagiyu/nextjs`))。`Type` は `SubscriptionConfirmation`、`Notification`、`UnsubscribeConfirmation` のいずれか
+- 入力は SNS が HTTPS で送るメッセージ (JSON のオブジェクト。読み方は nagiyu/nagiyu-nextjs の `docs/request-body.md`)。`Type` は `SubscriptionConfirmation`、`Notification`、`UnsubscribeConfirmation` のいずれか
 - 受け付ける順に判定する
     1. 本文が JSON のオブジェクトであること
     2. SNS の署名が正しいこと

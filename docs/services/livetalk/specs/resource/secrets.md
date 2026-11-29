@@ -6,7 +6,7 @@ sources:
   - infra/livetalk/bin/livetalk.ts
   - infra/common/src/utils/secrets.ts
   - .github/workflows/livetalk-deploy.yml
-sources_hash: 90a69329c8b2f1ca563782d18f6a0455370c8395bb45d66598916a63a8eca344
+sources_hash: ba3e64801703cb6f5b9c7c8398185ce557126794503c51cbd58dd091d0016092
 ---
 
 # シークレット

@@ -6,7 +6,7 @@ sources_hash: 35b50e77c79784878b476c94d1d87be8a799aead5bc4875a40cc73d88c91eaec
 
 # バリデーションの規約
 
-入力を検証する関数の置き場所、戻り値、書き方と、API ルートでの使い方の規則と、その理由。`core` が UI と Next.js に依存できないことは `@nagiyu/eslint-config/core` が強制する。そのほかの規則はレビューで守らせる。検証の部品 (`ValidationResult` と判定の関数) は バリデーションの部品 (`@nagiyu/common`) にある。エラーメッセージの書き方は [エラー処理の規約](./error-handling.md) に従う。
+入力を検証する関数の置き場所、戻り値、書き方と、API ルートでの使い方の規則と、その理由。`core` が UI と Next.js に依存できないことは `@nagiyu/eslint-config/core` が強制する。そのほかの規則はレビューで守らせる。検証の部品 (`ValidationResult` と判定の関数) は nagiyu/nagiyu-common の `docs/validation.md` にある。エラーメッセージの書き方は [エラー処理の規約](./error-handling.md) に従う。
 
 ## 置き場所と戻り値
 
@@ -79,11 +79,11 @@ export function validateUser(data: unknown): ValidationResult {
 
 壊れた JSON、本文が `null`、配列、プリミティブは、利用者の入力の誤りである。`request.json()` を直接呼ぶと、これらが例外やプロパティ参照の失敗になり、ルートの汎用の catch に落ちて 500 になる。500 はエラーを通報する経路なので、利用者の入力ミスが障害の通知に混ざり、本物の障害が埋もれる。
 
-読めなければ 400 を返す。例外として、`USE_IN_MEMORY_DB=true` でだけ有効な `/api/test/*` のテスト用エンドポイントは、テストコードだけが呼ぶため `request.json()` を直接呼んでいる。読めた値の各項目は `unknown` のままなので、検証で型を確かめる。振る舞いは リクエストボディの読み取り (`@nagiyu/nextjs`) にある。
+読めなければ 400 を返す。例外として、`USE_IN_MEMORY_DB=true` でだけ有効な `/api/test/*` のテスト用エンドポイントは、テストコードだけが呼ぶため `request.json()` を直接呼んでいる。読めた値の各項目は `unknown` のままなので、検証で型を確かめる。振る舞いは nagiyu/nagiyu-nextjs の `docs/request-body.md` にある。
 
 ### 検証に失敗したら 400 を返し、メッセージは `errors` から作る
 
-レスポンスの形 (`error` と `message`) とコードは エラーレスポンス (`@nagiyu/nextjs`) と エラーコード (`@nagiyu/common`) に従う。最初のエラーだけを `message` に入れるか、全件を `details` に入れるかは、API ごとに決める。
+レスポンスの形 (`error` と `message`) とコードは nagiyu/nagiyu-nextjs の `docs/error-response.md` と nagiyu/nagiyu-common の `docs/error-codes.md` に従う。最初のエラーだけを `message` に入れるか、全件を `details` に入れるかは、API ごとに決める。
 
 ## テスト
 

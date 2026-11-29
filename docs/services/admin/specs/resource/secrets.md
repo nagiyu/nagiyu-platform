@@ -7,7 +7,7 @@ sources:
   - services/admin/web/src/app/api/notify/vapid-key/route.ts
   - services/admin/core/src/notify/web-push-sender.ts
   - services/admin/web/src/components/notify/NotifyButton.tsx
-sources_hash: 72c18154df39e173a678eeb32cc4503ef28acc38682f31c3e3534dd903b2bd75
+sources_hash: 6d3c9434daf21bd4c7de23c90cffb4a49c532e891d97df09233cab4d2812e86f
 ---
 
 # シークレット
@@ -94,6 +94,6 @@ gh workflow run admin-deploy.yml --ref <dev に載っているブランチ> -f e
 
 鍵を作り直すときは、既存の購読の扱いに注意する。
 
-- 購読はブラウザが公開鍵を指定して作る。送信が拒否された購読を無効と判定して消す条件は Web Push (`@nagiyu/common`) にある。無効と判定されない失敗は購読を残し、警告ログに出す
+- 購読はブラウザが公開鍵を指定して作る。送信が拒否された購読を無効と判定して消す条件は nagiyu/nagiyu-common の `docs/web-push.md` にある。無効と判定されない失敗は購読を残し、警告ログに出す
 - 鍵が合わない送信にどの応答が返るかは、Push サービスが決める。無効と判定される応答でなければ、古い購読は残ったまま、通知が届かない
 - 「通知を有効にする」は、ブラウザに購読が残っていればそれを使い回し、新しい公開鍵では作り直さない。ブラウザに購読があるあいだ、ボタンは「通知を無効にする」になる ([Push 購読の経路](../flow/push-subscription.md))。鍵を変えたあとに通知を受けたいブラウザは、「通知を無効にする」で購読を取り消してから、「通知を有効にする」を押し直す

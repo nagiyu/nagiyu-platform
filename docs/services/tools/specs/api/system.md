@@ -16,7 +16,7 @@ sources_hash: b1a088aa8889b75d4feecad512f5406427107ffb1fae1ed8fb73cffd9a4130bf
 
 ## 入力と出力
 
-- ヘルスチェックのルート (`@nagiyu/nextjs`) で、`service` は `tools`。`version` は環境変数 `APP_VERSION`、なければ `1.0.0` ([Web の実行環境](../resource/web-runtime.md))
+- nagiyu/nagiyu-nextjs の `docs/health-route.md` で、`service` は `tools`。`version` は環境変数 `APP_VERSION`、なければ `1.0.0` ([Web の実行環境](../resource/web-runtime.md))
 - 入力はない。サーバーが応答できるかだけを示す
 
 ## エラー

@@ -295,6 +295,7 @@ integration は **develop の「いつでもリリース可能」を守る**た�
 ### ディレクトリ構成
 
 ```
+libs/ui/      # Storybook のソース (共通 UI の実体は nagiyu-ui)
 services/     # 各アプリケーション
 infra/        # CDK インフラ定義
 docs/         # 永続ドキュメント

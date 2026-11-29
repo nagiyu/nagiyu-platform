@@ -34,7 +34,7 @@ sources_hash: 4937ab77f06709ac9375c9efa467e4c55ea28a1650e83a7e09f3eac450aa61a1
 
 ## 入力と出力
 
-一覧 (`GET /api/users`) のクエリ `limit` と `lastKey` はページネーション (`@nagiyu/nextjs`) に従う。`lastKey` が読めない値のときは、無視して先頭から返す。
+一覧 (`GET /api/users`) のクエリ `limit` と `lastKey` は nagiyu/nagiyu-nextjs の `docs/pagination.md` に従う。`lastKey` が読めない値のときは、無視して先頭から返す。
 
 - 出力は `{ users, pagination: { count, lastKey? } }` (`items` の代わりに `users`)。並び順は決まっていない (DB の読み出し順)。`lastKey` は続きがあるときに付く (続きがなくても付くことがあり、次のページが空になる)
 - `stripeCustomerId` を含めるのは、詳細 (`GET /api/users/{userId}`) と対応の解除の応答だけ (管理画面が対応の有無を出すため)。ほかの応答は含めない

@@ -20,11 +20,11 @@ sources_hash: 70d16e1cf67883d1865a27a54fe14bb5f10a2c4adee65b87e046f45a8137a5a7
 
 ## 入力と出力
 
-- 死活確認の応答の形はヘルスチェックのルート (`@nagiyu/nextjs`) のとおり。`service` は `quick-clip`、`version` は環境変数 `APP_VERSION`、なければ `1.0.0`。DynamoDB、S3、Batch への接続は確かめない
-- 認証は next-auth の GET だけを公開する。POST は公開しない (サインアウトは Auth サービスの URL へ遷移する)。Quick Clip には認証の提供元 (プロバイダー) がなく、Auth サービスが発行した JWT を検証するだけ (NextAuth の設定 (`@nagiyu/nextjs`))。JWT を検証する鍵 `AUTH_SECRET` は、[Auth のシークレット](../../../auth/specs/resource/secrets.md)にある
+- 死活確認の応答の形は nagiyu/nagiyu-nextjs の `docs/health-route.md` のとおり。`service` は `quick-clip`、`version` は環境変数 `APP_VERSION`、なければ `1.0.0`。DynamoDB、S3、Batch への接続は確かめない
+- 認証は next-auth の GET だけを公開する。POST は公開しない (サインアウトは Auth サービスの URL へ遷移する)。Quick Clip には認証の提供元 (プロバイダー) がなく、Auth サービスが発行した JWT を検証するだけ (nagiyu/nagiyu-nextjs の `docs/auth-config.md`)。JWT を検証する鍵 `AUTH_SECRET` は、[Auth のシークレット](../../../auth/specs/resource/secrets.md)にある
 - ログインしていなくても、すべての画面と API を使える。ログインの有無で変わるのは、利用の[段](../term/usage-tier.md)だけ
 - サーバー側の処理がセッションを読むとき、`AUTH_SECRET` が未設定や、壊れた Cookie でセッションの検証が例外になっても、未ログインとして扱い、落とさない
-- 環境変数 `SKIP_AUTH_CHECK` が `true` のテスト用の設定では、`/api/auth/session` が認証せずにテスト用のセッションを返し、サーバー側のセッションもテスト用になる。ロールの決め方はセッション取得とテストセッション (`@nagiyu/nextjs`) のとおりで、Quick Clip が渡す既定のロールは空
+- 環境変数 `SKIP_AUTH_CHECK` が `true` のテスト用の設定では、`/api/auth/session` が認証せずにテスト用のセッションを返し、サーバー側のセッションもテスト用になる。ロールの決め方は nagiyu/nagiyu-nextjs の `docs/session.md` のとおりで、Quick Clip が渡す既定のロールは空
 
 ## エラー
 

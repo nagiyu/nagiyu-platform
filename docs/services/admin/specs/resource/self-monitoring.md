@@ -4,7 +4,7 @@ sources:
   - infra/admin/lib/self-monitoring-topic.ts
   - infra/admin/lib/self-monitoring-alarms-stack.ts
   - infra/admin/lib/lambda-stack.ts
-sources_hash: aec9b96a0d611e4cd9e1d5d042049bdd8419f0c8d038ce76a6d25cc4a742db19
+sources_hash: 27b67d873f33f92966ff9d5e63b58183f9dda31631dfe158972b769b8957e01f
 ---
 
 # 自己監視
