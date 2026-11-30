@@ -25,7 +25,7 @@ export interface LiveTalkDynamoDbStackProps extends cdk.StackProps {
  *   `getDynamoDBTableArn(...)` を使って同じ値を独立に組み立てる。
  *   CDK のクロススタック参照（`Fn::ImportValue`）を避けることで、CloudFormation
  *   の export 依存に伴うカスケード再デプロイを発生させない。SSM 経由でも同じ
- *   結合が生じるため、サービス固有のキーを `infra/common` に追加しない。
+ *   結合が生じるため、サービス固有のキーを `@nagiyu/infra-common` に追加しない。
  * - `public readonly table` はテストや CfnOutput 用に保持するが、他スタックへの
  *   prop パススルー目的では使わない。
  */

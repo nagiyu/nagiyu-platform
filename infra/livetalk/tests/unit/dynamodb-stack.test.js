@@ -149,7 +149,7 @@ describe('LiveTalkDynamoDbStack', () => {
     expect(indexNames).not.toContain('GSI4');
   });
 
-  it('SSM パラメータは発行しない（サービス固有名を infra/common に増やさない方針）', () => {
+  it('SSM パラメータは発行しない（サービス固有名を @nagiyu/infra-common に増やさない方針）', () => {
     const template = synth('dev');
     const ssm = template.findResources('AWS::SSM::Parameter');
     expect(Object.keys(ssm)).toHaveLength(0);

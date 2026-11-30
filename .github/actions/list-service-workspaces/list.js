@@ -35,8 +35,6 @@ const SCRIPT_NAMES = {
 
 const CORE_SUFFIX = '/core';
 const INFRA_PREFIX = 'infra/';
-const INFRA_COMMON_LOCATION = 'infra/common';
-const INFRA_COMMON_NAME = '@nagiyu/infra-common';
 
 /**
  * 空白・改行区切りの文字列を、空要素を除いた配列にする。
@@ -100,23 +98,15 @@ function buildWorkspaceEntry({ name, location, scripts }, coverageExclude) {
 
 /**
  * テストの前にビルドが要るワークスペース名を空白区切りで返す。
- * web や batch は core のビルド成果物を参照し、infra の各パッケージは infra-common のビルド成果物を参照する。
+ * web や batch は core のビルド成果物を参照する。
  * @param {Array<{ name: string, location: string }>} workspaces 対象のワークスペース
  * @returns {string}
  */
 function buildPrebuildList(workspaces) {
-  const names = workspaces
+  return workspaces
     .filter((workspace) => workspace.location.endsWith(CORE_SUFFIX))
-    .map((workspace) => workspace.name);
-
-  const hasInfra = workspaces.some((workspace) => workspace.location.startsWith(INFRA_PREFIX));
-  const hasInfraCommon = workspaces.some(
-    (workspace) => workspace.location === INFRA_COMMON_LOCATION
-  );
-  if (hasInfra && !hasInfraCommon) {
-    names.push(INFRA_COMMON_NAME);
-  }
-  return names.join(' ');
+    .map((workspace) => workspace.name)
+    .join(' ');
 }
 
 /**

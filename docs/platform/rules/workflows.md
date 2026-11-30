@@ -40,7 +40,7 @@ lint・format・ユニットテスト・カバレッジ・契約テストは `re
 - `needs` に全ジョブを並べる。結果を渡すためではなく、全ジョブの終了を待つため。
 - `permissions` に `actions: read` を付ける。action が同じ試行のジョブ一覧を API で読むため。
 
-PR コメントで報告する verify に適用する。報告するのは、サービスの verify、`infra-shared-verify.yml`、`all-verify.yml` である。ほかの verify (`docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`workflow-paths-verify.yml`、`infra-common-verify.yml`) は報告しない。
+PR コメントで報告する verify に適用する。報告するのは、サービスの verify、`infra-shared-verify.yml`、`all-verify.yml` である。ほかの verify (`docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`workflow-paths-verify.yml`) は報告しない。
 
 ## トリガーと paths
 

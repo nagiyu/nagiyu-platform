@@ -78,32 +78,18 @@ test('buildWorkspaceEntry は coverage-exclude に含まれるワークスペー
   assert.equal(entry.test, true);
 });
 
-test('buildPrebuildList は core を返し、infra が対象で infra-common が対象外なら infra-common を足す', () => {
+test('buildPrebuildList は core だけを返す', () => {
   assert.equal(
     buildPrebuildList([
       { name: '@nagiyu/a-core', location: 'services/a/core' },
       { name: '@nagiyu/a-web', location: 'services/a/web' },
       { name: '@nagiyu/infra-a', location: 'infra/a' },
     ]),
-    '@nagiyu/a-core @nagiyu/infra-common'
-  );
-});
-
-test('buildPrebuildList は infra が無ければ infra-common を足さない', () => {
-  assert.equal(
-    buildPrebuildList([
-      { name: '@nagiyu/a-core', location: 'services/a/core' },
-      { name: '@nagiyu/a-web', location: 'services/a/web' },
-    ]),
     '@nagiyu/a-core'
   );
 });
 
-test('buildPrebuildList は infra-common 自体が対象なら重ねて足さない', () => {
-  assert.equal(buildPrebuildList([{ name: '@nagiyu/infra-common', location: 'infra/common' }]), '');
-});
-
-test('buildPrebuildList は core も infra も無ければ空文字', () => {
+test('buildPrebuildList は core が無ければ空文字', () => {
   assert.equal(buildPrebuildList([{ name: '@nagiyu/a-web', location: 'services/a/web' }]), '');
 });
 
@@ -124,7 +110,7 @@ test('deriveOutputs は dirs 配下だけを location 順に出し、契約テ�
   );
   assert.deepEqual(JSON.parse(outputs.contractWorkspaces), ['@nagiyu/a-core']);
   assert.equal(outputs.hasContract, 'true');
-  assert.equal(outputs.prebuild, '@nagiyu/a-core @nagiyu/infra-common');
+  assert.equal(outputs.prebuild, '@nagiyu/a-core');
 });
 
 test('deriveOutputs は契約テストが無ければ has-contract を false にする', () => {
@@ -167,7 +153,6 @@ test('deriveOutputs は検査のスクリプトを 1 つも持たないワーク
   });
   const names = JSON.parse(outputs.workspaces).map((workspace) => workspace.name);
   assert.deepEqual(names, ['@nagiyu/b-core']);
-  // 除いた infra のために infra-common を事前ビルドしない
   assert.equal(outputs.prebuild, '@nagiyu/b-core');
 });
 
@@ -184,7 +169,7 @@ test('deriveOutputs は検査できるワークスペースが 0 件ならエラ
 
 const NESTED_CANDIDATES = [
   { name: '@nagiyu/infra', location: 'infra', scripts: { build: 'tsc', synth: 'cdk synth' } },
-  { name: '@nagiyu/infra-common', location: 'infra/common', scripts: ALL_SCRIPTS },
+  { name: '@nagiyu/infra-nested', location: 'infra/nested', scripts: ALL_SCRIPTS },
   { name: '@nagiyu/tools', location: 'services/tools', scripts: ALL_SCRIPTS },
   { name: '@nagiyu/tools-extra', location: 'services/tools/extra', scripts: ALL_SCRIPTS },
   { name: '@nagiyu/auth-core', location: 'services/auth/core', scripts: ALL_SCRIPTS },
@@ -194,7 +179,7 @@ const NESTED_CANDIDATES = [
 test('isTargetLocation はワークスペースそのものを指したディレクトリの配下を拾わない', () => {
   const locations = new Set(NESTED_CANDIDATES.map((candidate) => candidate.location));
   assert.equal(isTargetLocation('infra', ['infra'], locations), true);
-  assert.equal(isTargetLocation('infra/common', ['infra'], locations), false);
+  assert.equal(isTargetLocation('infra/nested', ['infra'], locations), false);
   assert.equal(isTargetLocation('services/tools/extra', ['services/tools'], locations), false);
 });
 
@@ -202,7 +187,7 @@ test('isTargetLocation はワークスペースではないディレクトリの
   const locations = new Set(NESTED_CANDIDATES.map((candidate) => candidate.location));
   assert.equal(isTargetLocation('services/auth/core', ['services/auth'], locations), true);
   assert.equal(isTargetLocation('services/auth/web', ['services/auth'], locations), true);
-  assert.equal(isTargetLocation('infra/common', ['infra/common'], locations), true);
+  assert.equal(isTargetLocation('infra/nested', ['infra/nested'], locations), true);
 });
 
 test('deriveOutputs はワークスペースを指した dirs でそのワークスペースだけを出す', () => {
@@ -211,13 +196,13 @@ test('deriveOutputs はワークスペースを指した dirs でそのワーク
       (workspace) => workspace.name
     );
   assert.deepEqual(names('services/tools'), ['@nagiyu/tools']);
-  assert.deepEqual(names('infra/common'), ['@nagiyu/infra-common']);
+  assert.deepEqual(names('infra/nested'), ['@nagiyu/infra-nested']);
   assert.deepEqual(names('services/auth'), ['@nagiyu/auth-core', '@nagiyu/auth-web']);
 });
 
 const INFRA_CANDIDATES = [
   { name: '@nagiyu/infra', location: 'infra', scripts: { build: 'tsc', synth: 'cdk synth' } },
-  { name: '@nagiyu/infra-common', location: 'infra/common', scripts: ALL_SCRIPTS },
+  { name: '@nagiyu/infra-nested', location: 'infra/nested', scripts: ALL_SCRIPTS },
   {
     name: '@nagiyu/infra-a',
     location: 'infra/a',

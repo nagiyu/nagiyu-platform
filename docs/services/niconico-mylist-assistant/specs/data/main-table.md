@@ -1,7 +1,6 @@
 ---
 sources:
   - infra/niconico-mylist-assistant/lib/dynamodb-stack.ts
-  - infra/common/src/utils/naming.ts
   - services/niconico-mylist-assistant/core/src/mappers/video.mapper.ts
   - services/niconico-mylist-assistant/core/src/mappers/user-setting.mapper.ts
   - services/niconico-mylist-assistant/core/src/mappers/batch-job.mapper.ts
@@ -13,7 +12,7 @@ sources:
   - services/niconico-mylist-assistant/core/src/repositories/dynamodb-video.repository.ts
   - services/niconico-mylist-assistant/core/src/repositories/dynamodb-user-setting.repository.ts
   - services/niconico-mylist-assistant/core/src/types/index.ts
-sources_hash: 9e0bb98816696c66d5f91e7948fb464ad3634a7dc5bfc2d7cd3693a54ba2edcd
+sources_hash: 457f85ede1a4a4555c73555f1c716733d1acc28ff8c288296bf2285d5034feca
 ---
 
 # 単一テーブル

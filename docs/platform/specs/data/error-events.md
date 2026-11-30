@@ -1,11 +1,10 @@
 ---
 sources:
   - infra/shared/lib/error-events-table-stack.ts
-  - infra/common/src/grants/error-events-writer.ts
   - services/admin/core/src/errors/dynamodb-reader.ts
   - infra/admin/lib/lambda-stack.ts
   - infra/admin/lib/batch-lambda-stack.ts
-sources_hash: 03ba8961069ce575c48794db3bfc7e9a230910aa0a5b675188d0506a4b5e4dde
+sources_hash: 4270e3ef00abf3b48400eaf94a0f64896cf62b31cf84199a52f6f844bf0654a7
 ---
 
 # エラーイベントのテーブル
@@ -76,7 +75,7 @@ sources_hash: 03ba8961069ce575c48794db3bfc7e9a230910aa0a5b675188d0506a4b5e4dde
 
 ## 権限
 
-書き込みの権限は `grantErrorEventsWrite` (`infra/common/src/grants/error-events-writer.ts`) が付ける。
+書き込みの権限は `grantErrorEventsWrite` (`@nagiyu/infra-common` の `src/grants/error-events-writer.ts`) が付ける。
 
 | ロール | 対象 | 許可する操作 |
 |---|---|---|

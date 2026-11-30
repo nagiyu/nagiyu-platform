@@ -5,8 +5,7 @@ sources:
   - infra/shared/lib/route53-records-stack.ts
   - infra/shared/lib/stack-plan.ts
   - infra/shared/bin/shared.ts
-  - infra/common/src/utils/ssm.ts
-sources_hash: be5023085ef6bcb6600360644b136b807e878287c2ec4405bb889aad300255ac
+sources_hash: fa6de1e923b69d2bbd0303fe70c0c05af513d5be43434104ab2da0729f721856
 ---
 
 # ドメインと証明書

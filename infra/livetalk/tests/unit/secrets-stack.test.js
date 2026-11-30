@@ -65,7 +65,7 @@ describe('LiveTalkSecretsStack', () => {
 
 describe('シークレット名', () => {
   it('共通レジストリ SECRET_NAMES の値をそのまま使う', () => {
-    // 名前の期待値そのものは infra/common 側のテストで固定している。
+    // 名前の期待値そのものは @nagiyu/infra-common 側のテストで固定している。
     // ここでは「スタックが独自にリテラルを持たず、レジストリを参照している」ことを守る。
     expect(SECRET_NAMES.LIVETALK_OPENAI_API_KEY('dev')).toBe('/nagiyu/livetalk/dev/openai/api-key');
     expect(SECRET_NAMES.LIVETALK_VAPID('dev')).toBe('nagiyu-livetalk-vapid-dev');

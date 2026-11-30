@@ -6,7 +6,7 @@ sources:
   - .github/actions/report-verify-results/action.yml
   - .github/actions/report-verify-results/report.js
   - .github/actions/build-web-app/action.yml
-sources_hash: 12eee8161152b7f2551cbe7984151aa78a058e8c2ad387150d3f13b99336fd50
+sources_hash: 17f794ab09c24019547bd100589080f2395448c3eac9367d8c3189a416389769
 ---
 
 # サービスの PR 検証
@@ -68,7 +68,7 @@ flowchart LR
 | カバレッジつきのテスト | `test:coverage` (`coverage-exclude` に挙げたワークスペースは持っていても外す) |
 | 契約テスト | `test:contract` |
 
-`prebuild` は、location が `/core` で終わるワークスペースと、`infra/` 配下のワークスペースがあるのに `infra/common` が対象に入っていないときの `@nagiyu/infra-common`。web や batch が core のビルド成果物を、infra が infra-common のビルド成果物を参照するためである。
+`prebuild` は、location が `/core` で終わるワークスペース。web や batch が core のビルド成果物を参照するためである。
 
 #### check
 

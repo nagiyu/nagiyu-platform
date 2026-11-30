@@ -3,10 +3,9 @@ sources:
   - infra/auth/lib/secrets-stack.ts
   - infra/auth/lib/stripe-secrets-stack.ts
   - infra/auth/lib/lambda-stack.ts
-  - infra/common/src/utils/secrets.ts
   - .github/workflows/auth-deploy.yml
   - services/auth/core/src/billing/stripe-client.ts
-sources_hash: 7f16157008e732ab274cf7e26091647a4628f683273341d67080e2acf00fb442
+sources_hash: beb42f72d981cb6094c20c23fe16dd31504ecb6293f56d0c46151e324d5c1019
 ---
 
 # シークレット
@@ -21,7 +20,7 @@ Google OAuth のクライアント、ログインの JWT を暗号化する鍵�
 | `nagiyu-auth-nextauth-secret-{env}` | Secrets Manager のシークレット | `AUTH_SECRET` (セッションの JWT を暗号化する鍵) | `NagiyuAuthSecrets{Env}` |
 | `nagiyu-auth-stripe-{env}` | Secrets Manager のシークレット | Stripe の秘密鍵と、通知の署名鍵 | `NagiyuAuthStripeSecrets{Env}` |
 
-`{env}` は `dev` か `prod`、`{Env}` は `Dev` か `Prod`。名前は `infra/common` のレジストリが持つ。名前を変えるとシークレットが置き換わり、入れた値が引き継がれない。
+`{env}` は `dev` か `prod`、`{Env}` は `Dev` か `Prod`。名前は `@nagiyu/infra-common` のレジストリが持つ。名前を変えるとシークレットが置き換わり、入れた値が引き継がれない。
 
 ## 設定値
 

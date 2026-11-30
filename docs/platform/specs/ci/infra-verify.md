@@ -3,9 +3,8 @@ sources:
   - .github/workflows/reusable-infra-verify.yml
   - .github/actions/list-service-workspaces/action.yml
   - .github/actions/list-service-workspaces/list.js
-  - .github/workflows/infra-common-verify.yml
   - .github/workflows/infra-shared-verify.yml
-sources_hash: f1491ceb877e6cc8e8a4b4a90aae76297dffdb209e4f913720ffb7dea09450a5
+sources_hash: 306e7896bd0d88aa195873d1a81e17137f194866bc22a850b2dc2edeedc852be
 ---
 
 # infra の検証
@@ -19,10 +18,9 @@ infra の CDK パッケージが、ビルド (tsc) と `cdk synth` を通るこ�
 | 呼び出し元 | 対象 (`dirs`) | 報告 |
 |---|---|---|
 | サービスの verify の `infra-verify` ジョブ | サービスの infra ディレクトリ | サービスの verify の報告に含まれる |
-| `infra-common-verify.yml` | `infra/common` | なし |
 | `infra-shared-verify.yml` | `infra/shared` | あり (見出しは Fast / Full を出し分けない) |
 
-`infra-common-verify.yml` と `infra-shared-verify.yml` は、サービスではない infra のために、検査 (`reusable-service-verify.yml`) と `reusable-infra-verify.yml` を並べて呼ぶ。`integration/**` と `develop` を向く PR で動き、`master` 向けでは動かない。
+`infra-shared-verify.yml` は、サービスではない infra のために、検査 (`reusable-service-verify.yml`) と `reusable-infra-verify.yml` を並べて呼ぶ。`integration/**` と `develop` を向く PR で動き、`master` 向けでは動かない。
 
 ### 入力
 
@@ -51,9 +49,8 @@ flowchart LR
 | 順 | 手順 | 流す条件 |
 |---|---|---|
 | 1 | 依存のインストール | 条件なし (最初の手順) |
-| 2 | `@nagiyu/infra-common` のビルド | 前の手順が通り、対象が `@nagiyu/infra-common` ではない |
-| 3 | 対象のビルド (`npm run build`) | 前の手順が通れば |
-| 4 | synth | 前の手順が通り、`synth` を持つ |
+| 2 | 対象のビルド (`npm run build`) | 前の手順が通れば |
+| 3 | synth | 前の手順が通り、`synth` を持つ |
 
 #### synth
 
@@ -72,7 +69,7 @@ flowchart LR
 |---|---|
 | `discover` が `build を持つ infra のワークスペースが見つかりません` で落ちる | `dirs` が `infra/` 配下のどのワークスペースにも当たらないか、当たったワークスペースが `build` を持たない |
 | `synth-args に synth の実行が 1 行もありません` | `synth-args` に空でない行がない |
-| `Build` が落ちる | tsc のエラー。対象のワークスペースは、手順 2 で作った `@nagiyu/infra-common` のビルド成果物を参照する |
+| `Build` が落ちる | tsc のエラー |
 | `Synthesize CDK stacks` が落ちる | スタックの合成に必要な context や環境変数が足りない。呼び出し側の `synth-args` で渡す |
 
 ## 理由

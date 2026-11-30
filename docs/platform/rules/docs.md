@@ -47,7 +47,7 @@ docs/
 
 ## サービスと platform の線
 
-コードの置き場所で引く。`services/<name>/` にあるものは `docs/services/<name>/`、それ以外 (`infra/shared/`、`infra/common/`、`.github/`) は `docs/platform/` に置く。意味や規模で線を引くと、同じものが人によって別の場所に置かれ、探せなくなるためである。
+コードの置き場所で引く。`services/<name>/` にあるものは `docs/services/<name>/`、それ以外 (`infra/shared/`、`.github/`) は `docs/platform/` に置く。意味や規模で線を引くと、同じものが人によって別の場所に置かれ、探せなくなるためである。
 
 ## 分け方
 

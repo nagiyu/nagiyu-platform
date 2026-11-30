@@ -3,8 +3,7 @@ sources:
   - infra/niconico-mylist-assistant/lib/lambda-stack.ts
   - infra/niconico-mylist-assistant/lib/policies/web-runtime-policy.ts
   - infra/niconico-mylist-assistant/bin/niconico-mylist-assistant.ts
-  - infra/common/src/grants/cloudfront-invoke.ts
-sources_hash: 89935cb42ecd6b4a32bf2b94a3706f58a7cf64ae28aa4fe830ad3ccc4e910b7f
+sources_hash: c51489a8ba3faf619259c41defdda5fd56001dbcb8e71d1b7a784ceaf82e0d1f
 ---
 
 # Web の実行環境
