@@ -12,7 +12,6 @@ on:
     paths:
       - 'services/auth/**'
       - 'infra/auth/**'
-      - 'infra/common/**'
       - '.github/actions/**'
       - '.github/scripts/**'
       - '.node-version'

@@ -9,7 +9,6 @@ on:
     paths:
       - 'services/codec-converter/**'
       - 'infra/codec-converter/**'
-      - 'infra/common/**'
       - 'package.json'
       - 'package-lock.json'
       - '.node-version'
