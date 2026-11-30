@@ -2,7 +2,7 @@
 sources:
   - docs/layout.json
   - .github/workflows/scripts/docs-structure.mjs
-sources_hash: 1cdb37a8b4ed6386487a5242ddeff57d41adb95c6ad9f4e37dc693cfac366812
+sources_hash: 11d5f94ebaf88f7c034bd4019de60027ffacedbca8abff7ae00b1d0e18145e90
 ---
 
 # docs の書き方
@@ -38,7 +38,7 @@ docs/
 │           └── data/             データ
 └── platform/
     ├── specs/
-    │   ├── lib/<package>/  ci/  term/
+    │   ├── ci/  term/
     │   └── deploy.md  resource/  data/      shared のインフラ
     └── rules/                    規約
 ```
@@ -47,7 +47,7 @@ docs/
 
 ## サービスと platform の線
 
-コードの置き場所で引く。`services/<name>/` にあるものは `docs/services/<name>/`、それ以外 (`libs/`、`infra/shared/`、`infra/common/`、`.github/`) は `docs/platform/` に置く。意味や規模で線を引くと、同じものが人によって別の場所に置かれ、探せなくなるためである。
+コードの置き場所で引く。`services/<name>/` にあるものは `docs/services/<name>/`、それ以外 (`infra/shared/`、`infra/common/`、`.github/`) は `docs/platform/` に置く。意味や規模で線を引くと、同じものが人によって別の場所に置かれ、探せなくなるためである。
 
 ## 分け方
 
@@ -81,7 +81,6 @@ README・目次・ドキュメント一覧は手で書かない。公開サイ�
 | デプロイ先 | 各サービスと shared に 1 本 | ホスト名、スタックの一覧、デプロイの流れ |
 | リソース | 役割 1 つにつき 1 本 | リソースの名前、設定値、環境変数、権限 |
 | データ | テーブル 1 つにつき 1 本 | テーブル、キー設計、項目 |
-| ライブラリ (platform) | 機能 1 つにつき 1 本 | 機能と使い方 |
 | CI (platform) | 一緒に変わるワークフロー・composite action・イメージの群 1 つにつき 1 本 | 検証、デプロイ、定期の起票、CI 共通イメージ、共通の action の挙動 |
 
 - リソースの単位は、スタックではなく役割 (実行環境、シークレット、監視など) にする。スタックは実装の都合で分かれ、読む人が知りたい単位とは一致しないためである。
@@ -94,7 +93,7 @@ README・目次・ドキュメント一覧は手で書かない。公開サイ�
 
 ## 本文の型
 
-見出しの型は、サービスの種別なら `docs/services/_template/` の同じ位置の雛形が定義する。雛形は必須の節と任意の節を区別している。platform にしかない種別 (規約・ライブラリ・CI) の型は docs-write スキルにある。型をコードで強制しないのは、節の有無が内容によって正当に変わるためで、検査は本文の見出しを見ない。
+見出しの型は、サービスの種別なら `docs/services/_template/` の同じ位置の雛形が定義する。雛形は必須の節と任意の節を区別している。platform にしかない種別 (規約・CI) の型は docs-write スキルにある。型をコードで強制しないのは、節の有無が内容によって正当に変わるためで、検査は本文の見出しを見ない。
 
 ## frontmatter
 

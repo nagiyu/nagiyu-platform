@@ -44,8 +44,7 @@ Follow-up TODOs: なし
   クラスボディに明示的に宣言すること（ESLint ルール `@typescript-eslint/parameter-properties` で自動検出）。
 - すべてのクラスメンバーにアクセス修飾子（`public` / `private` / `protected`）を明示すること（MUST）。
   コンストラクタへの `public` 付与は省略可。
-- ライブラリ（`libs/*`）内部ではパスエイリアス（`@/`）を使用してはならない（MUST NOT）。相対パスを使用すること。
-- サービスでは `src/**` を型チェック対象に含める。ライブラリでは `src/**` と `tests/**` のみを含める。
+- サービスでは `src/**` を型チェック対象に含める。
 
 **根拠**: 実行時エラーの早期発見、コードの予測可能性向上、AI 支援開発における明確な型コントラクトの維持。
 
@@ -56,12 +55,11 @@ Follow-up TODOs: なし
 各サービスは責務に応じてパッケージを分離し、一方向の依存関係を維持しなければならない。
 
 - サービスは `core`（ビジネスロジック）、`web`（UI）、`batch`（バッチ処理）に分離すること（MUST）。
-- `core` はフレームワーク非依存でなければならない。`libs/ui`、`libs/browser`、`react`、`next` への依存は MUST NOT。
+- `core` はフレームワーク非依存でなければならない。`@nagiyu/ui`、`@nagiyu/browser`、`react`、`next` への依存は MUST NOT。
   ESLint ルール（`no-restricted-imports`）で自動検出。
 - `core` 内のビジネスロジックは純粋関数として `src/libs/` に配置すること（MUST）。
 - `web` と `batch` は `core` に依存可能だが、逆方向の依存は禁止（MUST NOT）。
 - サービス間の直接依存は禁止（MUST NOT）。`services/{A}/* → services/{B}/*` は不可。
-- 共通ライブラリ（`libs/*`）は固有パッケージ（`services/*`）に依存してはならない（MUST NOT）。
 - `core` 内ではパスエイリアスを使用してはならない。相対パスのみを使用すること（MUST）。
 - UI層（`components/`、`app/`）とビジネスロジック（`lib/`）を明確に分離すること（MUST）。
 
@@ -98,12 +96,10 @@ Follow-up TODOs: なし
 - テストフレームワーク: Jest（ユニット）、Testing Library（React コンポーネント）、Playwright（E2E）を MUST とする。
 - テストコードは `tests/` 配下に集約し、`src/` と明確に区分すること（MUST）。
   - サービス: `tests/unit/`、`tests/e2e/` を持つこと（MUST）。
-  - ライブラリ: `tests/unit/` を持つこと（MUST）。
 - ビジネスロジック（`lib/` または `core` パッケージ）のカバレッジは 80% 以上を確保すること（MUST）。
   `jest.config.ts` の `coverageThreshold` で自動強制すること。
   UI 層（`components/`、`app/`）はカバレッジ対象外とし、E2E テストでカバーすること。
 - 純粋関数をモックしてはならない（MUST NOT）。副作用を持つ処理（ブラウザ API、外部 API、DB 等）はモックすること（MUST）。
-- 共通ライブラリはインターフェースとモッククラスをセットで提供すること（MUST）。
 - E2E テストは `chromium-desktop`、`chromium-mobile`（Pixel 5）、`webkit-mobile`（iPhone）で実施すること（MUST）。
   モバイル環境（`chromium-mobile`）を優先すること。
 - テスト命名は `describe('機能名') > describe('関数名') > it('正常系/異常系/エッジケース: 説明')` の形式（MUST）。
@@ -123,13 +119,12 @@ Follow-up TODOs: なし
 - `feature/**` → `integration/**` → `develop` → `master` の順でマージすること（MUST）。
 - `integration/**` および `develop` へのプッシュで開発環境へ自動デプロイすること（MUST）。
 - `master` へのマージで本番環境へ自動デプロイすること（MUST）。
-- すべてのサービス・ライブラリで2段階の PR 検証ワークフローを実装すること（MUST）:
+- すべてのサービスで2段階の PR 検証ワークフローを実装すること（MUST）:
   - `{target}-verify-fast.yml`: `integration/**` ブランチ向け。
     ビルド、lint、format-check、ユニットテスト、E2E（chromium-mobile のみ）、PR コメント報告。
   - `{target}-verify-full.yml`: `develop` ブランチ向け。
     ビルド、lint、format-check、ユニットテスト、カバレッジチェック（80% 未満で失敗）、
     E2E（全3デバイス）、PR コメント報告。
-  - E2E を持たないライブラリは単一の `{target}-verify.yml` で可。
 - ワークフロー内でのワークスペース指定はパッケージ名（`@nagiyu/hoge`）を使用すること（MUST）。
   パス指定（`services/hoge`）は使用してはならない（MUST NOT）。
 - `npm run build --workspaces`（並列ビルド）は使用してはならない（MUST NOT）。
@@ -142,25 +137,13 @@ Follow-up TODOs: なし
 
 ### VI. 共通ライブラリ設計
 
-共通ライブラリは明確な責務と一方向の依存関係を持ち、サービス間で安全に共有されなければならない。
+共通ライブラリ（`@nagiyu/common`・`@nagiyu/browser`・`@nagiyu/react`・`@nagiyu/nextjs`・`@nagiyu/aws`・`@nagiyu/ui`）は、パッケージごとのリポジトリ（nagiyu/nagiyu-common ほか）にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版に依存する。
 
-- ライブラリは責務に応じて分類すること（MUST）:
-  - `@nagiyu/common`: 完全フレームワーク非依存の汎用ユーティリティ
-  - `@nagiyu/browser`: ブラウザ API 依存のユーティリティ
-  - `@nagiyu/react`: React 依存のユーティリティ
-  - `@nagiyu/ui`: Next.js + Material-UI 依存の UI コンポーネント
-  - `@nagiyu/aws`: AWS SDK 補助・拡張ライブラリ
-- ライブラリ間の依存は一方向を維持すること（MUST）:
-  `ui → common`、`react → browser → common`、`nextjs → common`、`aws → common`
-- 下位ライブラリが上位ライブラリを参照する循環依存は禁止（MUST NOT）。
-- `services/*/core` は `libs/common` のみに依存可能。`libs/ui`、`libs/browser` への依存は禁止（MUST NOT）。
-- `services/*/web` は `libs/common`、`libs/browser`、`libs/ui` に依存可能。
-- `services/*/batch` は `libs/common` のみに依存可能。
-- セマンティックバージョニングを採用し、破壊的変更はメジャーバージョンアップとすること（MUST）。
-- ライブラリ内部でパスエイリアスを使用してはならない（MUST NOT）。相対パスを使用すること。
-- `libs/*/tsconfig.json` には `src/**` と `tests/**` を型チェック対象に含めること（MUST）。
+- `services/*/core` と `services/*/batch` が依存してよい共通ライブラリは、`@nagiyu/common` と `@nagiyu/aws` だけ（MUST）。そのうち `@nagiyu/ui`、`@nagiyu/browser` への依存は ESLint ルール（`@nagiyu/eslint-config/core`）で自動検出し、`@nagiyu/react`、`@nagiyu/nextjs` への依存はレビューで止める。
+- `services/*/web` は、共通ライブラリに依存可能。
+- 共通ライブラリの機能が足りないときは、サービスに書き直さず、共通ライブラリのリポジトリで追加する。
 
-**根拠**: 依存関係の明確化、再利用性の向上、破壊的変更の影響範囲の制御。
+**根拠**: 依存関係の明確化、再利用性の向上。
 
 ---
 

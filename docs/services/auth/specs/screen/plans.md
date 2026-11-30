@@ -9,8 +9,7 @@ sources:
   - services/auth/web/src/lib/billing-urls.ts
   - services/auth/web/src/lib/callback-url.ts
   - services/auth/core/src/billing/checkout-policy.ts
-  - libs/common/src/auth/roles.ts
-sources_hash: bcc70f591dfa0ca9f6d6b167bdf992e1f83202321e0306fa9a72fbb9969513cd
+sources_hash: 9f554094f09d8bc78d127f4b779d32f9091c309c29a11512edc6e5bd5b7eb533
 ---
 
 # プラン画面

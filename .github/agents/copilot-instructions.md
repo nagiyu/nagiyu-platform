@@ -21,16 +21,12 @@ nagiyu-platform/
 │       ├── core/       # ビジネスロジック（フレームワーク非依存）
 │       ├── web/        # Next.js UI
 │       └── batch/      # バッチ処理
-├── libs/               # 共通ライブラリ
-│   ├── common/         # @nagiyu/common（完全非依存）
-│   ├── browser/        # @nagiyu/browser（ブラウザAPI依存）
-│   ├── react/          # @nagiyu/react（React依存）
-│   ├── ui/             # @nagiyu/ui（Next.js + MUI依存）
-│   └── aws/            # @nagiyu/aws（AWS SDK依存）
 ├── infra/              # インフラ（AWS CDK）
 ├── configs/            # 共通設定（tsconfig.base、eslint.config.base）
 └── docs/               # ドキュメント
 ```
+
+共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか) にあり、変更と publish もそちらで行う。
 
 ## コマンド
 
@@ -45,7 +41,7 @@ npm run lint --workspace @nagiyu/{package}
 npm run format:check --workspace @nagiyu/{package}
 npm run format --workspace @nagiyu/{package}
 
-# ビルド（libs は registry の @nagiyu/* を使うため、ルートではビルドしない）
+# ビルド（共通ライブラリは registry の @nagiyu/* を使うため、ルートではビルドしない）
 npm run build --workspace {service-web}
 ```
 

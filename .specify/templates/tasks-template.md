@@ -24,7 +24,7 @@ E2E テストはサービスの Web UI に必須（MUST）。UI 層のユニッ�
 - **core パッケージ**: `services/{service}/core/src/libs/`（純粋関数）、`src/types.ts`（型定義）
 - **web パッケージ**: `services/{service}/web/src/app/`、`src/components/`、`src/types/`
 - **batch パッケージ**: `services/{service}/batch/src/`
-- **テスト**: `tests/unit/`、`tests/e2e/`（サービス）、`tests/unit/`（ライブラリ）
+- **テスト**: `tests/unit/`、`tests/e2e/`（サービス）
 - **型定義**: `src/types/` に集約（MUST）
 
 <!--

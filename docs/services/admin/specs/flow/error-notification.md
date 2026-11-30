@@ -18,7 +18,7 @@ sources_hash: f66eda6fcc9773b8f3ccc1103b25a64bf3095eb6cda8e068472275794d00546f
 
 | 経路 | 仕組み | source / severity |
 |---|---|---|
-| アプリの報告 | バッチ Lambda は、共通の骨格が例外を受けて自分で報告する ([定期実行 Lambda の骨格](../../../../platform/specs/lib/aws/scheduled-handler.md))。Web の API ルートも、例外を報告する ([API ルートのエラー報告](../../../../platform/specs/lib/nextjs/api-error-reporting.md))。報告の仕組みは[エラーの報告](../../../../platform/specs/lib/aws/error-reporting.md)にある | `application` / `error` (呼び出し側が変えられる) |
+| アプリの報告 | バッチ Lambda は、共通の骨格が例外を受けて自分で報告する (nagiyu/nagiyu-aws の `docs/scheduled-handler.md`)。Web の API ルートも、例外を報告する (nagiyu/nagiyu-nextjs の `docs/api-error-reporting.md`)。報告の仕組みは nagiyu/nagiyu-aws の `docs/error-reporting.md` にある | `application` / `error` (呼び出し側が変えられる) |
 | CloudWatch Alarm | サービスの infra が定義したアラームが ALARM になり、本流のトピックに発行する | `cloudwatch-alarm` / `error` |
 | AWS Batch のジョブ失敗 | EventBridge が失敗を検知して、同じトピックに発行する。検知のルールはサービス側の infra が持つ | `batch-event` / `critical` |
 
@@ -56,7 +56,7 @@ flowchart TD
 
 ## 失敗・取りこぼしのとき
 
-- 報告の書き込みに失敗しても、アプリの本処理は止めない ([エラーの報告](../../../../platform/specs/lib/aws/error-reporting.md))
+- 報告の書き込みに失敗しても、アプリの本処理は止めない (nagiyu/nagiyu-aws の `docs/error-reporting.md`)
 - 同じ失敗が、別の serviceId で 2 件届くことがある。アプリの報告 (serviceId は報告する側が指定する) と、同じ失敗を拾ったアラーム (serviceId はアラーム名から決まる) が、別の項目として記録されるため。どちらも Push になる
 - プロセスが即死してアプリが報告できない失敗 (タイムアウトなど) は、アラームか Batch のイベントの経路が拾う
 - stream-handler の失敗時の再試行、同じ通知が重なって届くこと、再試行を使い切ったレコードの扱い (DLQ に入らず捨てられる) は[stream-handler](../batch/stream-handler.md)の「失敗したとき」にある

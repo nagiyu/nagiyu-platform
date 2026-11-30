@@ -71,7 +71,7 @@ body:
       label: 対象ファイル・モジュール
       description: 変更または新規作成する主要なファイル・モジュール（パスを記載）
       placeholder: |
-        - libs/common/src/utils/XXX.ts（新規）
+        - services/tools/src/lib/XXX.ts（新規）
         - services/tools/src/app/page.tsx（修正）
         - services/tools/src/components/YYY.tsx（新規）
     validations:
@@ -83,7 +83,7 @@ body:
       label: 依存関係・前提条件
       description: 実装の前提となる既存機能・ライブラリ・外部サービス、ブロッカーになる別 Issue
       placeholder: |
-        - @nagiyu/common の dist ビルドが必要
+        - 共通ライブラリ (@nagiyu/common) の新しい版の publish が必要
         - #1234 のマージが先行する
         - DynamoDB テーブル設計の確定が必要
     validations:
@@ -121,7 +121,7 @@ body:
           required: true
         - label: テストカバレッジ80%以上を確保した
         - label: ドキュメントを更新した
-        - label: CI/CD 設定を追加/更新した（新規サービス・ライブラリの場合）
+        - label: CI/CD 設定を追加/更新した（新規サービスの場合）
 
   - type: textarea
     id: additional-context

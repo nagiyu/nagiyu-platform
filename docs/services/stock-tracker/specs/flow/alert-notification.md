@@ -4,17 +4,11 @@ sources:
   - services/stock-tracker/batch/src/hourly.ts
   - services/stock-tracker/batch/src/lib/web-push-client.ts
   - services/stock-tracker/core/src/services/alert-evaluator.ts
-  - libs/common/src/push/client.ts
-  - libs/common/src/push-subscription/endpoint.ts
-  - libs/common/src/push/config.ts
-  - libs/common/src/push/constants.ts
   - services/stock-tracker/web/public/sw.js
   - services/stock-tracker/web/public/manifest.json
-  - libs/browser/src/push.ts
   - services/stock-tracker/web/app/layout.tsx
   - services/stock-tracker/web/app/api/push/refresh/route.ts
-  - libs/react/src/components/ServiceWorkerRegistration.tsx
-sources_hash: a51237a32e6c0cf1be87525a7d545d593a1edc111e43e3dca20ca90a62fb1ccc
+sources_hash: 1d15bfe467769b4c4dcad76fa12dc242e674ef7cc32e56373799759db0db7a68
 ---
 
 # アラート通知の経路

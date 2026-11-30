@@ -11,11 +11,7 @@ sources:
   - services/codec-converter/core/src/resource-selector.ts
   - services/codec-converter/core/src/batch-job-input.ts
   - services/codec-converter/core/src/mappers/job.mapper.ts
-  - libs/aws/src/s3/client.ts
-  - libs/nextjs/src/error-reporting.ts
-  - libs/nextjs/src/request-body.ts
-  - libs/common/src/constants/error-messages.ts
-sources_hash: f3feca0a1f9aa0c79378391abac504279c59b4dda9f485553a052bfc5f08cf59
+sources_hash: d6b3ac86c340cc5421c48a496b739ce11db8e5a265e3cbfcda0fd4a8d99e69ee
 ---
 
 # ジョブ API

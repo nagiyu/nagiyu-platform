@@ -2,9 +2,7 @@
 sources:
   - services/quick-clip/web/src/app/jobs/[jobId]/page.tsx
   - services/quick-clip/web/src/app/jobs/[jobId]/VideoAd.tsx
-  - libs/common/src/format/jst.ts
-  - libs/common/src/constants/error-messages.ts
-sources_hash: 46e21099a05298f252437b16ac984ad24ba1854c3812f2ccaf1f0f104215ba34
+sources_hash: e8929cc1ddf417feb6153cce567d2deffcdc81f10b7e0fc06815966706e69b0f
 ---
 
 # 処理状況画面

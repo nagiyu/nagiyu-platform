@@ -11,8 +11,7 @@ sources:
   - services/livetalk/core/src/repositories/study-usage-counting.ts
   - services/livetalk/core/src/lifecycle/state-resolver.ts
   - services/livetalk/core/src/constants.ts
-  - libs/aws/src/dynamodb/counter/try-increment-in-order.ts
-sources_hash: 63f6b40e72520a59db4e35d379ed606f032270825bf5cab7247a41db119e6f00
+sources_hash: 4998fa254ae5f80e9d8946750ecb99da1c762c43b9914cde9d97a96d455e763b
 ---
 
 # 勉強バッチ (acquire)
@@ -25,7 +24,7 @@ sources_hash: 63f6b40e72520a59db4e35d379ed606f032270825bf5cab7247a41db119e6f00
 - 全利用者 × 全キャラクター (hiyori、ageha) を順に処理する
 - Lambda は最長 15 分。時刻の判定は日本時間
 - 会話から登録される勉強の依頼と鮮度確認の依頼は、[会話の経路](../flow/conversation.md)にある
-- 利用者の区分を決めるため、Auth のユーザーのテーブル (`nagiyu-auth-users-{env}`) を読む。テーブル名は環境変数 `AUTH_USERS_TABLE_NAME` で渡し、読むのはロールの属性だけ ([auth のユーザー](../../../../platform/specs/lib/aws/auth-users.md)、[Auth のユーザーテーブル](../../../auth/specs/data/users.md))
+- 利用者の区分を決めるため、Auth のユーザーのテーブル (`nagiyu-auth-users-{env}`) を読む。テーブル名は環境変数 `AUTH_USERS_TABLE_NAME` で渡し、読むのはロールの属性だけ (nagiyu/nagiyu-aws の `docs/auth-users.md`、[Auth のユーザーテーブル](../../../auth/specs/data/users.md))
 
 ## 対象から外れる条件
 
@@ -99,7 +98,7 @@ flowchart TD
 | 無料 (お試し中) | それ以外で、Profile の作成時刻から 7 日 (168 時間) たっていない | 20 回 |
 | 無料 (お試しを過ぎた) | それ以外で、Profile の作成時刻からちょうど 7 日たった時刻以降 | 0 回 (勉強しない) |
 
-- 有効なロールは、Auth のユーザーの手動のロールと課金の権利から、実行の時刻で求める ([ロールと権限](../../../../platform/specs/lib/common/roles-and-permissions.md)、[課金の権利](../../../../platform/specs/lib/common/role-grants.md))。Auth にユーザーがいなければ、ロールなし (無料) として扱う
+- 有効なロールは、Auth のユーザーの手動のロールと課金の権利から、実行の時刻で求める (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`、nagiyu/nagiyu-common の `docs/role-grants.md`)。Auth にユーザーがいなければ、ロールなし (無料) として扱う
 - Profile は、利用者が最初に同意したときに作られる ([同意](../term/consent.md))。お試しの判定は無料の利用者にだけ行う
 - 回数は区分ごとの表に持ち、区分ごとに別々に変えられる。お試しのあいだの無料の回数も、お試しを過ぎたあとの 0 回とは別に持つ
 - 勉強中のキャラクターは、lifecycle があり、勉強の停止になっていないもの。就寝中も数える
@@ -156,6 +155,6 @@ flowchart TD
     - 採らない案: OpenAI の管理画面の利用額の上限。当たると、有料の利用者の会話まで止まる。勉強だけを止めれば、会話は残せる
     - 全体の上限に当たった日は、スタンダードと運営者の勉強も、その日の残りは止まる
     - 全体の回数は `USER#` の配下の外に置く ([テーブル](../data/main-table.md))。退会で消えず、利用者の回数と混ざらないようにするため
-- Auth のユーザーのテーブルを直接読むのは、バッチが利用者のログインの情報 (セッション) を持たないためである。項目の形を知るのは `@nagiyu/aws` の reader に任せ、Auth のパッケージには依存しない ([auth のユーザー](../../../../platform/specs/lib/aws/auth-users.md))
+- Auth のユーザーのテーブルを直接読むのは、バッチが利用者のログインの情報 (セッション) を持たないためである。項目の形を知るのは `@nagiyu/aws` の reader に任せ、Auth のパッケージには依存しない (nagiyu/nagiyu-aws の `docs/auth-users.md`)
 - 3 日話しかけていないキャラクターの勉強を止める理由は、[勉強の停止](../term/study-pause.md)にある
 - 集約と取得を別のバッチに分けるのは、取得 (Web アクセス) の失敗や遅延と、畳み込みの整合性 (カーソルを進めること) を、独立に扱うためである。畳み込みは[集約バッチ](./consolidate-conversations.md)にある

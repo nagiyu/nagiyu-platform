@@ -6,7 +6,7 @@ sources_hash: 35b50e77c79784878b476c94d1d87be8a799aead5bc4875a40cc73d88c91eaec
 
 # アーキテクチャの規約
 
-サービスを core・web・batch に分ける形と、パッケージどうしの依存の方向の規約。依存のうち UI 系のライブラリへの依存は `@nagiyu/eslint-config/core` が止め、それ以外はレビューで守らせる。パッケージの置き場所と名前は [モノレポの規約](./monorepo.md)、libs へ切り出す基準は [共通ライブラリの規約](./shared-libraries.md) にある。
+サービスを core・web・batch に分ける形と、パッケージどうしの依存の方向の規約。依存のうち UI 系のライブラリへの依存は `@nagiyu/eslint-config/core` が止め、それ以外はレビューで守らせる。パッケージの置き場所と名前は [モノレポの規約](./monorepo.md)、共通ライブラリ (`@nagiyu/common` ほか) の使い方は [共通ライブラリの規約](./shared-libraries.md) にある。
 
 ## パッケージの責務
 
@@ -35,41 +35,26 @@ flowchart TB
     web["services/*/web"]
     batch["services/*/batch<br/>services/*/lambda/*"]
     core["services/*/core"]
-    ui["libs/ui"]
-    react["libs/react"]
-    nextjs["libs/nextjs"]
-    browser["libs/browser"]
-    aws["libs/aws"]
-    common["libs/common"]
+    base["共通ライブラリ<br/>@nagiyu/common<br/>@nagiyu/aws"]
+    front["共通ライブラリ<br/>@nagiyu/browser・@nagiyu/react<br/>@nagiyu/nextjs・@nagiyu/ui"]
 
     web --> core
-    web --> ui
-    web --> react
-    web --> nextjs
-    web --> browser
-    web --> aws
+    web --> base
+    web --> front
     batch --> core
-    batch --> aws
-    batch --> common
-    core --> aws
-    core --> common
-    ui --> common
-    react --> browser
-    react --> common
-    nextjs --> common
-    aws --> common
-    browser --> common
+    batch --> base
+    core --> base
 ```
 
-矢印は「依存してよい」向きを表す。web は図の libs のすべてに依存してよい (common への依存は図では省く)。libs どうしは、この矢印の向きだけで依存し、逆向きや循環をつくらない。ビルド順は [モノレポの構成の規約](./monorepo.md) にある。
+矢印は「依存してよい」向きを表す。共通ライブラリはサービスのパッケージに依存しないので、逆向きの矢印はない。共通ライブラリは、各リポジトリ (nagiyu/nagiyu-common ほか) で作り、npm に公開された版をサービスが使う。
 
 ### 依存は下位 (汎用) のパッケージへ一方向に向け、循環させない
 
-libs はサービスのパッケージに依存しない。サービスは、ほかのサービスのパッケージに依存しない。共通にしたいものは libs へ切り出す。サービスどうしが依存すると、一方の変更がもう一方を巻き込み、サービスを単独で変更・デプロイできなくなる。
+サービスは、ほかのサービスのパッケージに依存しない。共通にしたいものは、共通ライブラリのリポジトリへ切り出す。サービスどうしが依存すると、一方の変更がもう一方を巻き込み、サービスを単独で変更・デプロイできなくなる。
 
 ### core と batch は UI 系のライブラリに依存しない
 
-core と batch (`lambda/*` を含む) が依存してよい libs は、`@nagiyu/common` と `@nagiyu/aws` だけにする。永続化を core が持つため、`@nagiyu/aws` は許す。UI の部品を core に持ち込むと、Lambda などの UI を持たない実行環境へ UI の依存ごと運ぶことになるためである。
+core と batch (`lambda/*` を含む) が依存してよい共通ライブラリは、`@nagiyu/common` と `@nagiyu/aws` だけにする。永続化を core が持つため、`@nagiyu/aws` は許す。UI の部品を core に持ち込むと、Lambda などの UI を持たない実行環境へ UI の依存ごと運ぶことになるためである。
 
 この制限は `@nagiyu/eslint-config/core` が lint で強制する。止めるのは `@nagiyu/ui`、`@nagiyu/browser`、`react`、`next`、`next/*` の import である。
 
@@ -99,7 +84,7 @@ web が AWS Batch のジョブを起動し、batch が入力を環境変数で�
 
 ### 入力の定義は core に 1 つだけ置く
 
-変数名と値の形 (型、web 側で環境変数の配列にする変換、batch 側で読んで検証する処理) を、web と batch が依存する core に置く。どちらかが直書きすると、変数名を変えたときに片側だけが変わり、型でもテストでも気づけない。入力の形はサービスごとに違うため、サービスに依存しない部品を置く libs ではなく、サービスの core に置く。
+変数名と値の形 (型、web 側で環境変数の配列にする変換、batch 側で読んで検証する処理) を、web と batch が依存する core に置く。どちらかが直書きすると、変数名を変えたときに片側だけが変わり、型でもテストでも気づけない。入力の形はサービスごとに違うため、サービスに依存しない共通ライブラリではなく、サービスの core に置く。
 
 ### 起動ごとに変わらない値は、infra のジョブ定義に任せる
 

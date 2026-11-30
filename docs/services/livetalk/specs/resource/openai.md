@@ -17,7 +17,7 @@ sources:
   - services/livetalk/core/src/lib/llm-retry.ts
   - services/livetalk/web/src/lib/server/voice.ts
   - services/livetalk/web/src/lib/server/safety.ts
-sources_hash: 78fcdb34abd9fc43190a9b3176c3ac7b95a08715b26501c6039a356a8c1507f2
+sources_hash: 4afc4e85738a2bd22da3603f31bed6f3301cd01ef7bd7f223214c448938c8294
 ---
 
 # OpenAI の使い方
@@ -39,7 +39,7 @@ LiveTalk が OpenAI の API をどう使うか。会話・要約・分類・Web 
 | 音声合成 | `gpt-realtime-2.1-mini` (声は `marin`) | - | 音声が OpenAI のキャラクター ([キャラクター](../term/character.md)) |
 
 - 呼び出しには Responses API を使う (`responses.create` と `responses.parse`)。SDK の自動の再試行は切り (`maxRetries: 0`)、アプリ側で一元的に再試行する
-- 各用途の使用量 (トークン数) は、構造化ログ `[llm-usage]` に出る ([LLM のトークン使用量のログ](../../../../platform/specs/lib/common/llm-usage.md))。Web 検索の回数は `[web-search-usage] Web 検索回数` に出る
+- 各用途の使用量 (トークン数) は、構造化ログ `[llm-usage]` に出る (nagiyu/nagiyu-common の `docs/llm-usage.md`)。Web 検索の回数は `[web-search-usage] Web 検索回数` に出る
 - 推論の強さは、用途で固定する。呼び出しごとに変える口は、本番の経路にない
 
 ### 再試行とタイムアウト

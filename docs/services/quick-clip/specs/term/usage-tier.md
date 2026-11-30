@@ -3,9 +3,7 @@ sources:
   - services/quick-clip/core/src/libs/usage-plan.ts
   - services/quick-clip/web/src/lib/server/usage-context.ts
   - services/quick-clip/web/src/lib/auth/session.ts
-  - libs/common/src/auth/roles.ts
-  - libs/common/src/auth/permissions.ts
-sources_hash: 976ee06d791b99810ae57bf2f0e56680d52a800f874a1d0db3bd4a00c9592679
+sources_hash: 7c01f7bf4d6c4cd1cc2faf89bda21325b0f29a772aa518acb88aaaaffe3b8027
 ---
 
 # 利用の段と上限
@@ -28,7 +26,7 @@ sources_hash: 976ee06d791b99810ae57bf2f0e56680d52a800f874a1d0db3bd4a00c9592679
     - ログインしていない (セッションがない) 利用者は未ログイン
     - セッションの検証が例外になったときも、未ログインとして扱う
 - スタンダードとプロは、Auth で申し込む有料の[段](../../../auth/specs/term/plan-tier.md)。申し込みと契約は[申し込みと管理](../../../auth/requirements/functional/subscription.md)、Stripe の設定は [Stripe](../../../auth/specs/resource/stripe.md)にある。金額は Stripe の価格で持ち、ここには書かない
-- 使い放題は有料の段ではなく、管理者が手動で付けるロール。プロと両方持っていても使い放題になる。回数は数えず、長さの上限だけを受ける。[ロール](../../../../platform/specs/lib/common/roles-and-permissions.md)の定義にある
+- 使い放題は有料の段ではなく、管理者が手動で付けるロール。プロと両方持っていても使い放題になる。回数は数えず、長さの上限だけを受ける。nagiyu/nagiyu-common の `docs/roles-and-permissions.md` の定義にある
 - 回数を数える主体 (ログイン中はユーザー、未ログインは Cookie の匿名 ID) と数え方は、[利用回数の流れ](../flow/usage-metering.md)にある
 
 ## 理由

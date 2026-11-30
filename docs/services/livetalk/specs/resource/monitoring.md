@@ -7,7 +7,7 @@ sources:
   - infra/livetalk/lib/batch-stack.ts
   - services/livetalk/core/src/usecases/chat-usecase.ts
   - services/livetalk/core/src/usecases/consolidate.usecase.ts
-sources_hash: 2f7352d110b3cb3296a881a932007401784484e7a33cd10682e9fd854b1ba686
+sources_hash: c38fa0974f0de6d19576ca9da171d6af1f318bdaf6fc54cffe5d006caeda98f6
 ---
 
 # 監視

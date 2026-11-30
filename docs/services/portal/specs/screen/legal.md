@@ -3,8 +3,7 @@ sources:
   - services/portal/web/src/app/terms/page.tsx
   - services/portal/web/src/app/privacy/page.tsx
   - services/portal/web/src/lib/pageMetadata.ts
-  - libs/ui/src/components/legal/LegalSections.tsx
-sources_hash: caf7578ab9c918ee33aeb879c6fcb7ab444c72d2853aa9999284183a80c3b799
+sources_hash: 7648b77facde620678254dfaea088b50e2e97cf20e252f59d6b3ca910b781eb8
 ---
 
 # 利用規約・プライバシーポリシー画面

@@ -13,7 +13,7 @@ sources_hash: 75912de466c4456f78fa38d49bed6663181f86909ca5ca6d77333b46928354f1
 
 # 権限とロール
 
-Admin の画面と API は、ログインした利用者のロールが持つ 3 つの権限で、使える機能を分ける。どのロールがどの権限を持つかは、[ロールと権限](../../../../platform/specs/lib/common/roles-and-permissions.md)にある。
+Admin の画面と API は、ログインした利用者のロールが持つ 3 つの権限で、使える機能を分ける。どのロールがどの権限を持つかは、nagiyu/nagiyu-common の `docs/roles-and-permissions.md` にある。
 
 ## 説明
 
@@ -23,7 +23,7 @@ Admin の画面と API は、ログインした利用者のロールが持つ 3 
 | `notifications:write` | Web Push の購読の登録と解除。ダッシュボードの「通知設定」カードの表示 |
 | `errors:read` | エラー履歴の一覧と詳細の閲覧。ダッシュボードの「エラー履歴」カードの表示 |
 
-- 判定は、ロールではなく権限で行う。ロールが持つ権限を足し合わせ、知らないロール ID は権限なしとして扱う ([ロールと権限](../../../../platform/specs/lib/common/roles-and-permissions.md))
+- 判定は、ロールではなく権限で行う。ロールが持つ権限を足し合わせ、知らないロール ID は権限なしとして扱う (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`)
 - `users:read` は、すべての画面の手前でミドルウェアが確かめる。なければ、元のパスと検索文字列を `from` に付けて[権限なし画面](../screen/forbidden.md)へリダイレクトする。`/forbidden` 自身と `/api` 配下はこの判定の対象外
 - ダッシュボードは、権限のないカードを出さない
 - 画面は、`errors:read` がなければ「アクセス権限がありません」を出す。対象は[エラー履歴一覧](../screen/errors.md)と[エラー詳細](../screen/error-detail.md)

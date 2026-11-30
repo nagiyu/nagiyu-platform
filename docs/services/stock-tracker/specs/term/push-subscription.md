@@ -1,11 +1,7 @@
 ---
 sources:
-  - libs/common/src/push/types.ts
-  - libs/common/src/push/client.ts
-  - libs/nextjs/src/push.ts
-  - libs/common/src/push-subscription/endpoint.ts
   - services/stock-tracker/core/src/entities/alert.entity.ts
-sources_hash: 260ba3b2f7886e1f4ac4a9a719f78782b492b0e14e76557ed61570de9edb734e
+sources_hash: 2835dcb5351d843075fc0dbcc078b5f207b27e4d6cb6f18e70c01dce979d9525
 ---
 
 # Web Push の購読

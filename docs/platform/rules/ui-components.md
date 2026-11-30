@@ -1,22 +1,18 @@
 ---
-sources:
-  - libs/ui/eslint.config.no-restricted-mui.mjs
-sources_hash: eab9a943a24f570dced46fe5c3bdbd6e930ea9705ea7649be20f7af80132b4e8
+sources: []
 ---
 
 # 共通 UI コンポーネントの規約
 
-`libs/ui` (`@nagiyu/ui`) の共通コンポーネントを、サービスがどう使い、`libs/ui` がどう作るかの規則と、その理由。各部品の使い方と振る舞いは UI の仕様 (`docs/platform/specs/lib/ui/` 配下) にある。サービスからの MUI の直接 import の制限だけ ESLint が強制し、ほかは強制している設定がなく、レビューで守らせる。
+`@nagiyu/ui` の共通コンポーネントを、サービスがどう使うかの規則と、その理由。`@nagiyu/ui` は nagiyu/nagiyu-ui にあり、部品の使い方と振る舞いはそのリポジトリの `docs/` にある。サービスからの MUI の直接 import の制限は `@nagiyu/ui/eslint` が ESLint で強制し、ほかは強制している設定がなく、レビューで守らせる。強制する設定がこのリポジトリの外にあるため、出典は持たない。
 
 ## サービスでの使い方
 
 ### ラップ済みの MUI コンポーネントは、サービスから直接 import せず `@nagiyu/ui` から import する
 
-対象は `Button`、`TextField`、`Checkbox`、`Chip`、`Link`、`Select`、`MenuItem`、`FormControl`、`InputLabel` である。`@mui/material` からの import と、`@mui/material/Button` のような個別パスからの import のどちらも `no-restricted-imports` がエラーにする。設定は `libs/ui/eslint.config.no-restricted-mui.mjs` にある。web の `eslint.config.mjs` は、`@nagiyu/eslint-config/base`・`@nagiyu/eslint-config-next` と並べて、この設定を相対パスで読む。
+対象は `Button`、`TextField`、`Checkbox`、`Chip`、`Link`、`Select`、`MenuItem`、`FormControl`、`InputLabel` である。`@mui/material` からの import と、`@mui/material/Button` のような個別パスからの import のどちらも `no-restricted-imports` がエラーにする。設定は `@nagiyu/ui/eslint` にある。web の `eslint.config.mjs` は、`@nagiyu/eslint-config/base`・`@nagiyu/eslint-config-next` と並べて、この設定を読む。
 
 共通化をレビューだけに頼ると、サービスごとに同じ部品の見た目と挙動がずれていく。機械的に止めれば、ずれの入り口が無くなる。プラグインを足さず標準ルールで済むため、保守するものも増えない。`sx` の中身までは縛らない。縛るコストに見合わないため、レビューで見る。
-
-`libs/ui` の中にはこの制限を適用しない。部品の実装で MUI を直接使う必要があるためである。web の `eslint.config.mjs` から取り込む形にして、`libs/ui` へ効かない構成にしている。設定のファイルは `libs/ui` の中に置くが、`libs/ui` の lint の対象 (`src` と `tests`) の外にある。
 
 ### レイアウトの部品、テーマの基盤、MUI の型は、MUI を直接使ってよい
 
@@ -49,64 +45,17 @@ import { TextField } from '@mui/material';
 
 Radio グループの `FormControl` (fieldset と legend の意味づけに使う) と、MUI の `Menu` の子の `MenuItem` は、共通の部品で置き換えられないため、この方法で例外にする。
 
-### 共通の部品が足りないときは、理由付きの disable で MUI を使って進め、`libs/ui` の改修を別に起こす
+### 共通の部品が足りないときは、理由付きの disable で MUI を使って進め、`@nagiyu/ui` の改修を別に起こす
 
-サービスの実装を共通部品の改修待ちで止めない。共通の部品が育ったら、サービスの側を切り替えて disable を外す。共通部品を足す条件は [共通ライブラリの規約](./shared-libraries.md) の切り出す基準と同じで、2 つ以上のサービスで使う見込みがあることである。見込みは Issue か PR のコメントに、根拠 (実例か計画) を書いて示す。
-
-## `libs/ui` の作り方
-
-### Props の型は独自に定義し、MUI の型を継承しない
-
-MUI の `ButtonProps` などを `extends` せず、`variant: 'contained'` のような MUI の値もそのまま透過しない。Props から MUI の依存を無くしておけば、MUI から別のライブラリへ差し替えるときに、サービスを書き換えなくて済む。MUI の Props を透過する案は、今の移行コストは下がるが、差し替えのときに全サービスを書き換えることになるため採らない。
-
-### `variant`、`color`、`size` などは、厳密な Union 型にする
-
-`string` で緩く受けると、存在しない値を渡してもコンパイルが通り、部品の側で見た目が崩れる。
-
-```ts
-// OK
-type Props = { variant: 'solid' | 'outline' | 'ghost'; size: 'sm' | 'md' | 'lg' };
-
-// NG
-type Props = { variant: string; size: string };
-```
-
-### API の名前は、業界標準のパターンに揃える
-
-| 種別 | 規則 | 例 |
-|---|---|---|
-| バリアント | `variant` | `solid` / `outline` / `ghost` |
-| サイズ | `size` | `sm` / `md` / `lg` |
-| 色 | `color` | `primary` / `secondary` / `danger` / `success` / `warning` / `neutral` |
-| boolean | 接頭辞を付けない | `disabled`、`loading`、`open` |
-| イベント | React 標準の名前 | `onClick`、`onChange` |
-| 別の要素へ見た目を渡す | `asChild` | `<Button asChild><a href="/">...</a></Button>` |
-
-- 色は意味で名付ける。`blue` や `red` のような見た目の名前は使わない。テーマを切り替えたときに、名前と見た目が食い違う。
-- MUI の `contained` / `outlined` / `text` は、意味の名前 (`solid` / `outline` / `ghost`) に付け替える。
-- `asChild` を使うのは、`<Link>` のような別のコンポーネントをそのまま見た目つきで出せ、型の推論も単純だからである。
-
-名前を MUI、shadcn、Mantine など主要なライブラリに揃えておくと、将来ライブラリを差し替えるときの摩擦が小さい。
-
-### スタイルの口は `className` にし、`sx` は受け付けない
-
-`sx` を許すと MUI への依存が Props に漏れる。`className` なら、将来 CSS-in-JS から CSS へ移しても、そのまま使える。`Link`・`Chip`・`Button` は HTML 属性を素通しにするため、`style` は通るが、スタイルの口としては使わない。
-
-### 単純な部品は Props で設定し、複合部品はコンポジションで作る
-
-`Button`、`TextField` などは Props だけで完結させる。`Card` や `Tabs` のように子の構成を呼び出し側が決める部品を足すときは、`<Card.Header>` のような Compound Components で作る。今の `libs/ui` に、この形の部品はまだない。
-
-### 重要な部品は、アクセシビリティを `jest-axe` で検査する
-
-重要な部品 (`Button`、`TextField`、`Checkbox`、`Select` など) は、WCAG AA 相当を目標にする。`libs/ui/tests/setup.ts` が `jest-axe` の `toHaveNoViolations` を全テストで使えるようにしており、ユニットテストの中で `axe(container)` を呼ぶ。キーボード操作と ARIA 属性は、MUI の既定に任せず、テストで明示的に確かめる。
+サービスの実装を共通部品の改修待ちで止めない。改修は nagiyu/nagiyu-ui で行う。共通の部品が育って新しい版が出たら、サービスの側を切り替えて disable を外す。共通部品を足す条件は、2 つ以上のサービスで使う見込みがあることである。見込みは Issue か PR のコメントに、根拠 (実例か計画) を書いて示す。
 
 ## CSS
 
 ### 色、余白、文字などの値は、デザイントークンから取る
 
-トークンの構造と読み込み方は [デザイントークン](../specs/lib/ui/design-tokens.md) にある。サービスのルートレイアウトでは、`@nagiyu/ui/tokens.css` と `@nagiyu/ui/base.css` をこの順に import する。
+トークンの構造は `@nagiyu/ui` の仕様 (デザイントークン) にある。サービスのルートレイアウトでは、`@nagiyu/ui/tokens.css` と `@nagiyu/ui/base.css` をこの順に import する。
 
-### 全サービスに当てるグローバル CSS は `libs/ui` の base に置き、サービスでリセットを書き直さない
+### 全サービスに当てるグローバル CSS は `@nagiyu/ui/base.css` に任せ、サービスでリセットを書き直さない
 
 サービスごとにリセットが違うと、同じ部品でも余白やリンクの見た目がサービスによって変わる。サービス側のグローバル CSS には、そのサービス固有の指定だけを置き、base の後に import する。
 
@@ -136,19 +85,3 @@ base のリセットと二重に当たり、フォーム部品の見た目など
 ### 和文のラベルと値を 1 行に並べるときは、ラベルを折り返さない
 
 値に `anywhere` を付けても、ブラウザは先にラベルの途中 (和文の文字間) で改行する。
-
-## Stories とテスト
-
-### Stories は `src/` の部品の隣に置き、テストは `tests/` に置く
-
-Stories (`*.stories.tsx`) はテストではなくカタログと目視のための資材なので、`src/` の部品の隣に置く。テストは `libs/ui/tests/unit/components/` の下に、部品ごと (`Button/` など) か、`layout/`・`error/`・`feedback/` などの分類ごとのディレクトリで置く。`src/` からテストを分離する規則は、[テストの規約](./testing.md) にある。
-
-### カバレッジの閾値は、既定より厳しく置く
-
-共通の部品は性質上カバレッジを上げやすく、品質の要求も高いため、`libs/ui/jest.config.ts` で lines と statements を既定の 80% より厳しい 90% にしている。branches と functions は既定と同じ 80% である。
-
-## 改修の流れ
-
-### 変更は `libs/ui` と使うサービスを同じ PR で更新する
-
-Props の削除、必須化、型の変更のような破壊的な変更は、使っている全サービスを同じ PR で直す。モノレポなので、使う側を同じ PR で直せる。

@@ -8,9 +8,9 @@ sources: []
 
 ## 検証の単位と名前
 
-### サービス・ライブラリ・infra ごとに専用の検証ワークフローを作り、ファイル名を `{target}-verify.yml` にする
+### サービス・infra ごとに専用の検証ワークフローを作り、ファイル名を `{target}-verify.yml` にする
 
-例: `tools-verify.yml`、`common-verify.yml`。PR のチェックとコメントを対象ごとに分けて見せるためである。1 本にまとめると、どの対象が落ちたかが見えず、無関係な対象の検査を待たされる。
+例: `tools-verify.yml`、`infra-shared-verify.yml`。PR のチェックとコメントを対象ごとに分けて見せるためである。1 本にまとめると、どの対象が落ちたかが見えず、無関係な対象の検査を待たされる。
 
 例外として、auth のアプリは `auth-verify-app.yml` と名付けている。
 
@@ -22,17 +22,15 @@ sources: []
 - カバレッジの検査。`reusable-service-verify.yml` が自分で `github.base_ref` を見る。呼び出し側は何も渡さない。
 - PR コメントの見出し。`report-verify-results` の `report.js` が、PR の base ref を見る。
 
-ライブラリの検証 (`reusable-lib-verify.yml`) には出し分けがない。
-
 出し分けの中身は [サービスの PR 検証](../specs/ci/service-verify.md)、[E2E](../specs/ci/e2e.md) にある。
 
 ### 検査は再利用ワークフローを呼び、手で並べない
 
-lint・format・ユニットテスト・カバレッジ・契約テストは `reusable-service-verify.yml`、infra のビルドと synth は `reusable-infra-verify.yml`、E2E は `reusable-e2e.yml`、ライブラリの検査は `reusable-lib-verify.yml` を呼ぶ。対象は `dirs` やワークスペース名で渡す。
+lint・format・ユニットテスト・カバレッジ・契約テストは `reusable-service-verify.yml`、infra のビルドと synth は `reusable-infra-verify.yml`、E2E は `reusable-e2e.yml`、`libs/ui` の検査は `reusable-lib-verify.yml` を呼ぶ。対象は `dirs` やワークスペース名で渡す。
 
 手で書くと、書き方がばらつき、検査し忘れたり別のワークスペースを検査したりする。ワークスペースを手で並べると、並べ忘れたパッケージが検査から漏れる。
 
-振る舞いは [サービスの PR 検証](../specs/ci/service-verify.md)、[infra の検証](../specs/ci/infra-verify.md)、[E2E](../specs/ci/e2e.md)、[ライブラリの PR 検証](../specs/ci/lib-verify.md) にある。
+振る舞いは [サービスの PR 検証](../specs/ci/service-verify.md)、[infra の検証](../specs/ci/infra-verify.md)、[E2E](../specs/ci/e2e.md)、[libs/ui の PR 検証](../specs/ci/lib-verify.md) にある。
 
 ### PR コメントの報告は `report-verify-results` を使い、スクリプトをコピーしない
 
@@ -42,7 +40,7 @@ lint・format・ユニットテスト・カバレッジ・契約テストは `re
 - `needs` に全ジョブを並べる。結果を渡すためではなく、全ジョブの終了を待つため。
 - `permissions` に `actions: read` を付ける。action が同じ試行のジョブ一覧を API で読むため。
 
-PR コメントで報告する verify に適用する。報告するのは、サービスの verify、`infra-shared-verify.yml`、`all-verify.yml`、ライブラリの verify (`reusable-lib-verify.yml` の中の `report`) である。ほかの verify (`docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`workflow-paths-verify.yml`、`infra-common-verify.yml`、`ui-storybook-verify.yml`) は報告しない。
+PR コメントで報告する verify に適用する。報告するのは、サービスの verify、`infra-shared-verify.yml`、`all-verify.yml`、`libs/ui` の verify (`reusable-lib-verify.yml` の中の `report`) である。ほかの verify (`docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`workflow-paths-verify.yml`、`infra-common-verify.yml`、`ui-storybook-verify.yml`) は報告しない。
 
 ## トリガーと paths
 
@@ -84,9 +82,9 @@ paths から漏れた変更では、検証が走らないだけで CI は赤く�
 | `.github/workflows/<target>-verify.yml` | ワークフロー自体 |
 | 呼んでいる再利用ワークフロー (`reusable-*.yml`) | 直したときに、呼び出し側の検証が走らないと検証から漏れる |
 
-サービスの検証とデプロイは `libs/**` を持たない。サービスは registry の版の lib に依存し、`libs/` のソースを読まないためである。
+サービスの検証とデプロイは `libs/**` を持たない。サービスは registry の版の共通ライブラリに依存し、`libs/` のソースを読まないためである。
 
-ライブラリの検証は `services/` と `infra/` の行を持たず、`libs/**` 全体を指す。どのライブラリの検証も、`libs/**` のどこの変更でも動く。libs をビルドして使う `ui-storybook-deploy.yml` と `ui-storybook-verify.yml` は、`libs/**` を持つ。
+`libs/ui` の検証は `services/` と `infra/` の行を持たず、`libs/**` 全体を指す。`libs/ui` をビルドして使う `ui-storybook-deploy.yml` と `ui-storybook-verify.yml` も、`libs/**` を持つ。
 
 ### デプロイは push をトリガーにし、`develop`・`integration/**`・`master` を対象にする
 
@@ -203,4 +201,4 @@ livetalk は、Web の秘密情報を ECS の `secrets:` で Secrets Manager か
 4. Next.js のビルド・Docker のビルド確認・サービス固有の検査は、`{target}-verify.yml` にジョブとして残す。E2E は `reusable-e2e.yml` を呼ぶジョブを足す。
 5. 検証の paths と、デプロイが要るなら `{target}-deploy.yml` の paths を決める (上の「トリガーと paths」)。
 
-各ワークフローの振る舞いは [サービスの PR 検証](../specs/ci/service-verify.md)、[infra の検証](../specs/ci/infra-verify.md)、[E2E](../specs/ci/e2e.md)、[ライブラリの PR 検証](../specs/ci/lib-verify.md)、[イメージのビルドと ECR への push](../specs/ci/docker-image.md)、[CI 共通イメージのビルドと公開](../specs/ci/ci-image-build.md)、[Node のメジャー版の一致の検査](../specs/ci/node-version-verify.md)、[workflow の paths の漏れの検査](../specs/ci/workflow-paths-verify.md)、[全体の lint と format の検査](../specs/ci/all-verify.md)、[docs の検査と公開](../specs/ci/docs.md)、[定期の Issue 起票](../specs/ci/scheduled-issues.md) にある。
+各ワークフローの振る舞いは [サービスの PR 検証](../specs/ci/service-verify.md)、[infra の検証](../specs/ci/infra-verify.md)、[E2E](../specs/ci/e2e.md)、[libs/ui の PR 検証](../specs/ci/lib-verify.md)、[イメージのビルドと ECR への push](../specs/ci/docker-image.md)、[CI 共通イメージのビルドと公開](../specs/ci/ci-image-build.md)、[Node のメジャー版の一致の検査](../specs/ci/node-version-verify.md)、[workflow の paths の漏れの検査](../specs/ci/workflow-paths-verify.md)、[全体の lint と format の検査](../specs/ci/all-verify.md)、[docs の検査と公開](../specs/ci/docs.md)、[定期の Issue 起票](../specs/ci/scheduled-issues.md) にある。

@@ -1,8 +1,5 @@
 ---
-sources:
-  - libs/common/src/auth/roles.ts
-  - libs/nextjs/src/auth.ts
-sources_hash: a5e54ead124c3735e24ea0a15fec96e63c6e2a4990bff8ebb298f45afd883788
+sources: []
 ---
 
 # 権限とロール
@@ -17,6 +14,7 @@ Stock Tracker の API と画面は、ログインした利用者のロールが�
 | `stocks:write-own` | 自分の保有株式・アラート・Push 購読の登録、更新、削除 | `stock-user`、`stock-admin` |
 | `stocks:manage-data` | 取引所とティッカーのマスタ管理。サマリーバッチの手動実行 | `stock-admin` |
 
+- ロールと権限の定義は、コードで持つ (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`)
 - 上の 3 つは積み上げで、`stock-admin` は 3 つとも持つ
 - API は、未ログインなら 401 (`UNAUTHORIZED`)、権限がなければ 403 (`FORBIDDEN`) を返す。本文の形は [API のエラー応答](./api-error.md)
 - 保有株式とアラートは利用者ごとに分かれ、ほかの利用者の分は読み書きできない

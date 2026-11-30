@@ -1,25 +1,20 @@
 ---
 sources:
   - .github/workflows/reusable-lib-verify.yml
-  - .github/workflows/common-verify.yml
-  - .github/workflows/aws-verify.yml
-  - .github/workflows/browser-verify.yml
-  - .github/workflows/nextjs-verify.yml
-  - .github/workflows/react-verify.yml
   - .github/workflows/ui-verify.yml
-sources_hash: 429273e0cbba344cf4e8e9f1e5b21e7716b1474644f47280b978dda9856d00c2
+sources_hash: 03bc48993f6dbe1a5e956fbac3cacecd6c29f4b7c19e88387ef417245bcc7184
 ---
 
-# ライブラリの PR 検証
+# libs/ui の PR 検証
 
-共通ライブラリ (`libs/`) の PR を検証するワークフロー。検査の本体は再利用ワークフロー `reusable-lib-verify.yml` が持ち、ライブラリごとの 6 本 (`common-verify.yml`、`aws-verify.yml`、`browser-verify.yml`、`nextjs-verify.yml`、`react-verify.yml`、`ui-verify.yml`) が、自分のトリガー (向き先のブランチと paths) を持ち、`workspace` と `display-name` を渡して呼ぶ。
+`libs/ui` (Storybook のソース) の PR を検証するワークフロー。検査の本体は再利用ワークフロー `reusable-lib-verify.yml` が持ち、`ui-verify.yml` が、自分のトリガー (向き先のブランチと paths) を持ち、`workspace` と `display-name` を渡して呼ぶ。共通ライブラリの `@nagiyu/ui` 以外のパッケージは、パッケージごとのリポジトリで検証する。
 
 ## 起点
 
 | 項目 | 内容 |
 |---|---|
 | イベント | `develop` または `integration/**` を向く PR |
-| 絞り込み | 変更したファイルが、`libs/**`、`.github/actions/**`、`.node-version`、`package.json`、`package-lock.json` (`libs/package-lock.json` は `libs/**` に含まれる)、自分のワークフロー、`reusable-lib-verify.yml` のいずれかに当たると動く。`libs/**` は自分のパッケージではなく `libs/` 全体を指すので、どのライブラリを変えても 6 本すべてが動く |
+| 絞り込み | 変更したファイルが、`libs/**`、`.github/actions/**`、`.node-version`、`package.json`、`package-lock.json` (`libs/package-lock.json` は `libs/**` に含まれる)、自分のワークフロー、`reusable-lib-verify.yml` のいずれかに当たると動く |
 | 同じ PR の古い run | 新しい run が来たら打ち切る |
 
 `master` 向けの PR では動かない。
@@ -31,14 +26,7 @@ sources_hash: 429273e0cbba344cf4e8e9f1e5b21e7716b1474644f47280b978dda9856d00c2
 | `workspace` | 検証するワークスペース名 |
 | `display-name` | PR コメントの見出しに出す名前 |
 
-| ファイル | `workspace` | `display-name` |
-|---|---|---|
-| `common-verify.yml` | `@nagiyu/common` | Common Library |
-| `aws-verify.yml` | `@nagiyu/aws` | AWS Library |
-| `browser-verify.yml` | `@nagiyu/browser` | Browser Library |
-| `nextjs-verify.yml` | `@nagiyu/nextjs` | Next.js Library |
-| `react-verify.yml` | `@nagiyu/react` | React Library |
-| `ui-verify.yml` | `@nagiyu/ui` | UI Library |
+`ui-verify.yml` は、`workspace` に `@nagiyu/ui`、`display-name` に `UI Library` を渡す。
 
 ## 処理
 
@@ -73,10 +61,8 @@ flowchart LR
 
 検査ごとにジョブが分かれているので、PR のチェックの一覧で、落ちたジョブがそのまま検査の種類を表す。1 つが落ちても、ほかの 4 つは流れる。
 
-`libs/**` を変えると 6 本とも動くので、変更したのとは別のライブラリの verify が落ちることがある。落ちた verify のワークスペースを確かめる。
-
 ## 理由
 
-- **ライブラリごとにファイルを分ける**: PR のチェックとコメントをライブラリごとに分けて見せるため。ファイルは、トリガーと入力を渡すだけの薄いものにとどめ、検査は 1 つの再利用ワークフローに持つ。
+- **呼び出し元のファイルを薄くする**: ファイルは、トリガーと入力を渡すだけにとどめ、検査は 1 つの再利用ワークフローに持つ。
 - **検査をジョブに分ける**: 落ちた検査を PR のチェックの一覧から見分けられる。
 - **lint 以外はルートの install をしない**: libs の検査が、サービスの依存の変更に左右されず、libs の lock だけで再現できるようにするため。lint だけは、設定を共通の設定パッケージとしてルートに置いている都合で、ルートの install を使う。

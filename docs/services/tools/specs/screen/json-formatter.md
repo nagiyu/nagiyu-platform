@@ -2,8 +2,7 @@
 sources:
   - services/tools/src/app/json-formatter/JsonFormatterClient.tsx
   - services/tools/src/lib/formatters/jsonFormatter.ts
-  - libs/browser/src/clipboard.ts
-sources_hash: ac3a8aa0ad4e80fe5bddbf368349ece87e163d12d224bfc104959f3a7904c8e8
+sources_hash: 4640c825b213afce23f9a1fc59599e604bd51ea42053f428a5ed2048edf59e61
 ---
 
 # JSON 整形ツール

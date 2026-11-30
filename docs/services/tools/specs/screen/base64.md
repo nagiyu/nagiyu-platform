@@ -2,8 +2,7 @@
 sources:
   - services/tools/src/app/base64/Base64Client.tsx
   - services/tools/src/lib/base64.ts
-  - libs/browser/src/clipboard.ts
-sources_hash: 9477f2caddf7ecd9fb859f8c6ae089dbef96bbb9bcbb0e8c9d6f60e1dbe35072
+sources_hash: 7753fe8c9750a835d2385f7eaf6569806818ccd4bfd2632a5bad364c25f00993
 ---
 
 # Base64 エンコーダー / デコーダー

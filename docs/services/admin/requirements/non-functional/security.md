@@ -4,7 +4,7 @@ sources: []
 
 # セキュリティ
 
-Admin 固有の保護の水準。Cookie の属性は[NextAuth の設定](../../../../platform/specs/lib/nextjs/auth-config.md)、XSS などは[セキュリティ](../../../../platform/rules/security.md)、ログインの構成は[認証](../../../../platform/rules/authentication.md)に従う。
+Admin 固有の保護の水準。Cookie の属性は nagiyu/nagiyu-nextjs の `docs/auth-config.md`、XSS などは[セキュリティ](../../../../platform/rules/security.md)、ログインの構成は[認証](../../../../platform/rules/authentication.md)に従う。
 
 ## 要求水準
 

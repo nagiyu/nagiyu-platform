@@ -2,11 +2,8 @@
 sources:
   - services/auth/web/src/app/page.tsx
   - services/auth/web/src/app/dashboard/page.tsx
-  - libs/common/src/auth/roles.ts
-  - libs/common/src/auth/permissions.ts
   - services/auth/web/src/lib/auth/session.ts
-  - libs/nextjs/src/session.ts
-sources_hash: a5e0fcb98672b7a7e6a8b87e5ae3b5f131692d7b3d5205f364f56e84ce5f73c1
+sources_hash: 2c48e359478669e4da617c6a52db5a06ad651c0249e398a7f9250890a37c957f
 ---
 
 # ダッシュボード画面
@@ -22,7 +19,7 @@ sources_hash: a5e0fcb98672b7a7e6a8b87e5ae3b5f131692d7b3d5205f364f56e84ce5f73c1
 ## 表示の条件
 
 - ログインしていれば、権限がなくても開ける
-- 「管理機能」のカードは `users:read` を持つ利用者にだけ出す ([ロールと権限](../../../../platform/specs/lib/common/roles-and-permissions.md))
+- 「管理機能」のカードは `users:read` を持つ利用者にだけ出す (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`)
 
 ## 表示するもの
 

@@ -2,8 +2,7 @@
 sources:
   - services/quick-clip/web/src/lib/privacy-policy.ts
   - services/quick-clip/web/src/app/layout.tsx
-  - libs/ui/src/data/privacyPolicyData.ts
-sources_hash: 19a58199aa73f56715eff59c5678891e1885a1d223ceef3db505b18a85bdf0f9
+sources_hash: e43883ff07ce3ab28a05a7483de12f827ddd22feb0770907561c4d0458720755
 ---
 
 # プライバシーポリシー
@@ -12,7 +11,7 @@ Quick Clip のプライバシーポリシー。共通の文面に、Quick Clip �
 
 ## 説明
 
-共通の文面 ([法務の文書](../../../../platform/specs/lib/ui/legal.md)の `privacyPolicySections`) を土台にし、次の 2 点だけを変える。ほかの節は、共通の文面のまま。
+共通の文面 (nagiyu/nagiyu-ui の `docs/legal.md` の `privacyPolicySections`) を土台にし、次の 2 点だけを変える。ほかの節は、共通の文面のまま。
 
 | 変更 | 節の見出し | 位置 | 中身の要点 |
 |---|---|---|---|

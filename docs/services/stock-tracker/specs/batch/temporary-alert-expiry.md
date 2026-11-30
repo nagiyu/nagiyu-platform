@@ -4,10 +4,9 @@ sources:
   - infra/stock-tracker/lib/lambda-stack.ts
   - infra/stock-tracker/lib/cloudwatch-alarms-stack.ts
   - services/stock-tracker/batch/src/temporary-alert-expiry.ts
-  - libs/aws/src/lambda/scheduled-handler.ts
   - services/stock-tracker/core/src/services/trading-hours-checker.ts
   - services/stock-tracker/core/src/repositories/dynamodb-alert.repository.ts
-sources_hash: 018775c508cb56deaf052ab079e69a1a5ae7706778bddb5db089c1046d754d7e
+sources_hash: fdaa01a85626319b0f2456488b6badc85c74077cb0725bd2eb5c3381ce0be80e
 ---
 
 # 一時通知アラート失効バッチ (temporary-alert-expiry)

@@ -20,14 +20,7 @@
 ### モノレポ構成
 
 ```
-libs/
-├── common/        # 完全フレームワーク非依存（外部依存なし）
-├── browser/       # ブラウザAPI依存（Clipboard、localStorage等）
-├── ui/            # Next.js + Material-UI 依存
-├── react/         # React依存（hooks等）
-├── nextjs/        # Next.js 依存ユーティリティ
-└── aws/           # AWS SDK 依存ユーティリティ
-
+libs/ui/           # Storybook のソース (共通 UI の実体は nagiyu-ui)
 services/          # アプリケーション
 ├── admin/                    # 管理画面（core + web + batch）
 ├── auth/                     # 認証サービス（core + web）
@@ -42,11 +35,7 @@ services/          # アプリケーション
 └── tools/                    # ツール集
 ```
 
-**依存関係の一方向性**: `ui → common`、`react → browser → common`、`nextjs → common`、`aws → common`（循環依存禁止）
-補足:
-
-- `react` と `nextjs` は `common` に依存
-- `aws` はモノレポ内ライブラリに依存しない
+共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか) にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版を使う。
 
 ---
 
@@ -60,8 +49,6 @@ services/          # アプリケーション
 - **MUST**: テストカバレッジ 80%以上必須（Jest の `coverageThreshold` で自動失敗）
 - **MUST**: エラーメッセージは日本語 + 定数化（`ERROR_MESSAGES` オブジェクト）
 - **MUST**: UI層（`components/`, `app/`）とビジネスロジック（`lib/`）を分離
-- **MUST**: ライブラリ依存の一方向性を保つ（`ui → common`、`react → browser → common`、`nextjs → common`、`aws → common`）
-- **MUST NOT**: ライブラリ内でパスエイリアス (`@/`) を使用しない
 - **MUST NOT**: `dangerouslySetInnerHTML` に、サニタイズ (DOMPurify) かエスケープを通していない文字列を渡さない
 
 ---
@@ -91,7 +78,6 @@ services/          # アプリケーション
 - [ ] Prettier: フォーマット統一
 - [ ] TypeScript strict mode 有効
 - [ ] エラーメッセージが日本語 + 定数化されているか
-- [ ] ライブラリ依存の一方向性が保たれているか
 - [ ] UI層とビジネスロジックが分離されているか
 - [ ] テストが `tests/` 配下に配置されているか
 - [ ] ドキュメント更新（機能追加時）
@@ -101,10 +87,9 @@ services/          # アプリケーション
 ## レビュー重点項目
 
 1. **最小限のルール原則**: 過剰な抽象化や不要な機能追加を避ける
-2. **依存関係の一方向性**: `ui → common`、`react → browser → common`、`nextjs → common`、`aws → common` の方向性が保たれているか
-3. **エラーハンドリング**: 日本語 + 定数化されているか
-4. **テストカバレッジ**: 80%以上、ビジネスロジックが十分にテストされているか
-5. **共通ライブラリの活用**: ブラウザAPI使用時に `@nagiyu/browser` が活用されているか
+2. **エラーハンドリング**: 日本語 + 定数化されているか
+3. **テストカバレッジ**: 80%以上、ビジネスロジックが十分にテストされているか
+4. **共通ライブラリの活用**: ブラウザAPI使用時に `@nagiyu/browser` が活用されているか
 
 ---
 
@@ -132,5 +117,4 @@ services/          # アプリケーション
 - **テスト戦略**: [docs/platform/rules/testing.md](../docs/platform/rules/testing.md)
 - **ブランチ戦略**: [docs/platform/rules/branching.md](../docs/platform/rules/branching.md)
 - **アーキテクチャ**: [docs/platform/rules/architecture.md](../docs/platform/rules/architecture.md)
-- **共通ライブラリ**: [docs/platform/rules/shared-libraries.md](../docs/platform/rules/shared-libraries.md)
-- **共通ライブラリの仕様**: [docs/platform/specs/lib/](../docs/platform/specs/lib/)
+- **共通ライブラリの使い方**: [docs/platform/rules/shared-libraries.md](../docs/platform/rules/shared-libraries.md)

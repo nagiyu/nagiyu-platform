@@ -1,8 +1,5 @@
 ---
-sources:
-  - libs/common/src/error-event/types.ts
-  - libs/aws/src/error-events/mapper.ts
-sources_hash: c88520758918fa5371d843412123f380e4d2db033b7c3284cb519a5c2e6d9af5
+sources: []
 ---
 
 # ErrorEvent (エラーイベント)
@@ -11,15 +8,7 @@ sources_hash: c88520758918fa5371d843412123f380e4d2db033b7c3284cb519a5c2e6d9af5
 
 ## 説明
 
-| 項目 | 内容 |
-|---|---|
-| eventId | 一意の ID |
-| serviceId | 発生元のサービス ID |
-| source | `application` (アプリが自分で報告)、`cloudwatch-alarm`、`batch-event` (AWS Batch のジョブ失敗)、`manual` |
-| severity | `info`、`warning`、`error`、`critical` |
-| title / message | 一覧の見出しと、詳細の本文 |
-| context | 元のペイロードなどを入れた JSON 文字列 |
-| occurredAt | 発生時刻 (epoch ミリ秒) |
+項目 (識別子、発生元、重大度、見出しと本文、元のペイロード、発生時刻) の型と、`source` と `severity` の取りうる値は nagiyu/nagiyu-common の `docs/error-event.md` にある。
 
 - 集めてから通知するまでの流れは[エラー通知の経路](../../../services/admin/specs/flow/error-notification.md)にある
 - 保存先は共有の[エラーイベントのテーブル](../data/error-events.md)。書いたあとは変更しない。180 日で自動削除する。キーの設計もそこにある

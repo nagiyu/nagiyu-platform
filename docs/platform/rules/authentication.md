@@ -14,11 +14,11 @@ OAuth プロバイダーとのやりとりと、セッション Cookie の発行
 
 ### NextAuth の設定は `@nagiyu/nextjs` の関数で作る
 
-Auth サービスは `createAuthConfig`、Consumer は `createServiceAuthConfig` を使う。Cookie・セッション・コールバックの共通部分をサービス側で個別に定義しない。サービスごとに定義すると、Cookie の名前やドメインがずれてシングルサインオンが壊れる。使い方と Cookie の中身は [NextAuth の設定](../specs/lib/nextjs/auth-config.md) にある。
+Auth サービスは `createAuthConfig`、Consumer は `createServiceAuthConfig` を使う。Cookie・セッション・コールバックの共通部分をサービス側で個別に定義しない。サービスごとに定義すると、Cookie の名前やドメインがずれてシングルサインオンが壊れる。使い方と Cookie の中身は nagiyu/nagiyu-nextjs の `docs/auth-config.md` にある。
 
 ### セッションの取得は `createSessionGetter` を使う
 
-セッションの変換やテストセッションの生成をサービス側に持たない。使い方は [セッション取得](../specs/lib/nextjs/session.md) にある。
+セッションの変換やテストセッションの生成をサービス側に持たない。使い方は nagiyu/nagiyu-nextjs の `docs/session.md` にある。
 
 ### Consumer は自分でロールを再取得しない
 
@@ -46,11 +46,11 @@ Auth サービスのルートハンドラーは GET と POST の両方を公開�
 
 ### サインアウトは Auth サービスに集約する
 
-Consumer はサインアウトの処理を持たず、Auth のサインアウトの URL (`callbackUrl` つき) へ遷移させる。URL は `@nagiyu/ui` の `buildSignOutUrl` で作る ([認証の URL](../specs/lib/ui/auth-urls.md))。理由は、上のルートハンドラーの規則のとおり。
+Consumer はサインアウトの処理を持たず、Auth のサインアウトの URL (`callbackUrl` つき) へ遷移させる。URL は `@nagiyu/ui` の `buildSignOutUrl` で作る (nagiyu/nagiyu-ui の `docs/auth-urls.md`)。理由は、上のルートハンドラーの規則のとおり。
 
 ### 外から渡される `callbackUrl` は検証してから使う
 
-オープンリダイレクトを防ぐため。`isAllowedNagiyuRedirectUrl` で、プラットフォームの中を指す URL だけを許す ([リダイレクト先 URL の検証](../specs/lib/common/redirect-url.md))。
+オープンリダイレクトを防ぐため。`isAllowedNagiyuRedirectUrl` で、プラットフォームの中を指す URL だけを許す (nagiyu/nagiyu-common の `docs/redirect-url.md`)。
 
 ## 認証と権限の確認
 
@@ -60,7 +60,7 @@ Consumer はサインアウトの処理を持たず、Auth のサインアウト
 
 ### 未認証のリダイレクトは、全ページでログインが必須なサービスではミドルウェアに任せる
 
-ミドルウェアは `createAuthMiddleware()` で作り、個別に実装しない。リクエストごとに自動で認証を確かめ、未認証なら Auth のサインインへ飛ばせる。公開するパスは `publicPaths` / `isPublicPath` で指定する。使い方は [認証ミドルウェア](../specs/lib/nextjs/auth-middleware.md) にある。
+ミドルウェアは `createAuthMiddleware()` で作り、個別に実装しない。リクエストごとに自動で認証を確かめ、未認証なら Auth のサインインへ飛ばせる。公開するパスは `publicPaths` / `isPublicPath` で指定する。使い方は nagiyu/nagiyu-nextjs の `docs/auth-middleware.md` にある。
 
 ログインが任意のサービスは、ミドルウェアを置かず、ページや API で必要なときにセッションを確かめる。
 
@@ -70,7 +70,7 @@ Consumer はサインアウトの処理を持たず、Auth のサインアウト
 
 ### ログイン済みで権限がないユーザーには、`AccessDeniedView` を表示する
 
-権限がない旨の 1 行表示や、無関係なページへのリダイレクトにはしない。`AccessDeniedView` の「アクセスを更新」から Auth の `/refresh` を経て元のページへ戻れるので、管理者が権限を付与したあとに、サインアウトせずに反映できる。部品の振る舞いは [エラー画面](../specs/lib/ui/feedback-views.md) にある。
+権限がない旨の 1 行表示や、無関係なページへのリダイレクトにはしない。`AccessDeniedView` の「アクセスを更新」から Auth の `/refresh` を経て元のページへ戻れるので、管理者が権限を付与したあとに、サインアウトせずに反映できる。部品の振る舞いは nagiyu/nagiyu-ui の `docs/feedback-views.md` にある。
 
 例外として、stock-tracker は、ページの中の権限不足を `AccessDeniedView` ではなく `ErrorAlert` (権限エラー) で出す (exchanges、tickers、axis-performance)。
 
