@@ -27,7 +27,7 @@ sources:
   - infra/ui-storybook/bin/ui-storybook.ts
   - infra/ui-storybook/lib/storybook-stack.ts
   - .github/workflows/ui-storybook-deploy.yml
-sources_hash: ae1dcaea83953a7967c1331e5c13a8295f089f811accd0340a723bd4714cc8a9
+sources_hash: ee633321400752b4fd1dcc08ff539aa9bca2a151c8255e1386a53307c06f2c37
 ---
 
 # shared と ui-storybook のデプロイ先
@@ -165,11 +165,10 @@ CDK を動かすジョブ (bootstrap、synth、deploy) の前段は、`.github/a
 | 順 | 処理 |
 |---|---|
 | 1 | 依存のインストール (Node はイメージのものを使う) |
-| 2 | `@nagiyu/infra-common` のビルド |
-| 3 | サービスの infra のビルド (`infra-workspace` を渡したときだけ) |
-| 4 | AWS の認証 (`role-to-assume` は呼び出し側が渡す。`aws-region` の既定は `us-east-1`) |
+| 2 | サービスの infra のビルド (`infra-workspace` を渡したときだけ) |
+| 3 | AWS の認証 (`role-to-assume` は呼び出し側が渡す。`aws-region` の既定は `us-east-1`) |
 
-サービスの infra も shared も `infra-common` のビルド成果物 (`dist`) を参照するため、2 を先に行う。shared と ui-storybook は ts-node で動くので `infra-workspace` を渡さない。`role-to-assume` を入力にするのは、composite action の中からは `vars` を読めないためである。
+shared と ui-storybook は ts-node で動くので `infra-workspace` を渡さない。`role-to-assume` を入力にするのは、composite action の中からは `vars` を読めないためである。
 
 ### ECR リポジトリ
 
@@ -224,13 +223,13 @@ CDK を動かすジョブ (bootstrap、synth、deploy) の前段は、`.github/a
 
 | 項目 | 内容 |
 |---|---|
-| トリガー | develop・`integration/**`・master への push (`infra/shared/**`、`infra/common/**`、`package.json`、`package-lock.json`、`.node-version`、このワークフローと、使う composite action が変わったとき)。手動実行 (dev か prod を選ぶ) |
+| トリガー | develop・`integration/**`・master への push (`infra/shared/**`、`package.json`、`package-lock.json`、`.node-version`、このワークフローと、使う composite action が変わったとき)。手動実行 (dev か prod を選ぶ) |
 | デプロイ先の環境 | 「dev と prod の切り替え」の規則 |
 | 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
 
 ```mermaid
 flowchart TD
-    A[push または手動実行] --> B[依存のインストール + infra-common をビルド + AWS の認証]
+    A[push または手動実行] --> B[依存のインストール + AWS の認証]
     B --> C[環境の決定]
     C --> D[CDK Bootstrap]
     D --> E[CDK Synth --all]
@@ -252,7 +251,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[push または手動実行] --> B[依存のインストール + infra-common をビルド + AWS の認証]
+    A[push または手動実行] --> B[依存のインストール + AWS の認証]
     B --> E[libs で npm ci をして Storybook の静的サイトをビルド]
     E --> F[CDK Bootstrap]
     F --> G[CDK Deploy --all<br/>env=dev]

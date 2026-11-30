@@ -73,7 +73,6 @@ paths から漏れた変更では、検証が走らないだけで CI は赤く�
 |---|---|
 | `services/<service>/**` | 対象そのもの |
 | `infra/<service>/**` | infra がある場合。ポータルは infra の置き場がサービス名と違うため、代わりに `infra/bin/**`、`infra/root/**` などを持つ |
-| `infra/common/**` | 共通のインフラ部品。変更が全サービスの infra に効く |
 | `infra/tsconfig.json` | `infra/<service>` が継承している場合 |
 | `.github/actions/**` | 共有 composite action。変更が全ワークフローに効く |
 | `.github/scripts/**` | composite action が呼ぶスクリプト |
@@ -94,7 +93,6 @@ paths から漏れた変更では、検証が走らないだけで CI は赤く�
 
 | paths | 理由 |
 |---|---|
-| `infra/common/**` | 含めないと、共通部品の修正がそのサービスの次の変更まで dev・prod に反映されない |
 | `.node-version` | `setup-node` がこのファイルで Node のバージョンを決める |
 | `infra/tsconfig.json` | `infra/<service>` が継承している場合。継承元が変わるとビルドの結果が変わる |
 | `package.json`、`package-lock.json` | 依存の変更 |

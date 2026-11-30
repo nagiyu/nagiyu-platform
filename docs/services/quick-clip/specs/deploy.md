@@ -3,7 +3,7 @@ sources:
   - infra/quick-clip/bin/quick-clip.ts
   - infra/quick-clip/lib/cloudfront-stack.ts
   - .github/workflows/quick-clip-deploy.yml
-sources_hash: 8985e14abd1f9f8f07cd619e23babfb52949634d01947718d94fb2926dcc3411
+sources_hash: 2d28dfb8acb44e748864d5849e7bba92d5e17f99c9cd9656157ad272939e26ba
 ---
 
 # QuickClip のデプロイ先

@@ -5,7 +5,7 @@ sources:
   - infra/quick-clip/bin/quick-clip.ts
   - .github/workflows/quick-clip-deploy.yml
   - services/quick-clip/batch/src/lib/environment.ts
-sources_hash: e79045068e4a964ea47603065c65947056a29d7a1c1c2dcf5255e3410abf57a0
+sources_hash: 089702089a21c530a9efaa14c0323eb16c9b18f93532116660f2f27402d7236f
 ---
 
 # シークレット
