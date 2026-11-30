@@ -1,18 +1,10 @@
 ---
-sources:
-  - infra/common/src/functions/ecr-image-function.ts
-  - infra/common/src/stacks/lambda-stack-base.ts
-  - infra/common/src/constants/defaults.ts
-  - infra/common/src/utils/image-tag.ts
-  - infra/common/src/utils/naming.ts
-  - infra/common/src/grants/error-events-writer.ts
-  - infra/common/src/grants/cloudfront-invoke.ts
-sources_hash: b7c031aa8eba0f49e1a4c3518627ef6c2f136bb65163338dedae2514c77a989e
+sources: []
 ---
 
 # Lambda 関数の共通部品
 
-ECR のイメージから Lambda 関数を作る共通部品。関数を作る `createEcrImageFunction` と、関数・実行ロール・Function URL を 1 つにまとめた `LambdaStackBase` がある。サービスの実行環境の文書は、ここの既定値を前提にして、差分だけを書く。
+ECR のイメージから Lambda 関数を作る共通部品。関数を作る `createEcrImageFunction` と、関数・実行ロール・Function URL を 1 つにまとめた `LambdaStackBase` がある。サービスの実行環境の文書は、ここの既定値を前提にして、差分だけを書く。部品は npm のパッケージ `@nagiyu/infra-common` (リポジトリは nagiyu/nagiyu-infra-common) にあり、`createEcrImageFunction` は `src/functions/ecr-image-function.ts`、`LambdaStackBase` は `src/stacks/lambda-stack-base.ts` にある。正しい内容はそちらのコードで、ここは出典を持たず、写しが古くなったときはパッケージを正とする。
 
 ## 既定値
 

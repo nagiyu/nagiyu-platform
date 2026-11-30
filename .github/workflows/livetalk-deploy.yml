@@ -9,7 +9,6 @@ on:
     paths:
       - 'services/livetalk/**'
       - 'infra/livetalk/**'
-      - 'infra/common/**'
       - 'infra/tsconfig.json'
       - 'package.json'
       - 'package-lock.json'

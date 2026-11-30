@@ -5,7 +5,7 @@ sources:
   - services/portal/web/next.config.ts
   - services/tools/next.config.ts
   - .prettierrc
-sources_hash: 863748961e7c20dba5d0349bbb51fd8c8f291db67c2479d2cbd1ee5ee23379ab
+sources_hash: 7af9a414d96b07a272e5d3c952c82fb01ac2c96dab18bddeac5d918b5c3607d7
 ---
 
 # 設定ファイルの規約
@@ -20,7 +20,7 @@ sources_hash: 863748961e7c20dba5d0349bbb51fd8c8f291db67c2479d2cbd1ee5ee23379ab
 
 | 共通設定 | 継承するもの |
 |---|---|
-| `@nagiyu/tsconfig/base.json` | core、batch、`lambda/*`、`docs-site`、`infra/common` の `tsconfig.json` |
+| `@nagiyu/tsconfig/base.json` | core、batch、`lambda/*`、`docs-site` の `tsconfig.json` |
 | `@nagiyu/tsconfig/web.json` | web の `tsconfig.json` (`services/tools` を含む。`base.json` を継承している) |
 | `@nagiyu/eslint-config/base` | infra、`docs-site` の `eslint.config.mjs` (core と web の設定も土台にしている) |
 | `@nagiyu/eslint-config/core` | core、batch、`lambda/*` の `eslint.config.mjs` ([アーキテクチャの規約](./architecture.md)) |
@@ -31,7 +31,7 @@ sources_hash: 863748961e7c20dba5d0349bbb51fd8c8f291db67c2479d2cbd1ee5ee23379ab
 
 例外は次のとおり。
 
-- infra は、`infra/common` を除き `@nagiyu/tsconfig/base.json` ではなく `infra/tsconfig.json` を土台にする。CDK の実行に合わせた設定が要るためである。`infra/auth`・`infra/codec-converter`・`infra/shared` は何も継承せず、同じ設定を自分で書いている。
+- infra は `@nagiyu/tsconfig/base.json` ではなく `infra/tsconfig.json` を土台にする。CDK の実行に合わせた設定が要るためである。`infra/auth`・`infra/codec-converter`・`infra/shared` は何も継承せず、同じ設定を自分で書いている。
 - codec-converter と quick-clip の web は、`.next/**` などの除外 (`globalIgnores`) を自分で足している。
 - `docs-site`・`services/tools` は、ルートと同じ内容の `.prettierrc` を自分でも持つ。
 

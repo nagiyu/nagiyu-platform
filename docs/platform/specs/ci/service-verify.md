@@ -6,7 +6,7 @@ sources:
   - .github/actions/report-verify-results/action.yml
   - .github/actions/report-verify-results/report.js
   - .github/actions/build-web-app/action.yml
-sources_hash: 12eee8161152b7f2551cbe7984151aa78a058e8c2ad387150d3f13b99336fd50
+sources_hash: 17f794ab09c24019547bd100589080f2395448c3eac9367d8c3189a416389769
 ---
 
 # サービスの PR 検証
@@ -68,7 +68,7 @@ flowchart LR
 | カバレッジつきのテスト | `test:coverage` (`coverage-exclude` に挙げたワークスペースは持っていても外す) |
 | 契約テスト | `test:contract` |
 
-`prebuild` は、location が `/core` で終わるワークスペースと、`infra/` 配下のワークスペースがあるのに `infra/common` が対象に入っていないときの `@nagiyu/infra-common`。web や batch が core のビルド成果物を、infra が infra-common のビルド成果物を参照するためである。
+`prebuild` は、location が `/core` で終わるワークスペース。web や batch が core のビルド成果物を参照するためである。
 
 #### check
 
@@ -157,11 +157,10 @@ Fast と Full という名前の仕組みが 1 か所にあるのではなく、
 | ユニットテスト | `test` | `test:coverage` (持つワークスペース) | `reusable-service-verify.yml` の `check` |
 | 契約テスト、ビルド確認、Docker のビルド確認、infra の検証 | 同じ | 同じ | 出し分けなし |
 | PR コメントの見出し | `Fast Verification` | `Full Verification` | `report.js`。`fast-full` を渡したときだけ |
-| `libs/ui` のカバレッジ | 流す | 流す | 区別なし ([libs/ui の PR 検証](./lib-verify.md)) |
 | リポジトリ全体の lint と書式 | 流れない | 流れる | [全体の lint と format の検査](./all-verify.md) (`develop` と `master` 向けだけ) |
 | 未実装の文書の禁止 | 許す | 禁止 | [docs の検査と公開](./docs.md) (`develop` と `master` 向けで禁止) |
 
-`master` 向けの PR (リリース) では、サービス・`libs/ui`・infra の verify は走らない。走るのは [全体の lint と format の検査](./all-verify.md)、[docs の検査と公開](./docs.md)、[Node のメジャー版の一致の検査](./node-version-verify.md)、[workflow の paths の漏れの検査](./workflow-paths-verify.md) だけである。
+`master` 向けの PR (リリース) では、サービス・infra の verify は走らない。走るのは [全体の lint と format の検査](./all-verify.md)、[docs の検査と公開](./docs.md)、[Node のメジャー版の一致の検査](./node-version-verify.md)、[workflow の paths の漏れの検査](./workflow-paths-verify.md) だけである。
 
 ## 失敗したとき
 
@@ -180,7 +179,7 @@ Fast と Full という名前の仕組みが 1 か所にあるのではなく、
 - **PR で静的チェックを終える**: lint、書式、型、ビルド、ユニットテスト、synth は、マージの前に PR で終わらせる。マージ時のリスクを下げるためである。
 - **ビルドは deploy と同じ action で行う**: 理由は [イメージのビルドと ECR への push](./docker-image.md) にある。
 - **検査は npm scripts の有無で決める**: ワークフローごとに検査の対象を手で並べると、並べ忘れたパッケージが出て、そのパッケージにはユニットテストが走らない。ワークスペースを `dirs` から導き、スクリプトを持つ検査をかければ、パッケージを足してもワークフローを書き換えずに済む。スクリプトを用意しない検査は流れず、CI も赤くならないので、新しいパッケージには `lint`、`format:check`、`test`、`test:coverage` を揃える。
-- **書式の検査をビルドより前に流す**: `format:check` の `prettier --check .` は、ワークスペースのディレクトリで動き、そのディレクトリの `.gitignore` と `.prettierignore` だけを読む。ルートの `.prettierignore` は読まれない。`dist/` を除外していないワークスペースでは、ビルド後の `dist/` を拾って落ちるため、ビルドの前に流す。[ライブラリの PR 検証](./lib-verify.md)はビルドの後に書式を検査するが、ライブラリは自分の `.gitignore` で `dist/` を除外している。
+- **書式の検査をビルドより前に流す**: `format:check` の `prettier --check .` は、ワークスペースのディレクトリで動き、そのディレクトリの `.gitignore` と `.prettierignore` だけを読む。ルートの `.prettierignore` は読まれない。`dist/` を除外していないワークスペースでは、ビルド後の `dist/` を拾って落ちるため、ビルドの前に流す。
 - **lint が落ちても後続を流す**: 1 回の run で全部の結果を見せるため。ジョブを分けて止めない。
 - **ビルドが落ちたらテストを流さない**: 原因ではない失敗が増えるため。
 - **報告はジョブの一覧から集計する**: `needs` を手で並べると、ジョブの追加と削除のたびに集計が実態とずれる。`skipped` を成功として扱うのは、`if` で意図して飛ばしたジョブを失敗と見なさないため。

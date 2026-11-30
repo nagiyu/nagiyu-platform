@@ -18,8 +18,6 @@ infra/                  # インフラ関連
 |   |
 |   +-- app-A/          # アプリケーション固有
 |
-libs/ui/                # Storybook のソース (共通 UI の実体は nagiyu-ui)
-|
 services/               # アプリケーション
 |   |
 |   +-- app-A/          # アプリケーション固有
@@ -33,4 +31,4 @@ docs/                   # ドキュメント関連
 
 開発の規約は [docs/platform/rules/](docs/platform/rules/) を参照。
 
-共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか) にあり、変更と publish もそちらで行う。
+共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) と CDK の共通部品 (`@nagiyu/infra-common`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか、nagiyu/nagiyu-infra-common) にあり、変更と publish もそちらで行う。

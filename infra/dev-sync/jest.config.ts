@@ -6,9 +6,6 @@ const config: Config = {
   roots: ['<rootDir>/tests'],
   testMatch: ['**/*.test.ts'],
   moduleFileExtensions: ['ts', 'js'],
-  moduleNameMapper: {
-    '^@nagiyu/infra-common$': '<rootDir>/../common/src/index.ts',
-  },
   collectCoverageFrom: ['lib/**/*.ts', '!lib/**/*.d.ts'],
   coverageDirectory: 'coverage',
   coverageThreshold: {

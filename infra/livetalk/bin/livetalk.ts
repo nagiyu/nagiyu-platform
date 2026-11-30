@@ -81,7 +81,7 @@ const ecsServiceStack = new LiveTalkEcsServiceStack(app, `NagiyuLiveTalkService$
 
 // LiveTalk CloudFront Distribution Stack（Phase 1d）
 // dev / prod ともに登録。Route53 ALIAS レコードは CloudFront stack 内で同時作成する
-// （`infra/ui-storybook` パターン）ため、cross-stack 依存・SSM 順序問題は発生しない。
+// ため、cross-stack 依存・SSM 順序問題は発生しない。
 // 実際の prod deploy タイミングはブランチ運用（master push）で制御する。
 const cloudFrontStack = new LiveTalkCloudFrontStack(app, `NagiyuLiveTalkCloudFront${envSuffix}`, {
   env: stackEnv,

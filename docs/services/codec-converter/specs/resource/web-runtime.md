@@ -5,12 +5,7 @@ sources:
   - infra/codec-converter/lib/ecr-stacks.ts
   - infra/codec-converter/lib/policies/app-runtime-policy.ts
   - infra/codec-converter/lib/roles/lambda-execution-role.ts
-  - infra/common/src/constants/defaults.ts
-  - infra/common/src/grants/cloudfront-invoke.ts
-  - infra/common/src/grants/error-events-writer.ts
-  - infra/common/src/utils/image-tag.ts
-  - infra/common/src/utils/naming.ts
-sources_hash: 80966edce02646c0e4e485fd50965fb17890f84b137c09a92d02ec6f9353aedb
+sources_hash: 1fc946b88ea987883f622b1cdd5ad0c2c546cc0ce6adb747021f0d4ec130e5f7
 ---
 
 # Web の実行環境

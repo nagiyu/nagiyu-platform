@@ -1,9 +1,8 @@
 ---
 sources:
   - infra/admin/lib/sns-stack.ts
-  - infra/common/src/utils/arn.ts
   - infra/admin/lib/batch-lambda-stack.ts
-sources_hash: 3661e9ee53872590095e51bf3706b0d247ed1d9ebc4ab6cc365a349192e5417d
+sources_hash: 38d1bb489bee74608516057eb805ebe8b6ddc6fa68806f84500fdb39ff7ba2b1
 ---
 
 # アラームのトピック
@@ -18,7 +17,7 @@ sources_hash: 3661e9ee53872590095e51bf3706b0d247ed1d9ebc4ab6cc365a349192e5417d
 
 `{env}` は `dev` か `prod`。スタックは[デプロイ先](../deploy.md)の「スタック」の「データと通知の基盤」。タグは `Application` が `nagiyu`、`Service` が `admin`、`Environment` が環境名。
 
-名前と ARN は、`infra/common` の `getAdminAlarmTopicName` と `getAdminAlarmTopicArn` が決める。各サービスがアラームのアクションや EventBridge のターゲットにするときは、`getAdminAlarmTopicArn` で ARN を得る。名前を直接書くと、名前を変えたときに、書いた側だけが古いまま残る。
+名前と ARN は、`@nagiyu/infra-common` の `getAdminAlarmTopicName` と `getAdminAlarmTopicArn` が決める。各サービスがアラームのアクションや EventBridge のターゲットにするときは、`getAdminAlarmTopicArn` で ARN を得る。名前を直接書くと、名前を変えたときに、書いた側だけが古いまま残る。
 
 ## 設定値
 

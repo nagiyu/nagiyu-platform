@@ -4,11 +4,10 @@ sources:
   - infra/root/ecs-cluster-stack.ts
   - infra/root/alb-stack.ts
   - infra/root/ecs-service-stack.ts
-  - infra/common/src/utils/ssm.ts
   - services/portal/web/Dockerfile
   - .github/workflows/root-deploy.yml
   - services/portal/web/src/app/layout.tsx
-sources_hash: 447b5538b7ba17120ebd66358486fd5acef36875d4aa36871e810e76c3a86614
+sources_hash: eb2f042d1589638a3497ae69858aff5b656a073b9f692c98611ad3c48857174f
 ---
 
 # Web の実行環境
@@ -99,7 +98,7 @@ Next.js の Web を動かす実行環境。dev は Lambda 関数 (Function URL)�
 
 ### SSM パラメータ
 
-ALB とクラスターのスタックが書き、ECS サービスのスタックが読む。名前の定義は `infra/common/src/utils/ssm.ts` の `SSM_PARAMETERS` にある。
+ALB とクラスターのスタックが書き、ECS サービスのスタックが読む。名前の定義は `@nagiyu/infra-common` の `SSM_PARAMETERS` (`src/utils/ssm.ts`) にある。
 
 | SSM パラメータ | 値 |
 |---|---|

@@ -10,7 +10,6 @@ on:
       - 'services/portal/**'
       - 'infra/bin/**'
       - 'infra/root/**'
-      - 'infra/common/**'
       - 'infra/package.json'
       - 'infra/cdk.json'
       - 'infra/tsconfig.json'

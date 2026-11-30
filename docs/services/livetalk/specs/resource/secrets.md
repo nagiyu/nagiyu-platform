@@ -4,9 +4,8 @@ sources:
   - infra/livetalk/lib/ecs-service-stack.ts
   - infra/livetalk/lib/batch-stack.ts
   - infra/livetalk/bin/livetalk.ts
-  - infra/common/src/utils/secrets.ts
   - .github/workflows/livetalk-deploy.yml
-sources_hash: ba3e64801703cb6f5b9c7c8398185ce557126794503c51cbd58dd091d0016092
+sources_hash: 015ae0ecad30e1aaef90f4f31c1a0f28bcdabbbb52d366b3ad1042344fac195c
 ---
 
 # シークレット
@@ -20,7 +19,7 @@ OpenAI の API キーと、Web Push の VAPID 鍵を持つ Secrets Manager の�
 | `/nagiyu/livetalk/{env}/openai/api-key` | Secrets Manager のシークレット | OpenAI の API キー ([OpenAI の使い方](./openai.md)) | `NagiyuLiveTalkSecrets{Env}` |
 | `nagiyu-livetalk-vapid-{env}` | Secrets Manager のシークレット | Web Push の VAPID 鍵のペア | `NagiyuLiveTalkSecrets{Env}` |
 
-`{env}` は `dev` か `prod`、`{Env}` は `Dev` か `Prod`。名前は `infra/common` の `SECRET_NAMES` が持つ。タグは `Application` が `nagiyu`、`Environment` が環境名、`ManagedBy` が `CDK`、`Component` が `livetalk`。
+`{env}` は `dev` か `prod`、`{Env}` は `Dev` か `Prod`。名前は `@nagiyu/infra-common` の `SECRET_NAMES` が持つ。タグは `Application` が `nagiyu`、`Environment` が環境名、`ManagedBy` が `CDK`、`Component` が `livetalk`。
 
 `AUTH_SECRET` は Auth が作るシークレットを読むだけで、LiveTalk では作らない ([Auth のシークレット](../../../auth/specs/resource/secrets.md)、[認証の規約](../../../../platform/rules/authentication.md))。
 

@@ -22,14 +22,13 @@
 ### ディレクトリ構成
 
 ```
-libs/ui/      # Storybook のソース (共通 UI の実体は nagiyu-ui)
 services/     # 各アプリケーション
 infra/        # CDK インフラ定義
 docs/         # 永続ドキュメント
 tasks/        # 開発時一時ドキュメント（完了後に削除）
 ```
 
-共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか) にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版を使う。
+共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) と CDK の共通部品 (`@nagiyu/infra-common`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか、nagiyu/nagiyu-infra-common) にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版を使う。
 
 ---
 

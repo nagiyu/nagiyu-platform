@@ -3,7 +3,7 @@ sources:
   - infra/livetalk/lib/batch-stack.ts
   - infra/livetalk/bin/livetalk.ts
   - infra/livetalk/lib/batch-ecr-stack.ts
-sources_hash: ade4233f44b7361dacb1680e075b9256e4f6f56972256de237dc591b21ee12a3
+sources_hash: d596d78fa4ccfde05098620df3f833645feddc678b2ef874e7f9db6c8662f931
 ---
 
 # バッチの実行環境

@@ -1,11 +1,10 @@
 ---
 sources:
   - infra/codec-converter/lib/codec-converter-stack.ts
-  - infra/common/src/storage/service-bucket.ts
   - services/codec-converter/batch/src/index.ts
   - services/codec-converter/core/src/constants.ts
   - services/codec-converter/web/src/app/api/jobs/route.ts
-sources_hash: 8c318312bffd97b93576e3bfec66f538d68bea2bd743ca043091946cbeb72d16
+sources_hash: 4e0f9824ccd060f485ea6d0b790eea08333ae4fd9c32ea67508037338a0d179a
 ---
 
 # ストレージ

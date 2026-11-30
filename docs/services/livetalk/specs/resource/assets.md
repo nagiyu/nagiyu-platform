@@ -1,10 +1,9 @@
 ---
 sources:
   - infra/livetalk/lib/cloudfront-stack.ts
-  - infra/common/src/utils/ssm.ts
   - services/livetalk/web/src/lib/characters/client-profiles.ts
   - services/livetalk/web/src/app/layout.tsx
-sources_hash: 92da466f93045485c2d7ac26ec4b8781a9b220b0a404c8992d5472a434907c78
+sources_hash: 20141badff6aa61416fd48ec2d9e64235d2aea684fd4fd0cba2c2d876800b00f
 ---
 
 # CloudFront の配信とアセット

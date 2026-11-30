@@ -20,7 +20,6 @@
 ### モノレポ構成
 
 ```
-libs/ui/           # Storybook のソース (共通 UI の実体は nagiyu-ui)
 services/          # アプリケーション
 ├── admin/                    # 管理画面（core + web + batch）
 ├── auth/                     # 認証サービス（core + web）
@@ -35,7 +34,7 @@ services/          # アプリケーション
 └── tools/                    # ツール集
 ```
 
-共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか) にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版を使う。
+共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) と CDK の共通部品 (`@nagiyu/infra-common`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか、nagiyu/nagiyu-infra-common) にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版を使う。
 
 ---
 

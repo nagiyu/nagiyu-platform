@@ -5,7 +5,7 @@ sources:
   - infra/niconico-mylist-assistant/lib/policies/web-runtime-policy.ts
   - infra/niconico-mylist-assistant/lib/policies/batch-runtime-policy.ts
   - .github/workflows/niconico-mylist-assistant-deploy.yml
-sources_hash: f0aec6f8f8f0d96f337ff0a082373ff1692bf5bf99763236da294962696d5f30
+sources_hash: 67131586155c169808a74e0d7f5782b149827f170f59165d42c167039dd3ee0b
 ---
 
 # シークレット

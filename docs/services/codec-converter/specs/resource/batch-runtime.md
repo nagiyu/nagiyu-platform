@@ -3,12 +3,8 @@ sources:
   - infra/codec-converter/lib/codec-converter-stack.ts
   - infra/codec-converter/lib/ecr-stacks.ts
   - infra/codec-converter/lib/roles/batch-job-role.ts
-  - infra/common/src/grants/error-events-writer.ts
-  - infra/common/src/utils/image-tag.ts
-  - infra/common/src/utils/naming.ts
-  - infra/common/src/utils/vpc.ts
   - services/codec-converter/batch/src/index.ts
-sources_hash: fd810ffc883b9f06ffc73920561fc140b9c578cc2098c8a843763ebd0de86fda
+sources_hash: 55660372a613ee4bfcaf6fc8b24236877dd5673fb36c59c2231a622dab3af2e3
 ---
 
 # Batch の実行環境

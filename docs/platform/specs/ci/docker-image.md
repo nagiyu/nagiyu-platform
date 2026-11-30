@@ -5,7 +5,7 @@ sources:
   - .github/actions/build-web-app/action.yml
   - .github/actions/setup-node/action.yml
   - .github/scripts/docker-build-with-retry.sh
-sources_hash: e5a5b93ee648df4d0aca356a1ee19377809f7641260bdc55d4a8fb2e9a530642
+sources_hash: 4a1929c1736fd472c0659498697b319488de1fe00dfd3d7e54510717b314fe50
 ---
 
 # イメージのビルドと ECR への push
@@ -21,13 +21,13 @@ sources_hash: e5a5b93ee648df4d0aca356a1ee19377809f7641260bdc55d4a8fb2e9a530642
 | `build-docker-image` | サービスの verify の Docker のビルド確認 | しない |
 | `push-ecr-image` | サービスの deploy のイメージのビルドと push | する |
 | `build-web-app` | verify のビルド確認、E2E、deploy のビルド | しない |
-| `setup-node` | verify、deploy、libs/ui の verify、全体の lint・format、定期の npm 検査 | しない |
+| `setup-node` | verify、deploy、全体の lint・format、定期の npm 検査 | しない |
 
 `build-docker-image` は、`push-ecr-image` からも呼ばれる。
 
 - verify は、`build-docker-image` でビルドが通ることだけを確かめる。ECR には何も置かない。
 - deploy は、`push-ecr-image` でビルドし、そのまま push する。`push-ecr-image` は中で `build-docker-image` を呼ぶため、verify と deploy は同じ action でビルドする。
-- ECR リポジトリの作り方と環境の切り替えは[shared と ui-storybook のデプロイ先](../deploy.md)にある。サービスごとのデプロイの流れは各サービスの `docs/services/<service>/specs/deploy.md` にある。
+- ECR リポジトリの作り方と環境の切り替えは[shared のデプロイ先](../deploy.md)にある。サービスごとのデプロイの流れは各サービスの `docs/services/<service>/specs/deploy.md` にある。
 - ビルドとデプロイに必要な IAM の権限は[デプロイの権限](../resource/deploy-policies.md)にある。
 
 ## 処理
@@ -118,7 +118,6 @@ flowchart TD
 | 入力 | 必須 | 内容 |
 |---|---|---|
 | `cache-dependency-path` | 任意 (既定 `./package-lock.json`) | キャッシュのキーにするロックファイル |
-| `working-directory` | 任意 (既定 `.`) | `npm ci` を流すディレクトリ。独立した npm プロジェクト (`libs/`) の install に使う。`cache-dependency-path` には、そのプロジェクトのロックファイルを渡す |
 | `skip-setup-node` | 任意 (既定 `'false'`) | `build-web-app` と同じ |
 
 `skip-setup-node` が `'true'` のときのキャッシュのキーは `build-web-app` と同じ形で、ロックファイルが同じなら両者でキャッシュを共有する。共通イメージの上で動くジョブは Node がイメージに入っているため、このオプションを付ける。

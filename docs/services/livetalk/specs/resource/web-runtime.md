@@ -3,10 +3,8 @@ sources:
   - infra/livetalk/lib/ecs-service-stack.ts
   - infra/livetalk/lib/alb-stack.ts
   - infra/livetalk/bin/livetalk.ts
-  - infra/common/src/utils/ssm.ts
-  - infra/common/src/utils/naming.ts
   - services/livetalk/web/Dockerfile
-sources_hash: 54a09239e621b8e972e6964671d79ce986e6c6b41aff38a792142df81a419294
+sources_hash: 52b99af9d6953860c67362d3281c9a6ea3e3546da56c1fa83af5d8a8cbfb5343
 ---
 
 # Web の実行環境
@@ -82,7 +80,7 @@ Next.js の Web と VOICEVOX を 1 つのタスクに同居させて動かす EC
 
 ### SSM のパラメータ
 
-スタックの間は、名前から ARN を組み立てるか、SSM のパラメータで結ぶ (CloudFormation の Export / Import は使わない)。名前の定義は `infra/common/src/utils/ssm.ts` の `SSM_PARAMETERS`。
+スタックの間は、名前から ARN を組み立てるか、SSM のパラメータで結ぶ (CloudFormation の Export / Import は使わない)。名前の定義は `@nagiyu/infra-common` の `SSM_PARAMETERS` (`src/utils/ssm.ts`)。
 
 | パラメータ | 書くスタック | 読むスタック |
 |---|---|---|
