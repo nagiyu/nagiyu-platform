@@ -11,7 +11,6 @@ on:
       - integration/**
     paths:
       - 'infra/shared/**'
-      - 'infra/common/**'
       - '.github/actions/**'
       - '.node-version'
       - 'package.json'

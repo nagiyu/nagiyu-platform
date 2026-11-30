@@ -19,7 +19,7 @@
     "destroy": "cdk destroy"
   },
   "dependencies": {
-    "@nagiyu/infra-common": "*",
+    "@nagiyu/infra-common": "^0.3.0",
     "aws-cdk-lib": "^2.273.0"
   }
 }

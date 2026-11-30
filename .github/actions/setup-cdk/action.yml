@@ -1,5 +1,5 @@
 name: Setup CDK
-description: CDK を動かすジョブの前段として、依存のインストール、infra-common とサービスの infra のビルド、AWS の認証をまとめて行う
+description: CDK を動かすジョブの前段として、依存のインストール、サービスの infra のビルド、AWS の認証をまとめて行う
 
 inputs:
   infra-workspace:
@@ -22,11 +22,6 @@ runs:
       with:
         # Node はイメージに入っているものを使う
         skip-setup-node: 'true'
-
-    # サービスの infra は infra-common のビルド成果物 (dist) を参照するため、先にビルドする
-    - name: Build common infrastructure package
-      shell: bash
-      run: npm run build --workspace=@nagiyu/infra-common
 
     - name: Build service infrastructure package
       if: inputs.infra-workspace != ''

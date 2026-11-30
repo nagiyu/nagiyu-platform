@@ -4,7 +4,7 @@ sources:
   - infra/root/cloudfront-lambda-stack.ts
   - infra/root/cloudfront-stack.ts
   - .github/workflows/root-deploy.yml
-sources_hash: 96697f842fe907f670e89384568b73db4934642336e6a5564cd0bfee21aef8d1
+sources_hash: f001e81be8fe80aa9486e5990550e70d510aba54c240763b2f7fd8507aab0b4e
 ---
 
 # Portal のデプロイ先

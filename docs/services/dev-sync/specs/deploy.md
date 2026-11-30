@@ -2,7 +2,7 @@
 sources:
   - infra/dev-sync/bin/dev-sync.ts
   - .github/workflows/dev-sync-deploy.yml
-sources_hash: c82b07fde7cab71814808ff59a7df966f5a3a1cd51ee7b04b222f2066738a455
+sources_hash: 92584fe891bb7683194e3d9b2fe6b5fbee28fd5ea9a06b035db62c5f2499f877
 ---
 
 # dev-sync のデプロイ先

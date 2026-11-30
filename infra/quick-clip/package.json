@@ -18,7 +18,7 @@
     "diff": "npx cdk diff"
   },
   "dependencies": {
-    "@nagiyu/infra-common": "*",
+    "@nagiyu/infra-common": "^0.3.0",
     "aws-cdk-lib": "^2.273.0",
     "constructs": "^10.6.0",
     "source-map-support": "^0.5.21"
