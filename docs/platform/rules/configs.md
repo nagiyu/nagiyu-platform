@@ -5,7 +5,7 @@ sources:
   - services/portal/web/next.config.ts
   - services/tools/next.config.ts
   - .prettierrc
-sources_hash: 863748961e7c20dba5d0349bbb51fd8c8f291db67c2479d2cbd1ee5ee23379ab
+sources_hash: 7af9a414d96b07a272e5d3c952c82fb01ac2c96dab18bddeac5d918b5c3607d7
 ---
 
 # 設定ファイルの規約

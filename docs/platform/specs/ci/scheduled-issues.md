@@ -18,7 +18,7 @@ sources:
   - .github/workflows/templates/stock-tracker-inspection-body.md
   - .github/workflows/templates/stock-tracker-inspection-mkt-section.md
   - .github/workflows/templates/stock-tracker-inspection-no-mkt-section.md
-sources_hash: 4a6b931d8d1b94e3f11419e2f52fd5e5274be5d34f84b8767c5cc0998d04c616
+sources_hash: b3be02128e74108cdbff249cffa02600b98b5974a0b88e0b46946eeb67514dc9
 ---
 
 # 定期の Issue 起票
@@ -86,9 +86,7 @@ flowchart TD
 | `duplicate-check` | `.github/actions` だけを取得し、`find-open-issue` (`weekly-check`) で確認する。出力に `should_create` を持つ |
 | `npm-check` | `duplicate-check` が `should_create == 'true'` のときだけ動く。ランナーの上で、`.node-version` の版の Node を入れる (`setup-node` の `skip-setup-node` は付けない) |
 
-`npm-check` は、ルートと `libs/` の両方で `npm ci` する。`libs/` はルートの workspaces に入らない別の npm プロジェクトなので、ルートの検査だけでは libs 自身の依存 (特に devDependencies) が漏れるためである。
-
-そのうえで、検査スクリプトを順に実行する。どれも 1 行の JSON を出力し、ワークフローはそれを Base64 にして次のステップに渡す。`check-npm-outdated.sh` と `check-npm-audit.sh` は、ルートと `libs/` で 1 回ずつ実行する。どこで実行するかは、環境変数 `NPM_WORKDIR` で渡す (既定はカレントディレクトリ)。
+検査スクリプトを順に実行する。どれも 1 行の JSON を出力し、ワークフローはそれを Base64 にして次のステップに渡す。
 
 | スクリプト | 出力 |
 |---|---|
@@ -113,10 +111,10 @@ flowchart TD
 
 `prepare-npm-issue.py` が、これらをデコードして `weekly-npm-body.md` に埋める。本文は次からなる。
 
-- 検出のサマリー表。ルートの件数に加えて、`libs/` の脆弱性 (深刻度ごと) と更新可能なパッケージの数を、別の行に出す
-- 検出対象: Critical、High、major 更新のパッケージ名。ルートと `libs/` を分けて出す。該当がなければ節ごと省略する
-- `@nagiyu/*` の更新: 名前、`current` → `latest`、壊れる更新か。ルートの結果だけを出す。`libs/` は Storybook のソースとして置いている `libs/ui` だけで、その `@nagiyu/*` が古くても、影響するのは dev の Storybook の表示だけのため (共通 UI の本体は nagiyu/nagiyu-ui にある)。該当がないか取得に失敗したときは、節ごと省略する
-- 対応方針の行。Critical と High は、ルートと `libs/` を合わせて見る
+- 検出のサマリー表。脆弱性の深刻度ごとの件数、更新可能なパッケージの数、バージョン不整合と重複 devDependencies の件数を出す
+- 検出対象: Critical、High、major 更新のパッケージ名。該当がなければ節ごと省略する
+- `@nagiyu/*` の更新: 名前、`current` → `latest`、壊れる更新か。該当がないか取得に失敗したときは、節ごと省略する
+- 対応方針の行。Critical と High の有無で出し分ける
 
 - `npm outdated` と `npm audit` が実行に失敗した (出力が空か JSON として読めない) ときは、`error: true` を返す。本文の該当の件数は `取得失敗` と書き、対応方針に「一部のチェックが実行に失敗しています」を足す。0 件と区別するため。
 - 脆弱性が Critical か High で 1 件以上あれば、対応を推奨する行を書く。なく、かつ取得の失敗もなければ、検出されていない旨を書く。

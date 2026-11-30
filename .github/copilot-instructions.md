@@ -20,7 +20,6 @@
 ### モノレポ構成
 
 ```
-libs/ui/           # Storybook のソース (共通 UI の実体は nagiyu-ui)
 services/          # アプリケーション
 ├── admin/                    # 管理画面（core + web + batch）
 ├── auth/                     # 認証サービス（core + web）

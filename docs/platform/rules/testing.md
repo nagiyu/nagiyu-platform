@@ -59,7 +59,6 @@ sources: []
 
 例外は次のとおり。
 
-- `libs/ui` は branches と functions を 80%、lines と statements を 90% にしている
 - `services/stock-tracker/web` は、対象を、テストで担保すると決めたファイルに絞って `global` を 100% とし、ディレクトリごとに 80% の閾値を足している
 - `services/niconico-mylist-assistant/batch` は閾値も `test:coverage` も持たない。中心の処理が実ブラウザを操作し、Jest では再現できないため、`tests/integration` の Playwright で確かめる
 - infra のうち、`admin`、`auth`、`niconico-mylist-assistant`、`quick-clip`、`share-together`、`tools` は Jest の設定も `test:coverage` も持たない。`quick-clip` の `test` は何も流さない (`echo`) スクリプトで、ほかの 5 つは `test` 自体を持たない

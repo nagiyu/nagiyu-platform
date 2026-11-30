@@ -24,9 +24,6 @@ set -euo pipefail
 #     breaking は、メジャー版が違う、または 0.x のときにマイナー版が違う場合に true
 #     （0.x の間は、マイナー版を上げる変更が壊れる変更になる）
 #
-# 環境変数 NPM_WORKDIR に作業ディレクトリを指定すると、そこで npm outdated を実行する
-# （libs/ のようにルートとは別の npm プロジェクトを検査するため。既定はカレント）。
-#
 # テスト用: 環境変数 NPM_OUTDATED_JSON_FILE に `npm outdated --json` 相当の
 # JSONファイルパスを指定すると、実際に npm outdated を実行せずそのファイルを
 # 入力として集計する（node_modules が無い環境でも集計ロジックを検証できるようにするため）。
@@ -38,7 +35,7 @@ ERROR_RESULT='{"error":true,"count":0,"majorCount":0,"majorPackages":[],"nagiyuC
 if [ -z "$OUTDATED_JSON_FILE" ]; then
   OUTDATED_JSON_FILE=$(mktemp)
   # 作業ディレクトリに入れない場合も取得失敗として扱う（空ファイルのまま下へ進む）
-  (cd "${NPM_WORKDIR:-.}" && npm outdated --json) > "$OUTDATED_JSON_FILE" 2>/dev/null || true
+  npm outdated --json > "$OUTDATED_JSON_FILE" 2>/dev/null || true
 fi
 
 # npm outdated --json は更新可能なパッケージが無くても `{}` を出力する。

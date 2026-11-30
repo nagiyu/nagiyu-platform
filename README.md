@@ -18,8 +18,6 @@ infra/                  # インフラ関連
 |   |
 |   +-- app-A/          # アプリケーション固有
 |
-libs/ui/                # Storybook のソース (共通 UI の実体は nagiyu-ui)
-|
 services/               # アプリケーション
 |   |
 |   +-- app-A/          # アプリケーション固有

@@ -24,24 +24,20 @@ sources:
   - infra/shared/lib/route53-stack.ts
   - infra/shared/lib/reports-hosting-stack.ts
   - .github/workflows/shared-deploy.yml
-  - infra/ui-storybook/bin/ui-storybook.ts
-  - infra/ui-storybook/lib/storybook-stack.ts
-  - .github/workflows/ui-storybook-deploy.yml
-sources_hash: ee633321400752b4fd1dcc08ff539aa9bca2a151c8255e1386a53307c06f2c37
+sources_hash: 0cd2580f8587a5984257e761a00c2da7254a139db5cef3347ad2e22c5b4d7434
 ---
 
-# shared と ui-storybook のデプロイ先
+# shared のデプロイ先
 
-shared は、全サービスが使う基盤 (VPC、DNS、証明書、IAM、ECS クラスター、エラーイベントのテーブル、E2E レポートの置き場) を AWS に載せる。ui-storybook は、共通 UI ライブラリの Storybook を dev にだけ載せる。このほか、全サービスのデプロイ先に共通するしくみ (ホスト名の決め方、DNS レコードの作り方、環境の切り替え) もここに書く。
+shared は、全サービスが使う基盤 (VPC、DNS、証明書、IAM、ECS クラスター、エラーイベントのテーブル、E2E レポートの置き場) を AWS に載せる。このほか、全サービスのデプロイ先に共通するしくみ (ホスト名の決め方、DNS レコードの作り方、環境の切り替え) もここに書く。
 
 ## ホスト名
 
 | 対象 | dev | prod |
 |---|---|---|
 | E2E レポート (shared) | `reports.dev.nagiyu.com` | `reports.nagiyu.com` |
-| Storybook (ui-storybook) | `storybook.dev.nagiyu.com` | なし (dev のみ) |
 
-DNS レコードは、どちらも自分のスタックが ALIAS で作る (環境によらない)。
+DNS レコードは、自分のスタックが ALIAS で作る (環境によらない)。
 
 ## 共通のしくみ
 
@@ -66,7 +62,7 @@ DNS レコードの作り方は 4 通りある。サービスの文書は、ど�
 |---|---|---|
 | 基底スタック + shared の CNAME | dev は基底スタック自身が、dev のゾーンに CloudFront 向けの ALIAS (A) を作る。prod は、shared の `NagiyuSharedRoute53Records` が CNAME を持つ (サービスのスタックは prod のレコードを作らない) | CloudFront の基底スタックに乗るサービス (admin、auth、tools、quick-clip、stock-tracker、share-together、niconico-mylist-assistant) |
 | 基底スタック + shared の apex の ALIAS | dev は基底スタックが ALIAS を作る。prod は、shared の `NagiyuSharedRoute53Records` が apex に ALIAS を持つ (apex には CNAME を作れない) | ポータル |
-| 自分のスタックで ALIAS | 環境によらず、自分のスタックが ALIAS を作る | livetalk、ui-storybook、shared の E2E レポート |
+| 自分のスタックで ALIAS | 環境によらず、自分のスタックが ALIAS を作る | livetalk、shared の E2E レポート |
 | dev だけ自分のスタック | dev は自分のスタックが ALIAS を作る。prod は shared の CNAME | codec-converter |
 
 ALIAS は `createCloudFrontAliasRecord` (`infra/common/src/cloudfront/alias-record.ts`) が作る。ゾーンは SSM から引く。
@@ -106,7 +102,7 @@ prod のレコードは、サービスの CloudFront を作り直してドメイ
 
 出力は `environment` (`dev` / `prod`) と `stack-suffix` (`Dev` / `Prod`)。スタック名は、おおむね `Nagiyu<サービス名><役割><stack-suffix>` の形になる。例外は、suffix のない shared のスタック、`NagiyuE2eReportsHosting`、役割のない `NagiyuCodecConverterDev`、サービス名が `Root` になるポータルの `NagiyuRoot*` である。
 
-ワークフローのジョブは、同じ規則で選んだ GitHub Environment (dev / prod。ui-storybook と dev-sync は常に dev) の変数 `AWS_ROLE_ARN` のロールで AWS に入る。dev と prod は別の AWS アカウントで、ロールがどちらのアカウントに入るかを決める。CDK のアプリは、環境を context の `env` で受け取る。livetalk (`infra/livetalk/bin/livetalk.ts`) とポータル (`infra/bin/nagiyu-platform.ts`) だけは、環境変数 `ENVIRONMENT` で受け取る。
+ワークフローのジョブは、同じ規則で選んだ GitHub Environment (dev / prod。dev-sync は常に dev) の変数 `AWS_ROLE_ARN` のロールで AWS に入る。dev と prod は別の AWS アカウントで、ロールがどちらのアカウントに入るかを決める。CDK のアプリは、環境を context の `env` で受け取る。livetalk (`infra/livetalk/bin/livetalk.ts`) とポータル (`infra/bin/nagiyu-platform.ts`) だけは、環境変数 `ENVIRONMENT` で受け取る。
 
 ### Function URL の配信 (OAC)
 
@@ -168,7 +164,7 @@ CDK を動かすジョブ (bootstrap、synth、deploy) の前段は、`.github/a
 | 2 | サービスの infra のビルド (`infra-workspace` を渡したときだけ) |
 | 3 | AWS の認証 (`role-to-assume` は呼び出し側が渡す。`aws-region` の既定は `us-east-1`) |
 
-shared と ui-storybook は ts-node で動くので `infra-workspace` を渡さない。`role-to-assume` を入力にするのは、composite action の中からは `vars` を読めないためである。
+shared は ts-node で動くので `infra-workspace` を渡さない。`role-to-assume` を入力にするのは、composite action の中からは `vars` を読めないためである。
 
 ### ECR リポジトリ
 
@@ -205,16 +201,6 @@ shared と ui-storybook は ts-node で動くので `infra-workspace` を渡さ�
 | 11 | `NagiyuErrorEventsTable{Env}` | 両方 | エラーイベントのテーブル | DynamoDB テーブル。全サービスが書き、Admin が読む |
 | 12 | `NagiyuE2eReportsHosting` | 両方 | E2E レポートの置き場 | S3 バケット、CloudFront、`reports` の ALIAS。ホスト名は `reports.<ゾーン名>` |
 
-### ui-storybook
-
-`infra/ui-storybook/bin/ui-storybook.ts` が、次の 1 つを作る。環境は dev のみで、dev 以外を指定するとエラーになる。リージョンは `us-east-1` 固定。
-
-| スタック | 役割 | 含むリソース |
-|---|---|---|
-| `NagiyuUiStorybookDev` | Storybook の配信 | S3 バケット、CloudFront、`storybook` の ALIAS |
-
-共有の ACM 証明書は SSM から参照する。
-
 ## デプロイの流れ
 
 ### shared
@@ -238,27 +224,6 @@ flowchart TD
 ```
 
 ジョブは `deploy` の 1 つで、上の順に進む。シークレット `DOMAIN_NAME` を CDK に渡す。デプロイは `--all` で、承認を求めずに全スタックを更新する。ヘルスチェックはない。
-
-### ui-storybook
-
-`.github/workflows/ui-storybook-deploy.yml` が行う。
-
-| 項目 | 内容 |
-|---|---|
-| トリガー | develop・`integration/**`・master への push (`libs/**`、`infra/ui-storybook/**`、`infra/common/**`、`infra/tsconfig.json`、`package.json`、`package-lock.json`、`.node-version`、このワークフローと、使う composite action が変わったとき)。手動実行 (選べる環境は dev だけ) |
-| デプロイ先の環境 | 常に dev。master への push でも dev にデプロイする |
-| 並行実行 | dev で直列化する。実行中の run は止めず、待機中は最新だけ残す |
-
-```mermaid
-flowchart TD
-    A[push または手動実行] --> B[依存のインストール + AWS の認証]
-    B --> E[libs で npm ci をして Storybook の静的サイトをビルド]
-    E --> F[CDK Bootstrap]
-    F --> G[CDK Deploy --all<br/>env=dev]
-    G --> H[Summary]
-```
-
-ジョブは `deploy` の 1 つで、上の順に進む。ヘルスチェックはない。
 
 ## 理由
 

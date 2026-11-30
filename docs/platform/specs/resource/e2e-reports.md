@@ -12,7 +12,7 @@ sources_hash: 2f8700e4549914f8c4d36ed61b78034b5cf05bea7b6b6b7614d91ba6f3039cc9
 
 ## リソース
 
-スタック名は `NagiyuE2eReportsHosting` (両アカウント)。ホスト名とスタックの一覧は[shared と ui-storybook のデプロイ先](../deploy.md)にある。
+スタック名は `NagiyuE2eReportsHosting` (両アカウント)。ホスト名とスタックの一覧は[shared のデプロイ先](../deploy.md)にある。
 
 | 名前 | 種類 | 用途 |
 |---|---|---|

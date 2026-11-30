@@ -79,8 +79,8 @@ test('paths を持たない workflow は対象外', () => {
 });
 
 test('globToRegExp は ** と * の当たりを区別する', () => {
-  assert.ok(globToRegExp('libs/**').test('libs/a/b/c.ts'));
-  assert.ok(!globToRegExp('libs/**').test('libs'));
+  assert.ok(globToRegExp('docs/**').test('docs/a/b/c.md'));
+  assert.ok(!globToRegExp('docs/**').test('docs'));
   assert.ok(globToRegExp('**/Dockerfile').test('Dockerfile'));
   assert.ok(globToRegExp('**/Dockerfile').test('a/b/Dockerfile'));
   assert.ok(globToRegExp('**/tsconfig*.json').test('services/a/tsconfig.build.json'));
