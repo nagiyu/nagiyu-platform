@@ -2,11 +2,10 @@
 sources:
   - infra/shared/lib/ecs-cluster-stack.ts
   - infra/shared/bin/shared.ts
-  - infra/common/src/utils/ssm.ts
   - infra/root/ecs-cluster-stack.ts
   - infra/bin/nagiyu-platform.ts
   - infra/livetalk/lib/ecs-service-stack.ts
-sources_hash: d13d96d5bc812ee36db0294497bfca61ebd3454ed74071ec619fd386e15177ab
+sources_hash: f00fc38c26cd63599bc53a76a03066a6959411b2ed3487824ac12c57c156557e
 ---
 
 # 共有 ECS クラスター

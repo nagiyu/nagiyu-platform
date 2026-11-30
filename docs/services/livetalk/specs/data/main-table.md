@@ -1,7 +1,6 @@
 ---
 sources:
   - infra/livetalk/lib/dynamodb-stack.ts
-  - infra/common/src/utils/naming.ts
   - services/livetalk/core/src/mappers/keys.ts
   - services/livetalk/core/src/constants.ts
   - services/livetalk/core/src/lib/chat-guard-window.ts
@@ -26,7 +25,7 @@ sources:
   - services/livetalk/core/src/mappers/safety-event.mapper.ts
   - services/livetalk/core/src/mappers/notification-event.mapper.ts
   - services/livetalk/core/src/mappers/push-subscription.mapper.ts
-sources_hash: 72dad1986c0a816eb8eead6957e222cfdbf8e8e6a432995fb7ef4b250d28f1f9
+sources_hash: 8af07a034820e58f2417af6ac750a734ff83ea27b5e684e502475d7c6541b8e5
 ---
 
 # LiveTalk のテーブル
@@ -49,7 +48,7 @@ LiveTalk のデータをすべて保存する DynamoDB の 1 つのテーブル�
 | prod | 残す |
 
 - スタックは `NagiyuLiveTalkDynamoDB{Env}` (`{Env}` は `Dev` か `Prod`)。タグは `Application` が `nagiyu`、`Environment` が環境名、`ManagedBy` が `CDK`、`Component` が `livetalk`
-- 名前は[Web の実行環境](../resource/web-runtime.md)と[バッチの実行環境](../resource/batch-runtime.md)の環境変数 `DYNAMODB_TABLE_NAME` で渡す。ARN とテーブルの名前は、どのスタックも `infra/common` の命名の関数 (`getDynamoDBTableName`、`getDynamoDBTableArn`) で、独立に組み立てる
+- 名前は[Web の実行環境](../resource/web-runtime.md)と[バッチの実行環境](../resource/batch-runtime.md)の環境変数 `DYNAMODB_TABLE_NAME` で渡す。ARN とテーブルの名前は、どのスタックも `@nagiyu/infra-common` の命名の関数 (`getDynamoDBTableName`、`getDynamoDBTableArn`) で、独立に組み立てる
 - Entity の読み書きの部品は、nagiyu/nagiyu-aws の `docs/entity-store.md` と nagiyu/nagiyu-aws の `docs/entity-mapper.md`、回数の数え方は nagiyu/nagiyu-aws の `docs/usage-counter.md` にある
 
 ## キー設計

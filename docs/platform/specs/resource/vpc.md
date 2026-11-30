@@ -1,9 +1,7 @@
 ---
 sources:
   - infra/shared/lib/vpc-stack.ts
-  - infra/common/src/utils/vpc.ts
-  - infra/common/src/utils/ssm.ts
-sources_hash: 860ff420c7c910de99874ced9773207d113c12b566bf54c9992544a4db9bcdaa
+sources_hash: 3250d06aa768cd556093203f9f1abb7ce5861ae9c7bf30041dc1e2cadc11cbf0
 ---
 
 # 共有 VPC
@@ -51,7 +49,7 @@ sources_hash: 860ff420c7c910de99874ced9773207d113c12b566bf54c9992544a4db9bcdaa
 
 ## 利用側の取り込み
 
-利用側のスタックは `importSharedVpc` (`infra/common/src/utils/vpc.ts`) で VPC を取り込む。
+利用側のスタックは `importSharedVpc` (`@nagiyu/infra-common` の `src/utils/vpc.ts`) で VPC を取り込む。
 
 - VPC の ID とサブネットの ID を SSM から読み、`us-east-1a` と `us-east-1b` に 1 つずつのパブリックサブネットを持つ VPC として扱う
 - サブネットの ID はデプロイ時にしか決まらないので、分割した値からインデックスで取り出す

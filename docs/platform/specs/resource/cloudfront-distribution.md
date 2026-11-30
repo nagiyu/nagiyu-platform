@@ -1,17 +1,11 @@
 ---
 sources:
-  - infra/common/src/stacks/cloudfront-stack-base.ts
-  - infra/common/src/cloudfront/function-url-origin.ts
-  - infra/common/src/cloudfront/body-hash-edge-function.ts
-  - infra/common/src/cloudfront/response-headers-policy.ts
-  - infra/common/src/constants/security-headers.ts
-  - infra/common/src/constants/defaults.ts
   - infra/shared/lib/reports-hosting-stack.ts
   - infra/root/cloudfront-stack.ts
   - infra/root/cloudfront-lambda-stack.ts
   - infra/codec-converter/lib/codec-converter-stack.ts
   - infra/livetalk/lib/cloudfront-stack.ts
-sources_hash: c050b62e5422a4b2f6be9fa6ad175ea2669cd77e7f5a75613ffd507129ad0d83
+sources_hash: eaf15979b1735695378f215f072685cc44811c3f38f7a09e79a02d3c41f99843
 ---
 
 # CloudFront の共通部品

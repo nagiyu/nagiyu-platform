@@ -1,8 +1,0 @@
-src
-tests
-tsconfig.json
-jest.config.ts
-eslint.config.mjs
-.prettierrc
-*.log
-.DS_Store

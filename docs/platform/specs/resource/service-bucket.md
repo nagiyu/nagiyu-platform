@@ -1,12 +1,10 @@
 ---
-sources:
-  - infra/common/src/storage/service-bucket.ts
-sources_hash: 397c19dc8f881d30ac251d1202aff32493f124cda20d5e9e2be9e405f5b3307a
+sources: []
 ---
 
 # サービスの S3 バケット
 
-サービスが使う S3 バケットを作る共通部品 `createServiceBucket`。セキュリティの設定を固定し、バケットごとに差が出ないようにする。
+サービスが使う S3 バケットを作る共通部品 `createServiceBucket`。セキュリティの設定を固定し、バケットごとに差が出ないようにする。部品は npm のパッケージ `@nagiyu/infra-common` (リポジトリは nagiyu/nagiyu-infra-common) の `src/storage/service-bucket.ts` にあり、正しい内容はそちらのコードである。ここは出典を持たず、写しが古くなったときはパッケージを正とする。
 
 ## 固定する設定
 

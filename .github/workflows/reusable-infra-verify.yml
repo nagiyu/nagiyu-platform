@@ -89,11 +89,6 @@ jobs:
           cache-dependency-path: './package-lock.json'
           skip-setup-node: 'true'
 
-      # infra の各パッケージは infra-common のビルド成果物を参照する
-      - name: Build infra-common
-        if: matrix.workspace.name != '@nagiyu/infra-common'
-        run: npm run build --workspace=@nagiyu/infra-common
-
       - name: Build
         run: npm run build --workspace="$WORKSPACE_NAME"
 
