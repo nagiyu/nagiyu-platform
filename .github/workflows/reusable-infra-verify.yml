@@ -18,13 +18,6 @@ on:
         required: false
         type: string
         default: --context env=dev
-      pre-synth-scripts:
-        description: >-
-          synth の前に流す npm script (複数行)。1 行が "<ワークスペース名> <npm script 名>"。
-          libs は独立した npm プロジェクトのため、libs で npm ci を済ませてから、libs のワークスペースで流す
-        required: false
-        type: string
-        default: ''
 
 permissions:
   contents: read
@@ -85,7 +78,6 @@ jobs:
       # inputs や matrix の値を run に直接埋め込むとインジェクションになるため、env 経由で渡す
       WORKSPACE_NAME: ${{ matrix.workspace.name }}
       SYNTH_ARGS: ${{ inputs.synth-args }}
-      PRE_SYNTH_SCRIPTS: ${{ inputs.pre-synth-scripts }}
 
     steps:
       - name: Checkout code
@@ -104,26 +96,6 @@ jobs:
 
       - name: Build
         run: npm run build --workspace="$WORKSPACE_NAME"
-
-      # synth が libs のビルド成果物 (storybook-static など) を asset として読む場合に、先に作る。
-      # libs はルートのワークスペースではなく独立した npm プロジェクトのため、libs の中で入れて流す
-      - name: Run pre-synth scripts
-        if: matrix.workspace.synth && inputs.pre-synth-scripts != ''
-        working-directory: libs
-        run: |
-          set -euo pipefail
-          npm ci
-          while IFS= read -r line || [ -n "$line" ]; do
-            read -r -a fields <<< "$line"
-            if [ "${#fields[@]}" -eq 0 ]; then
-              continue
-            fi
-            if [ "${#fields[@]}" -ne 2 ]; then
-              echo "::error::pre-synth-scripts の行は '<ワークスペース名> <npm script 名>' の形で指定してください: $line"
-              exit 1
-            fi
-            npm run "${fields[1]}" --workspace="${fields[0]}"
-          done <<< "$PRE_SYNTH_SCRIPTS"
 
       # 入力をシェルのコマンド文字列へ直接埋め込んだり eval したりせず、配列で組み立てて渡す
       # コンテナイメージを使うスタックは IMAGE_TAG が無いと合成できない。合成だけで実在のイメージは参照しないため、ダミーを渡す

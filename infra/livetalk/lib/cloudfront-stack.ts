@@ -49,7 +49,7 @@ export class LiveTalkCloudFrontStack extends cdk.Stack {
     const { environment } = props;
 
     // Live2D モデル・Cubism Core 配信用 private S3 バケット。
-    // reports-hosting-stack / storybook-stack と同様に CloudFront スタック内で S3 + OAC を一体管理する。
+    // reports-hosting-stack と同様に CloudFront スタック内で S3 + OAC を一体管理する。
     this.assetsBucket = new s3.Bucket(this, 'AssetsBucket', {
       bucketName: `nagiyu-livetalk-assets-${environment}`,
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,

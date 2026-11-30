@@ -7,12 +7,11 @@ sources:
   - infra/common/src/constants/security-headers.ts
   - infra/common/src/constants/defaults.ts
   - infra/shared/lib/reports-hosting-stack.ts
-  - infra/ui-storybook/lib/storybook-stack.ts
   - infra/root/cloudfront-stack.ts
   - infra/root/cloudfront-lambda-stack.ts
   - infra/codec-converter/lib/codec-converter-stack.ts
   - infra/livetalk/lib/cloudfront-stack.ts
-sources_hash: 1c84bf30dd976469f660b24b663625a69de3dd2c0d2ba4b706dd26f454bc98b7
+sources_hash: c050b62e5422a4b2f6be9fa6ad175ea2669cd77e7f5a75613ffd507129ad0d83
 ---
 
 # CloudFront の共通部品
@@ -59,9 +58,9 @@ Lambda の Function URL をオリジンにする CloudFront ディストリビ�
 | X-Robots-Tag | `noindex, nofollow` (noindex が有効なときだけ) |
 
 - どのヘッダーも、オリジンのヘッダーを上書きする
-- X-Frame-Options を `SAMEORIGIN` にするのは、E2E レポート (shared) と Storybook (ui-storybook)。どちらも自身のフレームを表示するため、`DENY` では表示できない
+- X-Frame-Options を `SAMEORIGIN` にするのは、E2E レポート (shared)。自身のフレームを表示するため、`DENY` では表示できない
 - `createResponseHeadersPolicy` は、セキュリティヘッダーも noindex も無効で呼ぶと失敗する。中身のないポリシーになるため
-- `CloudFrontStackBase` を使わず、`createResponseHeadersPolicy` を直接呼ぶスタックもある (Portal の prod の `infra/root/cloudfront-stack.ts`、LiveTalk、codec-converter、E2E レポート、Storybook)
+- `CloudFrontStackBase` を使わず、`createResponseHeadersPolicy` を直接呼ぶスタックもある (Portal の prod の `infra/root/cloudfront-stack.ts`、LiveTalk、codec-converter、E2E レポート)
 
 ### noindex
 

@@ -3,7 +3,7 @@ sources:
   - infra/livetalk/bin/livetalk.ts
   - infra/livetalk/lib/cloudfront-stack.ts
   - .github/workflows/livetalk-deploy.yml
-sources_hash: 40afef7aed74110f84e3eb1e7d0d9a601a0d14942844477f3c63f1f511f6e3c6
+sources_hash: e1aa70edb528da9a44fa41521064b875ff67393dda82f987d96ea25679fedf17
 ---
 
 # LiveTalk のデプロイ先
