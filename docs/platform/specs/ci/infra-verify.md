@@ -6,7 +6,7 @@ sources:
   - .github/workflows/infra-common-verify.yml
   - .github/workflows/infra-shared-verify.yml
   - .github/workflows/ui-storybook-verify.yml
-sources_hash: d2098b16a6e818d249aed5a8b9eeb0af0367f3566886a1ceb0b515dafc1ea4c1
+sources_hash: 09ec2544514ed75f9d0d548e2bc4139094be16a932e92a71208e855a6793c512
 ---
 
 # infra の検証
@@ -61,7 +61,7 @@ flowchart LR
 
 #### pre-synth-scripts
 
-`libs/` で `npm ci` と `npm run build` (全 lib を依存順にビルドする) を済ませてから、各行の `npm run <npm script 名> --workspace=<ワークスペース名>` を `libs/` で流す。libs はルートのワークスペースではないため、ワークスペース名は libs のものを書く。行が 2 つの語でなければ、その行を示して落ちる。synth が libs のビルド成果物 (storybook-static など) を asset として読む場合に使う。`ui-storybook-verify.yml` は `@nagiyu/ui build-storybook` を渡す。
+`libs/` で `npm ci` を済ませてから、各行の `npm run <npm script 名> --workspace=<ワークスペース名>` を `libs/` で流す。libs はルートのワークスペースではないため、ワークスペース名は libs のものを書く。行が 2 つの語でなければ、その行を示して落ちる。synth が libs のビルド成果物 (storybook-static など) を asset として読む場合に使う。`ui-storybook-verify.yml` は `@nagiyu/ui build-storybook` を渡す。
 
 #### synth
 

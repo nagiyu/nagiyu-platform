@@ -60,13 +60,10 @@ jobs:
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
 
-      # libs はルートのワークスペースではなく独立した npm プロジェクトのため、libs の中で入れてビルドする
-      # Storybook は @nagiyu/common などを libs の中のリンクから dist で読むため、先に libs をビルドする
-      - name: Install and build libs
+      # libs はルートのワークスペースではなく独立した npm プロジェクトのため、libs の中で入れる
+      - name: Install libs
         working-directory: libs
-        run: |
-          npm ci
-          npm run build
+        run: npm ci
 
       - name: Build Storybook static site
         working-directory: libs
