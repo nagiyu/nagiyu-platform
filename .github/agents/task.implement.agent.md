@@ -9,7 +9,7 @@ nagiyu-platform は複数のアプリケーションとインフラをホスト�
 ### ドキュメント構成
 
 - `docs/services/{サービス名}/` - 個別アプリケーションのドキュメント（例: tools）
-- `docs/platform/specs/` - プラットフォーム共通の仕様（インフラ、共通ライブラリ、CI）
+- `docs/platform/specs/` - プラットフォーム共通の仕様（インフラ、CI）
 - `docs/` - プラットフォーム全体のドキュメント（ブランチ戦略など）
 
 ### タスクの種類
@@ -37,7 +37,7 @@ nagiyu-platform は複数のアプリケーションとインフラをホスト�
 3. **ドキュメント構造の特定**:
     - **プラットフォーム構成の理解**:
         - `docs/services/{サービス名}/` - アプリケーション固有のドキュメント（例: tools）
-        - `docs/platform/specs/` - プラットフォーム共通の仕様（インフラ、共通ライブラリ、CI）
+        - `docs/platform/specs/` - プラットフォーム共通の仕様（インフラ、CI）
         - `docs/` - プラットフォーム全体のドキュメント（ブランチ戦略など）
 
     - **ドキュメントパスの特定優先順位**:
@@ -188,8 +188,7 @@ nagiyu-platform は複数のアプリケーションとインフラをホスト�
         - アーキテクチャ方針 (`architecture.md`)
         - 共通設定ファイル (`configs.md`)
         - テスト戦略 (`testing.md`)
-        - 共通ライブラリ設計 (`shared-libraries.md`)
-        - 共通ライブラリの仕様 (`docs/platform/specs/lib/`)
+        - 共通ライブラリの使い方 (`shared-libraries.md`)
 
 2. **技術スタック**:
     - `tasks/{feature-name}/design.md` または `tasks/{feature-name}/requirements.md` から技術スタックを確認

@@ -9,8 +9,7 @@ sources:
   - services/quick-clip/web/src/lib/api-error-reporting.ts
   - services/quick-clip/core/src/libs/highlight.service.ts
   - services/quick-clip/core/src/libs/domain-error-messages.ts
-  - libs/nextjs/src/request-body.ts
-sources_hash: 69179ad2ab170c4744b8aeabeb97d9d761b370f070e807965c177bb60e9fa1d0
+sources_hash: 9a947b2b27aabdfff7afe1616ea9854f29b82ac2e0cd4cc929653711e3d9e602
 ---
 
 # 見どころ API

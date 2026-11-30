@@ -12,7 +12,7 @@ sources_hash: b1efdf86cb66f512c3df37ad3364e3c0d533c9ec045d2d347a32475ced8f79d3
 
 ## 入口
 
-- パスは `/forbidden`。ミドルウェアが、権限のない利用者のページへのアクセスを、元のパスと検索文字列を `from` に付けて移す ([権限とロール](../term/permission.md)、[認証ミドルウェア](../../../../platform/specs/lib/nextjs/auth-middleware.md))
+- パスは `/forbidden`。ミドルウェアが、権限のない利用者のページへのアクセスを、元のパスと検索文字列を `from` に付けて移す ([権限とロール](../term/permission.md)、nagiyu/nagiyu-nextjs の `docs/auth-middleware.md`)
 - ログインと権限の判定の対象外で、ログインしていなくても開ける
 
 ## 表示するもの

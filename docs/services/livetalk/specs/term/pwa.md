@@ -48,7 +48,7 @@ sources_hash: ecb8ba000ab2c7993f42be156081dabd3a3585d3a7396005348654d0dee4ba9f
 
 ### 登録
 
-`layout.tsx` が、`@nagiyu/react` の `ServiceWorkerRegistration` を `resubscribe` 付きで置く。ページを開くたびに `/sw.js` を登録し、通知を許可済みなら、購読を作り直してサーバーへ送る ([Push 購読の React 部品](../../../../platform/specs/lib/react/push-subscription.md)、[Web Push (ブラウザ側)](../../../../platform/specs/lib/browser/web-push.md))。購読を受ける API は[Push 購読の API](../api/push.md)にある。
+`layout.tsx` が、`@nagiyu/react` の `ServiceWorkerRegistration` を `resubscribe` 付きで置く。ページを開くたびに `/sw.js` を登録し、通知を許可済みなら、購読を作り直してサーバーへ送る (nagiyu/nagiyu-react の `docs/push-subscription.md`、nagiyu/nagiyu-browser の `docs/web-push.md`)。購読を受ける API は[Push 購読の API](../api/push.md)にある。
 
 ### 認証の対象から外すパス
 
@@ -71,7 +71,7 @@ sources_hash: ecb8ba000ab2c7993f42be156081dabd3a3585d3a7396005348654d0dee4ba9f
 - ホーム画面への追加の案内 (`InstallGuide.tsx`) は、端末で出し分ける
     - iOS (iPhone・iPad・iPod): 共有ボタンから「ホーム画面に追加」を選ぶ手順を示す
     - それ以外: 「ホーム画面に追加する」ボタンを出す。ブラウザが `beforeinstallprompt` を発火していればその確認を出し、していなければ見送りとして扱う
-- 見送りの時刻は、ブラウザのローカルストレージ (`livetalk-install-snoozed-at`、`livetalk-notification-snoozed-at`) に残す ([ローカルストレージ](../../../../platform/specs/lib/browser/local-storage.md))。「あとでね」を押したとき、またはホーム画面への追加を受け入れたときに記録する
+- 見送りの時刻は、ブラウザのローカルストレージ (`livetalk-install-snoozed-at`、`livetalk-notification-snoozed-at`) に残す (nagiyu/nagiyu-browser の `docs/local-storage.md`)。「あとでね」を押したとき、またはホーム画面への追加を受け入れたときに記録する
 
 ## 理由
 

@@ -1,7 +1,6 @@
 {
   "placeholders": {
-    "service": "services",
-    "package": "libs"
+    "service": "services"
   },
   "patterns": [
     "README.md",
@@ -19,7 +18,6 @@
     "services/<service>/specs/resource/<name>.md",
     "services/<service>/specs/data/<name>.md",
     "platform/specs/deploy.md",
-    "platform/specs/lib/<package>/<name>.md",
     "platform/specs/ci/<name>.md",
     "platform/specs/term/<name>.md",
     "platform/specs/resource/<name>.md",
@@ -45,7 +43,6 @@
     "term": "用語",
     "resource": "リソース",
     "data": "データ",
-    "lib": "ライブラリ",
     "ci": "CI",
     "rules": "規約"
   }

@@ -6,9 +6,7 @@ sources:
   - services/quick-clip/web/src/constants/highlightTableColumns.ts
   - services/quick-clip/web/src/hooks/useColumnVisibility.ts
   - services/quick-clip/web/src/components/highlights/ColumnVisibilityButton.tsx
-  - libs/common/src/format/jst.ts
-  - libs/common/src/constants/error-messages.ts
-sources_hash: 61c84a48960a59d623fe00394b8601b6fc9dac79d074aeae32928a13de42f225
+sources_hash: d89a51d22f85b0eedb1b8c54f5c840ac6ee8fc4cdcfe8c474806357cb28269b7
 ---
 
 # 見どころ確認画面

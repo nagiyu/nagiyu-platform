@@ -1,7 +1,7 @@
 import { defineConfig, globalIgnores } from 'eslint/config';
 import base from '@nagiyu/eslint-config/base';
 import next from '@nagiyu/eslint-config-next';
-import noRestrictedMui from '../../../libs/ui/eslint.config.no-restricted-mui.mjs';
+import noRestrictedMui from '@nagiyu/ui/eslint';
 
 const eslintConfig = defineConfig([
   ...base,

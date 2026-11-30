@@ -5,8 +5,7 @@ sources:
   - services/admin/web/src/app/error.tsx
   - services/admin/web/src/app/not-found.tsx
   - services/admin/core/src/errors/dynamodb-reader.ts
-  - libs/aws/src/error-events/mapper.ts
-sources_hash: c4d255bbf6c6c5f98286fcdd2b8355a82459b899bb52a403bc1a656fde2c7fea
+sources_hash: 3ec09b0721054cd9c90468755bb1bcfbe9156565a9c554461893bdad5225b339
 ---
 
 # エラー詳細画面
@@ -21,7 +20,7 @@ sources_hash: c4d255bbf6c6c5f98286fcdd2b8355a82459b899bb52a403bc1a656fde2c7fea
 
 ## 表示の条件
 
-- `errors:read` を持つ利用者だけ。権限がなければ「アクセス権限がありません」を出し、履歴は読まない ([権限とロール](../term/permission.md)、[エラー画面](../../../../platform/specs/lib/ui/feedback-views.md))
+- `errors:read` を持つ利用者だけ。権限がなければ「アクセス権限がありません」を出し、履歴は読まない ([権限とロール](../term/permission.md)、nagiyu/nagiyu-ui の `docs/feedback-views.md`)
 - `at` が読めない (数字だけの文字列でなく、日時としても解釈できない)、または `serviceId` がないときは、履歴を読まずに「ページが見つかりません」を出す。「トップページへ戻る」のボタンが付く
 
 ## 表示するもの
@@ -39,7 +38,7 @@ sources_hash: c4d255bbf6c6c5f98286fcdd2b8355a82459b899bb52a403bc1a656fde2c7fea
 ## 状態
 
 - 該当の履歴がないとき (期限の 180 日を過ぎて消えたものを含む) は、「ページが見つかりません」を出す
-- 履歴の読み込みが失敗したとき (保存された項目が読めない、テーブル名の環境変数がない、`at` が数字だけで日時の範囲を超えているなど) は、共通のエラー画面「エラーが発生しました」を出す ([エラー画面](../../../../platform/specs/lib/ui/feedback-views.md))
+- 履歴の読み込みが失敗したとき (保存された項目が読めない、テーブル名の環境変数がない、`at` が数字だけで日時の範囲を超えているなど) は、共通のエラー画面「エラーが発生しました」を出す (nagiyu/nagiyu-ui の `docs/feedback-views.md`)
 
 ## 操作
 

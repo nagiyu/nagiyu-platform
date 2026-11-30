@@ -1,9 +1,7 @@
 ---
 sources:
-  - libs/nextjs/src/auth.ts
-  - libs/nextjs/src/error-reporting.ts
   - services/livetalk/web/src/lib/server/api-error-reporting.ts
-sources_hash: 428f137d4423f3e1c3b91ace8fc1ddf3cde4d867d2c7ef445e7554147e82afc5
+sources_hash: f3a9da525db6255fd422741b8ba8e7237da0b6b47338a7ac7d643a1b4620594a
 ---
 
 # API のエラー応答

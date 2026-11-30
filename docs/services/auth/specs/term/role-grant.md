@@ -1,17 +1,16 @@
 ---
 sources:
-  - libs/common/src/auth/role-grants.ts
   - services/auth/web/src/lib/role-grants.ts
   - services/auth/web/src/lib/role-grant-editing.ts
   - services/auth/web/src/lib/stripe-customer-unlink.ts
   - services/auth/core/src/billing/grant-diff.ts
   - services/auth/core/src/billing/sync.ts
-sources_hash: b12cc728e9e649a560e8a96d2f8b6a5d99ddaf86f361bf1d866cf55b9a6acb40
+sources_hash: ca0ca3258d663eee32927f86d4461f92039a026ac0708febeba979adc0f02333
 ---
 
 # 課金の権利
 
-出どころと有効期限を持つ、ユーザーの有料ロールの付与。手動で付けたロールとは別に持つ。項目と、状態の判定・有効なロールの算出は[課金の権利 (共通ライブラリ)](../../../../platform/specs/lib/common/role-grants.md)にある。
+出どころと有効期限を持つ、ユーザーの有料ロールの付与。手動で付けたロールとは別に持つ。項目と、状態の判定・有効なロールの算出は nagiyu/nagiyu-common の `docs/role-grants.md` にある。
 
 ## 説明
 

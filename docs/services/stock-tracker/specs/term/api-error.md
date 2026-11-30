@@ -1,9 +1,7 @@
 ---
 sources:
-  - libs/nextjs/src/error.ts
-  - libs/nextjs/src/error-reporting.ts
   - services/stock-tracker/web/lib/api-error-reporting.ts
-sources_hash: 8bc404e84e8e7d25c261b8dc14e6c1a23ce7ccded83dfa9f3f23c9b4875c0e08
+sources_hash: 23222b9f3a5592397279a20183d9e056e24e810deb014cbbd41162a33d88d607
 ---
 
 # API のエラー応答

@@ -50,7 +50,7 @@ Quick Clip が持つ、ジョブ・見どころ・利用回数・日ごとの塩
 | 日ごとの塩 | `USAGE_SALT#{YYYYMMDD}` | `PK` と同じ値 | `USAGE_SALT` |
 | IP ごとの日次のジョブ数 | `USAGE_IP#{YYYYMMDD}` | `IP#{IP のハッシュ}` | `USAGE_IP` |
 
-- 月 (`YYYYMM`) と日 (`YYYYMMDD`) は日本時間の暦 ([日本時間の期間](../../../../platform/specs/lib/common/jst-period.md))
+- 月 (`YYYYMM`) と日 (`YYYYMMDD`) は日本時間の暦 (nagiyu/nagiyu-common の `docs/jst-period.md`)
 - 見どころは、ジョブと同じ `PK` に載る。ジョブの見どころを `PK` の Query 1 回で引くため
 - 利用回数・塩・IP の項目は接頭辞が `USAGE` で始まり、ジョブ (`JOB#`)・見どころ (`HIGHLIGHT#`) のキーと衝突しない
 
@@ -64,7 +64,7 @@ Quick Clip が持つ、ジョブ・見どころ・利用回数・日ごとの塩
 | ジョブの見どころの一覧 | `PK` が `JOB#{jobId}` で、`SK` が `HIGHLIGHT#` で始まるものの Query。アプリの側で `Order` の昇順に並べる |
 | 見どころ 1 件 | `PK` と `SK` を指定した GetItem |
 | 見どころの保存・更新 | 抽出バッチは見どころをまとめて PutItem で書く (既存があれば置き換える)。更新は UpdateItem |
-| 利用回数の加算・戻し | [回数カウンター](../../../../platform/specs/lib/aws/usage-counter.md)の DynamoDB 版が、条件つきの UpdateItem で行う |
+| 利用回数の加算・戻し | nagiyu/nagiyu-aws の `docs/usage-counter.md` の DynamoDB 版が、条件つきの UpdateItem で行う |
 | 利用回数の取得 | 回数カウンターの読み取り (強い整合性)。AI 解析あり・なしの 2 つの属性を読む |
 | 日ごとの塩の取得 | 強い整合性の GetItem |
 | 日ごとの塩の作成 | その日になければ作る条件つきの書き込み。同時に別のリクエストが先に作っていたら、その塩を使う |
@@ -118,7 +118,7 @@ Quick Clip が持つ、ジョブ・見どころ・利用回数・日ごとの塩
 |---|---|---|
 | `AiCount` | 数値 | その月の AI 解析ありの回数。一度も数えていなければない |
 | `NoAiCount` | 数値 | その月の AI 解析なしの回数。一度も数えていなければない |
-| `TTL` | 数値 | 削除予定のエポック秒。月ごとの記録の TTL ([日本時間の期間](../../../../platform/specs/lib/common/jst-period.md))。項目を最初に作ったときだけ書く |
+| `TTL` | 数値 | 削除予定のエポック秒。月ごとの記録の TTL (nagiyu/nagiyu-common の `docs/jst-period.md`)。項目を最初に作ったときだけ書く |
 
 ### 日ごとの塩
 
@@ -126,7 +126,7 @@ Quick Clip が持つ、ジョブ・見どころ・利用回数・日ごとの塩
 |---|---|---|
 | `Salt` | 文字列 | 利用者の IP をハッシュするときの鍵。作ったあとは変えない |
 | `CreatedAt`、`UpdatedAt` | 数値 | 作成の日時と、ストアが書き込みのたびに更新する日時 |
-| `TTL` | 数値 | 削除予定のエポック秒。日ごとの記録の TTL ([日本時間の期間](../../../../platform/specs/lib/common/jst-period.md)) |
+| `TTL` | 数値 | 削除予定のエポック秒。日ごとの記録の TTL (nagiyu/nagiyu-common の `docs/jst-period.md`) |
 
 ### IP ごとの日次のジョブ数
 
@@ -136,7 +136,7 @@ Quick Clip が持つ、ジョブ・見どころ・利用回数・日ごとの塩
 | `TTL` | 数値 | 削除予定のエポック秒。日ごとの塩と同じ値。項目を最初に作ったときだけ書く |
 
 - IP は、そのままは保存しない。日ごとの塩を鍵にした HMAC (SHA-256) の 16 進の文字列を、`SK` に入れる ([利用回数の流れ](../flow/usage-metering.md))
-- 利用回数と IP の項目は、回数カウンターが直接書くので、`CreatedAt` と `UpdatedAt` を持たない ([回数カウンター](../../../../platform/specs/lib/aws/usage-counter.md))
+- 利用回数と IP の項目は、回数カウンターが直接書くので、`CreatedAt` と `UpdatedAt` を持たない (nagiyu/nagiyu-aws の `docs/usage-counter.md`)
 - ジョブと見どころは、小文字で始まる旧い属性名 (`jobId`、`expiresAt` など) も読む。書くのは新しい名前だけ
 
 ## 理由

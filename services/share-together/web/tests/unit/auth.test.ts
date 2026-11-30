@@ -44,8 +44,7 @@ describe('authConfig', () => {
   });
 
   // Next.js はビルド時（next build）に NODE_ENV を 'production' へ静的置換するため、
-  // デプロイ後の dev/prod 判定には NAGIYU_ENV（ビルド時に置換されない実行時環境変数）を使う
-  // （@nagiyu/nextjs の auth-config.ts 参照）。
+  // デプロイ後の dev/prod 判定には NAGIYU_ENV（ビルド時に置換されない実行時環境変数）を使う。
   it('NODE_ENV=production かつ NAGIYU_ENV=dev の場合は .dev サフィックス付きクッキー名を利用する', () => {
     process.env.NODE_ENV = 'production';
     process.env.NAGIYU_ENV = 'dev';

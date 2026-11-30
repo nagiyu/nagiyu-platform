@@ -2,12 +2,10 @@
 sources:
   - infra/shared/lib/error-events-table-stack.ts
   - infra/common/src/grants/error-events-writer.ts
-  - libs/aws/src/error-events/mapper.ts
-  - libs/aws/src/error-events/dynamodb-writer.ts
   - services/admin/core/src/errors/dynamodb-reader.ts
   - infra/admin/lib/lambda-stack.ts
   - infra/admin/lib/batch-lambda-stack.ts
-sources_hash: 42221cb4761aa7cac5326ee1ad22fe69d8dfee5e62fa04ec16642a506cdcbc15
+sources_hash: 03ba8961069ce575c48794db3bfc7e9a230910aa0a5b675188d0506a4b5e4dde
 ---
 
 # エラーイベントのテーブル
@@ -99,4 +97,4 @@ sources_hash: 42221cb4761aa7cac5326ee1ad22fe69d8dfee5e62fa04ec16642a506cdcbc15
 - `SK` に発生時刻を入れる。サービスごとの一覧が、並べ替えなしで時系列になる
 - ストリームを有効にし、`NEW_IMAGE` を流す。INSERT をきっかけに Web Push を送るため
 - prod でだけテーブルを残すのは、スタックを消したり作り直したりしたときに、prod のエラー履歴を失わないため。dev の履歴は失っても困らないので、スタックと一緒に消して、作り直しを妨げないようにする
-- ErrorEvent と DynamoDB の項目の相互の変換 (キーの組み立て、属性名) は、`libs/aws/src/error-events/mapper.ts` の `ErrorEventMapper` だけが持つ。書く側 (各サービスが使う `libs/aws` の書き込み) と読む側 (Admin) は、どちらもこれを使う。変換を書く側と読む側で別々に持つと、項目を足したときに片方だけが直り、Admin が新しい項目を読めなくなるため
+- ErrorEvent と DynamoDB の項目の相互の変換 (キーの組み立て、属性名) は、`@nagiyu/aws` の `ErrorEventMapper` だけが持つ (nagiyu/nagiyu-aws の `docs/error-reporting.md`)。書く側 (各サービスが使う `@nagiyu/aws` の書き込み) と読む側 (Admin) は、どちらもこれを使う。変換を書く側と読む側で別々に持つと、項目を足したときに片方だけが直り、Admin が新しい項目を読めなくなるため

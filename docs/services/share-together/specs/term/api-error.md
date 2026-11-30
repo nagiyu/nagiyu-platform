@@ -5,9 +5,7 @@ sources:
   - services/share-together/web/src/lib/auth/session.ts
   - services/share-together/web/src/lib/constants/errors.ts
   - services/share-together/web/src/middleware.ts
-  - libs/nextjs/src/error.ts
-  - libs/nextjs/src/error-reporting.ts
-sources_hash: 7dfb3221f0dbba18d75c684c7087fdf0757008ca2b7916abb5687ebc0f40736c
+sources_hash: 6c25d2371d222922e46728beaa3295f58b62abef0bff34c20ddf01e19805b3dd
 ---
 
 # API のエラー応答

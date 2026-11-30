@@ -9,7 +9,7 @@ sources: []
 ## 前提
 
 - ログインしている
-- `users:read` 権限を持っている ([ロールと権限](../../../../platform/specs/lib/common/roles-and-permissions.md))
+- `users:read` 権限を持っている (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`)
 
 ## 流れ
 

@@ -9,7 +9,7 @@ Stripe で顧客を削除したとき、管理者が、ユーザーと Stripe �
 ## 前提
 
 - ログインしている
-- `roles:assign` 権限を持っている ([ロールと権限](../../../../platform/specs/lib/common/roles-and-permissions.md))
+- `roles:assign` 権限を持っている (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`)
 - 対象のユーザーが Stripe の顧客と対応している
 
 ## 流れ

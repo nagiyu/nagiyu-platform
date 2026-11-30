@@ -22,7 +22,7 @@ fi
 VERSION="$(node -e "process.stdout.write(require('./node_modules/@playwright/test/package.json').version)" 2>/dev/null || true)"
 if [ -z "${VERSION}" ]; then
   # node_modules 未インストール時は workspace の package.json から拾う
-  VERSION="$(grep -rh '"@playwright/test"' --include=package.json services libs 2>/dev/null \
+  VERSION="$(grep -rh '"@playwright/test"' --include=package.json services 2>/dev/null \
     | head -1 | sed -E 's/.*"@playwright\/test": *"([^"]+)".*/\1/' | tr -d '^~')"
 fi
 if [ -z "${VERSION}" ]; then

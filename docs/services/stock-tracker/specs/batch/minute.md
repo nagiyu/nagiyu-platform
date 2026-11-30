@@ -6,10 +6,9 @@ sources:
   - services/stock-tracker/batch/src/minute.ts
   - services/stock-tracker/batch/src/lib/web-push-client.ts
   - services/stock-tracker/batch/src/lib/error-reporter.ts
-  - libs/aws/src/lambda/scheduled-handler.ts
   - services/stock-tracker/core/src/services/alert-evaluator.ts
   - services/stock-tracker/core/src/services/trading-hours-checker.ts
-sources_hash: 5c5810c0922771624f9b8a06432a9193359c52523858c97bad99042772dfae75
+sources_hash: dd5087662d1228d60e0ae2de010d3ef5f2adcaa0a620108c7c22b966a1bb17ac
 ---
 
 # 分次バッチ (minute)

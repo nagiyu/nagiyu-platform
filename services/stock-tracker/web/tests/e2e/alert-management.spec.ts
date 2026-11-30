@@ -42,7 +42,7 @@ import type { Page } from '@playwright/test';
  * あったが、中身は `Notification.permission` の値域チェック（恒真）と「grantPermissions の
  * 前後で値が変わらない」というブラウザ挙動の確認だけで、アプリのコードを一行も通らず
  * 「壊れても落ちない」テストだったため削除した。
- * 購読フローの担保は libs/browser・libs/react の単体テストの責務とする。
+ * 購読フローの担保は `@nagiyu/browser`・`@nagiyu/react` の単体テストの責務とする。
  */
 test.describe.configure({ mode: 'serial' });
 
@@ -129,7 +129,7 @@ async function grantNotificationPermission(page: Page): Promise<void> {
  *
  * `window.Notification` / `window.PushManager` が存在しない場合は最小限のスタブを追加する。
  * Playwright 同梱の webkit（Linux ビルド）にはこれら 2 つの DOM グローバルが実測で
- * 存在しない（`libs/browser/src/push.ts` の `subscribePush()` が
+ * 存在しない（`@nagiyu/browser` の `subscribePush()` が
  * `typeof window.Notification === 'undefined' || !('PushManager' in window)` を
  * ブラウザ非対応とみなすガードで弾き、`AlertSettingsModal` の保存処理が
  * アラート作成 API を呼ぶ前に中断していた＝保存ボタンを押してもダイアログが閉じない

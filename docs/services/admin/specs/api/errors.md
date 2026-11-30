@@ -6,8 +6,7 @@ sources:
   - services/admin/web/src/lib/api-error-reporting.ts
   - services/admin/core/src/errors/reader.ts
   - services/admin/core/src/errors/dynamodb-reader.ts
-  - libs/aws/src/error-events/mapper.ts
-sources_hash: 471bf55f3cb04352644c00fe8132786d451f28b8717d2e7ef644cc845ba56952
+sources_hash: fbfdc59f9b06dcb4e645a51386d80ca99f6173920a9d8f9459c6bff1c797e203
 ---
 
 # エラー履歴 API
@@ -32,7 +31,7 @@ error-events テーブルに保存された [ErrorEvent](../../../../platform/sp
 | `limit` | 任意。1〜100、省略するか空 (`limit=`) なら 50 |
 | `lastKey` | 任意。前のページの応答でもらった `pagination.lastKey` をそのまま渡す。空なら指定なし |
 
-- `limit` と `lastKey` の読み方と応答の形は[ページネーション](../../../../platform/specs/lib/nextjs/pagination.md)に従う
+- `limit` と `lastKey` の読み方と応答の形は nagiyu/nagiyu-nextjs の `docs/pagination.md` に従う
 
 - 発生時刻の新しい順に返す。同じ時刻のものは並びキー (`OCCURRED#{ISO 8601}#{eventId}`) の降順。`serviceId` を指定すると、そのサービスのパーティションを、指定しなければ全サービスを横断する索引を引く ([エラーイベントのテーブル](../../../../platform/specs/data/error-events.md))
 - 出力は `{ items, pagination: { count, lastKey? }, unreadable }`。`items` は ErrorEvent (`eventId`、`serviceId`、`source`、`severity`、`title`、`message`、`context`、`occurredAt`)。`context` は JSON の文字列で、`occurredAt` は epoch ミリ秒 ([ErrorEvent](../../../../platform/specs/term/error-event.md))

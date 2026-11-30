@@ -6,8 +6,7 @@ sources:
   - services/dev-sync/batch/src/lib/errors.ts
   - services/dev-sync/batch/src/lib/source-reader-client.ts
   - services/dev-sync/batch/src/lib/dynamo-store-adapter.ts
-  - libs/aws/src/lambda/scheduled-handler.ts
-sources_hash: 380ce558c173f3805b1703eea0f4b267cda1fe0fba1c7260a01a8192f9d290d0
+sources_hash: 69ae06707f781eecdef4bd6f99679f89ac64da0cf7b95ae4ca16f0dcbbecf454
 ---
 
 # 同期バッチ (sync)
@@ -88,7 +87,7 @@ prod の読み取りは、dev の Lambda が環境変数 `SOURCE_READER_ROLE_ARN
 ## 失敗したとき
 
 - 入力の検証、`-dev` の検査、`SOURCE_READER_ROLE_ARN` の欠落、AssumeRole で認証情報が得られない、DynamoDB の読み書きの失敗は、いずれも例外になる
-- 共通の骨格 ([定期実行 Lambda の骨格](../../../../platform/specs/lib/aws/scheduled-handler.md)) が、`バッチ失敗` をログに出し、[ErrorEvent](../../../../platform/specs/term/error-event.md) を報告してから、元の例外を再送出して Lambda を失敗にする
+- 共通の骨格 (nagiyu/nagiyu-aws の `docs/scheduled-handler.md`) が、`バッチ失敗` をログに出し、[ErrorEvent](../../../../platform/specs/term/error-event.md) を報告してから、元の例外を再送出して Lambda を失敗にする
     - 報告の `serviceId` は `dev-sync`、重大度は `error`、タイトルは `dev-sync ジョブ失敗`、メッセージは例外のメッセージ
     - `context` には、`sourceTable`・`destTable`・`strategy`・`delete` (入力から取れたもの) と例外の情報を入れる。入力が不正でも、取れた項目だけで報告する
     - 報告先のテーブル名と書き込み権限は、Lambda を作る共通部品が付ける ([同期の実行環境](../resource/batch-runtime.md))。Admin に届くまでの経路は[エラー通知の経路](../../../admin/specs/flow/error-notification.md)

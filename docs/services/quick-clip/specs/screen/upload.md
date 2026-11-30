@@ -8,9 +8,7 @@ sources:
   - services/quick-clip/web/src/components/upload/UsageOptions.tsx
   - services/quick-clip/web/src/components/upload/LimitGuidanceActions.tsx
   - services/quick-clip/web/src/components/AuthUrlProvider.tsx
-  - libs/common/src/format/file-size.ts
-  - libs/ui/src/utils/auth.ts
-sources_hash: f977ee1bb4cf50cf0efcabca953b1db5d0cd26fc3600fa1636538e06b556c029
+sources_hash: b4500eb6a80567c3651043472ac39fcde44ccf767cdee7ce16bcf52bbc9d4304
 ---
 
 # アップロード画面

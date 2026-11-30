@@ -291,9 +291,10 @@ export class LiveTalkEcsServiceStack extends cdk.Stack {
         // Next.js は next start で NODE_ENV を 'production' に強制上書きするため、
         // メトリクス用の環境識別子として別変数を用意する。
         LIVETALK_ENV: environment,
-        // NAGIYU_ENV: NextAuth の Cookie ドメイン判定用（@nagiyu/nextjs/auth-config.ts）。
-        // LIVETALK_ENV と同じ理由（NODE_ENV が 'production' に上書きされる）で別変数が必要なため、
-        // 共通ライブラリ側が参照する変数名として渡す。
+        // NAGIYU_ENV: 共通ライブラリ (`@nagiyu/nextjs`) が、NextAuth の Cookie のドメインと名前を
+        // dev / prod で切り替えるために読む。LIVETALK_ENV と同じ理由 (NODE_ENV が 'production' に
+        // 上書きされる) で別変数が必要で、変数名は共通ライブラリが決めているため、この名前で渡す。
+        // 未設定は prod 扱いになる。
         NAGIYU_ENV: environment,
         PORT: '3000',
         APP_VERSION: appVersion,

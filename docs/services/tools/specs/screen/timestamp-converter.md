@@ -2,8 +2,7 @@
 sources:
   - services/tools/src/app/timestamp-converter/TimestampConverterClient.tsx
   - services/tools/src/lib/timestamp.ts
-  - libs/browser/src/clipboard.ts
-sources_hash: d274729b829d74c7d7b6c1f8cd3cdb240f23e12a73b28991d7a7c7d9b53a5b76
+sources_hash: caa73b9728b54bcba2fe0d8b2c82e6aafe9968a6585526978ec94abb794a7b10
 ---
 
 # タイムスタンプ変換ツール

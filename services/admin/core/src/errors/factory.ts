@@ -13,7 +13,7 @@ import { DynamoDBErrorEventReader } from './dynamodb-reader.js';
 import { InMemoryErrorEventReader } from './in-memory-reader.js';
 import type { ErrorEventReader } from './reader.js';
 
-// Writer (libs/aws) が書いた InMemory のイベントを読めるよう、同じ共有ストアを使う
+// Writer (`@nagiyu/aws`) が書いた InMemory のイベントを読めるよう、同じ共有ストアを使う
 const errorEventReaderRegistry = registerDynamoRepositories<
   { errorEventReader: ErrorEventReader },
   InMemorySingleTableStore

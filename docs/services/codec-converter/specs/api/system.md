@@ -1,8 +1,7 @@
 ---
 sources:
   - services/codec-converter/web/src/app/api/health/route.ts
-  - libs/nextjs/src/health.ts
-sources_hash: bcdf592b216db8bcecc54dae24e240cf75ccb473b0491675b840eeece5ed2890
+sources_hash: ca33f886175c46b0cf2f264647c7f532057611a5d710cd816e379ccbaab5aa34
 ---
 
 # システム系の API

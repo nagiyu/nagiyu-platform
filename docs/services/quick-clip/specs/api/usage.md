@@ -22,7 +22,7 @@ sources_hash: 4c6ec2042391cfd714309c57c1c5f62bfd43db417936658b20fc90f79103fcb7
 ## 入力と出力
 
 - 出力は 200 で、次の形
-    - `month`: 日本時間の暦月 (例: `202611`。[日本時間の期間](../../../../platform/specs/lib/common/jst-period.md))
+    - `month`: 日本時間の暦月 (例: `202611`。nagiyu/nagiyu-common の `docs/jst-period.md`)
     - `tier`: 利用の[段](../term/usage-tier.md)
     - `limits`: `aiPerMonth`、`noAiPerMonth`、`maxDurationSec`。回数の上限なしは `null`
     - `used`: 今月に数えた `ai` と `noAi`

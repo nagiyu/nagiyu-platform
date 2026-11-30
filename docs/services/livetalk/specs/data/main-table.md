@@ -5,7 +5,6 @@ sources:
   - services/livetalk/core/src/mappers/keys.ts
   - services/livetalk/core/src/constants.ts
   - services/livetalk/core/src/lib/chat-guard-window.ts
-  - libs/common/src/format/jst-period.ts
   - services/livetalk/core/src/repositories/dynamodb-account-deletion.repository.ts
   - services/livetalk/core/src/repositories/dynamodb-chat-guard.repository.ts
   - services/livetalk/core/src/repositories/chat-guard-counting.ts
@@ -27,7 +26,7 @@ sources:
   - services/livetalk/core/src/mappers/safety-event.mapper.ts
   - services/livetalk/core/src/mappers/notification-event.mapper.ts
   - services/livetalk/core/src/mappers/push-subscription.mapper.ts
-sources_hash: 0c9b5f8244fa2bfb236e65dc45d3bfd260af82ef1b9309c33fd02f44f53524c8
+sources_hash: 72dad1986c0a816eb8eead6957e222cfdbf8e8e6a432995fb7ef4b250d28f1f9
 ---
 
 # LiveTalk のテーブル
@@ -51,7 +50,7 @@ LiveTalk のデータをすべて保存する DynamoDB の 1 つのテーブル�
 
 - スタックは `NagiyuLiveTalkDynamoDB{Env}` (`{Env}` は `Dev` か `Prod`)。タグは `Application` が `nagiyu`、`Environment` が環境名、`ManagedBy` が `CDK`、`Component` が `livetalk`
 - 名前は[Web の実行環境](../resource/web-runtime.md)と[バッチの実行環境](../resource/batch-runtime.md)の環境変数 `DYNAMODB_TABLE_NAME` で渡す。ARN とテーブルの名前は、どのスタックも `infra/common` の命名の関数 (`getDynamoDBTableName`、`getDynamoDBTableArn`) で、独立に組み立てる
-- Entity の読み書きの部品は、[EntityStore](../../../../platform/specs/lib/aws/entity-store.md)と [EntityMapper](../../../../platform/specs/lib/aws/entity-mapper.md)、回数の数え方は[回数カウンター](../../../../platform/specs/lib/aws/usage-counter.md)にある
+- Entity の読み書きの部品は、nagiyu/nagiyu-aws の `docs/entity-store.md` と nagiyu/nagiyu-aws の `docs/entity-mapper.md`、回数の数え方は nagiyu/nagiyu-aws の `docs/usage-counter.md` にある
 
 ## キー設計
 
@@ -88,7 +87,7 @@ LiveTalk のデータをすべて保存する DynamoDB の 1 つのテーブル�
 | チャットのレート制限の回数 | `ChatRateLimit` | `RATELIMIT#{1m または 1h}#{窓の番号}` |
 | チャットのロック | なし | `CHATLOCK` |
 
-- 1 つの話題の ヘッダ・SELF fact・WEB fact は、同じ `CHAR#{c}#TOPIC#{t}#` の接頭辞で束ねる。この接頭辞の `begins_with` で、1 回の Query で 1 話題をまとめて取れる
+- 1 つの話題のヘッダ・SELF fact・WEB fact は、同じ `CHAR#{c}#TOPIC#{t}#` の接頭辞で束ねる。この接頭辞の `begins_with` で、1 回の Query で 1 話題をまとめて取れる
 - 話題の束の外に置くもの (`NOTESKIP`、`EXPLORE`、`FRESHCHECK`) がある。束の `begins_with` に混ざらないようにするため
 - `STUDYUSAGE` の日は日本時間の暦日。キャラクター別の回数 (`Count#{c}`) と、利用者の合計 (`Count#total`) を、1 つの項目の属性に持つ
 - 全利用者の合計は、日ごとに 1 つの項目の `Count#total` で数える。`USER#` の配下の外に置くので、退会で消えず、利用者の回数とも混ざらない ([勉強バッチ](../batch/acquire.md))
@@ -133,7 +132,7 @@ LiveTalk のデータをすべて保存する DynamoDB の 1 つのテーブル�
 | 項目 | 型 | 意味 |
 |---|---|---|
 | `CreatedAt` | 数値 | 作った日時 |
-| `UpdatedAt` | 数値 | 書き込みのたびに更新する日時。mapper が書かない種類にも、store が必ず `UpdatedAt` を足す ([EntityStore](../../../../platform/specs/lib/aws/entity-store.md))。持たないのは、回数 (`StudyUsage`、`ChatRateLimit`) とロックだけ |
+| `UpdatedAt` | 数値 | 書き込みのたびに更新する日時。mapper が書かない種類にも、store が必ず `UpdatedAt` を足す (nagiyu/nagiyu-aws の `docs/entity-store.md`)。持たないのは、回数 (`StudyUsage`、`ChatRateLimit`) とロックだけ |
 | `TTL` | 数値 | 有効期限 (エポック秒)。持つ種類は下の表 |
 
 ### 種類ごとの属性

@@ -4,8 +4,7 @@ sources:
   - services/auth/web/src/app/auth/signout/signout-form.tsx
   - services/auth/web/src/lib/signout.ts
   - services/auth/web/src/lib/auth/auth.ts
-  - libs/ui/src/utils/auth.ts
-sources_hash: ab239a18ac305c7201e196c7aac5b83c23e47704a5086c0d29bcd4fa27bb2ecc
+sources_hash: 53679b1e75a638762633c9e24db73a4428a8c6ee529e7b92c6b495ff78da1212
 ---
 
 # サインアウト確認画面

@@ -21,7 +21,7 @@ sources_hash: e5a5b93ee648df4d0aca356a1ee19377809f7641260bdc55d4a8fb2e9a530642
 | `build-docker-image` | サービスの verify の Docker のビルド確認 | しない |
 | `push-ecr-image` | サービスの deploy のイメージのビルドと push | する |
 | `build-web-app` | verify のビルド確認、E2E、deploy のビルド | しない |
-| `setup-node` | verify、deploy、libs の verify、全体の lint・format、定期の npm 検査 | しない |
+| `setup-node` | verify、deploy、libs/ui の verify、全体の lint・format、定期の npm 検査 | しない |
 
 `build-docker-image` は、`push-ecr-image` からも呼ばれる。
 

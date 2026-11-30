@@ -41,10 +41,6 @@ sources: []
 
 例外として、tools の一部は `src/**/__tests__` に、infra の codec-converter は `test/` にテストを置いている。また `services/share-together/core` と `services/stock-tracker/core` は、リポジトリ単位の Jest テストを `tests/e2e/` に置いている (Playwright の E2E ではない)。
 
-### ライブラリは E2E テストを持たない
-
-ライブラリの責務は再利用できる部品の提供であり、ユーザーフローを持たない。ユーザーフローの E2E は使う側のサービスが持ち、ライブラリはユニットテストで担保する。
-
 ## ユニットテスト
 
 ### ビジネスロジックと、状態や条件分岐を持つ部品を対象にする
@@ -63,14 +59,14 @@ sources: []
 
 例外は次のとおり。
 
-- `libs/ui` は lines と statements を 90% にしている
+- `libs/ui` は branches と functions を 80%、lines と statements を 90% にしている
 - `services/stock-tracker/web` は、対象を、テストで担保すると決めたファイルに絞って `global` を 100% とし、ディレクトリごとに 80% の閾値を足している
 - `services/niconico-mylist-assistant/batch` は閾値も `test:coverage` も持たない。中心の処理が実ブラウザを操作し、Jest では再現できないため、`tests/integration` の Playwright で確かめる
 - infra のうち、`admin`、`auth`、`niconico-mylist-assistant`、`quick-clip`、`share-together`、`tools` は Jest の設定も `test:coverage` も持たない。`quick-clip` の `test` は何も流さない (`echo`) スクリプトで、ほかの 5 つは `test` 自体を持たない
 
 ### 新しいパッケージには `test:coverage` と閾値を揃える
 
-CI のカバレッジの検査は `test:coverage` を持つパッケージにだけかかる。スクリプトがなければ流れず、CI も赤くならない。services と infra では、検査が流れるのは `develop` 向けの PR だけである (`integration/**` 向けは `test` だけ)。libs は向き先によらず毎回流れる。理由と振る舞いは [サービスの PR 検証](../specs/ci/service-verify.md) と [ライブラリの PR 検証](../specs/ci/lib-verify.md) にある。
+CI のカバレッジの検査は `test:coverage` を持つパッケージにだけかかる。スクリプトがなければ流れず、CI も赤くならない。services と infra では、検査が流れるのは `develop` 向けの PR だけである (`integration/**` 向けは `test` だけ)。理由と振る舞いは [サービスの PR 検証](../specs/ci/service-verify.md) にある。
 
 ## 契約テスト
 
@@ -86,7 +82,7 @@ InMemory を使う設計は [データアクセス層の規約](./data-access.md
 
 通常の `npm test` に混ぜると、DynamoDB Local がない環境で壊れる。接続できないときに自分でスキップすると、契約が一度も流れないまま green になる。落とすことで、検査が流れていないことに気づける。
 
-`test:contract` スクリプトを持つワークスペースは、CI が DynamoDB Local を立てて流す。契約テストを足すときは、スクリプトを用意すればよく、ワークフローの変更は要らない。DynamoDB Local の起動は、手元と Claude on the web で手順が違う ([Claude の実行環境](./claude-environment.md))。テスト補助の関数は [DynamoDB Local のテスト補助](../specs/lib/aws/testing.md) にある。
+`test:contract` スクリプトを持つワークスペースは、CI が DynamoDB Local を立てて流す。契約テストを足すときは、スクリプトを用意すればよく、ワークフローの変更は要らない。DynamoDB Local の起動は、手元と Claude on the web で手順が違う ([Claude の実行環境](./claude-environment.md))。テスト補助の関数は nagiyu/nagiyu-aws の `docs/testing.md` にある。
 
 ### 契約には、実 DynamoDB が仕様として保証していることだけを書く
 

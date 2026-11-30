@@ -4,8 +4,7 @@ sources:
   - services/livetalk/web/src/lib/legal/privacy-data.ts
   - services/livetalk/web/src/lib/legal/revisions.ts
   - services/livetalk/web/src/components/LegalRevisionHistory.tsx
-  - libs/ui/src/components/legal/LegalSections.tsx
-sources_hash: 9e5d66655289773715a54ba8eb397a29a1def1d956496bcab3e94d7207c98c96
+sources_hash: 614ee39262e14b69eb23454a337f6a6fc5c76c832c148b90e8bca39444002a22
 ---
 
 # プライバシーポリシー画面

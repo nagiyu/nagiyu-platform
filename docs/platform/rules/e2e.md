@@ -6,7 +6,7 @@ sources_hash: 35b50e77c79784878b476c94d1d87be8a799aead5bc4875a40cc73d88c91eaec
 
 # E2E の規約
 
-サービスの web の Playwright E2E テストを書くときの規則と、その理由。デバイスの構成と、実行時の既定値 (リトライ、ワーカー数、タイムアウト) は 共通の設定パッケージ `@nagiyu/playwright-config` が決める。テスト全体の層の分担は [テストの規約](./testing.md) にある。
+サービスの web の Playwright E2E テストを書くときの規則と、その理由。デバイスの構成と、実行時の既定値 (リトライ、ワーカー数、タイムアウト) は共通の設定パッケージ `@nagiyu/playwright-config` が決める。テスト全体の層の分担は [テストの規約](./testing.md) にある。
 
 ## E2E の定義
 
@@ -40,7 +40,7 @@ CI は失敗したテストを再試行する (`retries`) ので、不安定な�
 
 web サーバーは起動時の環境変数 `TEST_USER_ROLES` でロールが固定されるため、テストごとにロールを変えられない。固定のままだと、「admin なら表示、それ以外はリダイレクト」を 1 つのテストで両方受ける分岐が生まれる。
 
-テストは `test.use({ role: [...] })` でロールを宣言する。フィクスチャが、ページ遷移と `request` の全 HTTP リクエストに `x-test-user-roles` ヘッダを付ける。サーバーは `SKIP_AUTH_CHECK=true` のときだけヘッダを読み、権限の判定を実際に評価したうえで結果を固定できる。ヘッダ名と解決の規則は [セッション取得](../specs/lib/nextjs/session.md) にある。
+テストは `test.use({ role: [...] })` でロールを宣言する。フィクスチャが、ページ遷移と `request` の全 HTTP リクエストに、宣言したロールを渡すヘッダを付ける。サーバーは `SKIP_AUTH_CHECK=true` のときだけヘッダを読み、権限の判定を実際に評価したうえで結果を固定できる。ヘッダ名と解決の規則は nagiyu/nagiyu-nextjs の `docs/session.md` にある。
 
 ### `createSessionGetter` と `createClientSessionGetHandler` には同じ `defaultRoles` を渡す
 
@@ -83,7 +83,7 @@ seed はリポジトリの `create` の経路で入れる。not found や空の�
 
 ### Service Worker を使うアプリでは、モックや API 応答に依存するテストで Service Worker を無効化する
 
-Service Worker を経由したリクエストは、Playwright から捕まえられない。モックしたつもりの応答が素通りして実サービスへ向かったり、Service Worker がキャッシュした古い応答が画面に出たり、画面遷移が妨げられたりする。症状が多様で、Chromium では起きないことがあるため、原因に辿り着きにくい。`libs/react` の `ServiceWorkerRegistration` が Service Worker を登録する。これを layout に置いているサービス (livetalk、niconico-mylist-assistant、share-together、stock-tracker) が対象になる。
+Service Worker を経由したリクエストは、Playwright から捕まえられない。モックしたつもりの応答が素通りして実サービスへ向かったり、Service Worker がキャッシュした古い応答が画面に出たり、画面遷移が妨げられたりする。症状が多様で、Chromium では起きないことがあるため、原因に辿り着きにくい。`@nagiyu/react` の `ServiceWorkerRegistration` が Service Worker を登録する。これを layout に置いているサービス (livetalk、niconico-mylist-assistant、share-together、stock-tracker) が対象になる。
 
 共通の設定で Service Worker をブロックしているのは `chromium-mobile` だけである。そのためテストファイルで `test.use({ serviceWorkers: 'block' })` と明示する。
 
@@ -107,4 +107,4 @@ Playwright 同梱の Linux 版の WebKit には、`window.Notification` と `win
 
 Web Push の購読を通すテストは、`addInitScript` で、存在しない場合に限って両方を最小限のスタブにし (`services/stock-tracker/web/tests/e2e/alert-management.spec.ts`)、`page.goto` の前に仕込む。Chromium は両方持つので、既存のグローバルは上書きしない。`context.grantPermissions` による本物の許可の状態を壊さないためである。
 
-Web Push の購読そのものは E2E で担保せず、`libs/browser` と `libs/react` のユニットテストが担保する。
+Web Push の購読そのものは E2E で担保せず、`@nagiyu/browser` と `@nagiyu/react` のユニットテストが担保する。

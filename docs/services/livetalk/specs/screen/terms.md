@@ -4,8 +4,7 @@ sources:
   - services/livetalk/web/src/lib/legal/terms-data.ts
   - services/livetalk/web/src/lib/legal/revisions.ts
   - services/livetalk/web/src/components/LegalRevisionHistory.tsx
-  - libs/ui/src/components/legal/LegalSections.tsx
-sources_hash: a8fdd08267a4beffcb72d5223ab614d01516e07602182055aebe57b15cb04992
+sources_hash: d0695a7dbaf8fbb045f50fb3abd3d3400a2269c14494cd3ac328891a8f47356a
 ---
 
 # 利用規約画面

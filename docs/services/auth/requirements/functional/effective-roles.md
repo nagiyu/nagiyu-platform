@@ -12,7 +12,7 @@ sources: []
 - 有効なロールは、ログインの状態 (セッション) に載る。ログインのときと、ロールの再取得のときに届く ([セッションのロール](../../specs/term/session-roles.md))
 - 課金の権利の期限は、有効なロールを決めるときに判定する
 - 各サービスは、有料かどうかを、既存の権限の判定だけで決める。課金のための専用の判定を、サービスに持たせない
-- ロールと権限の定義は、コードで持つ ([ロールと権限](../../../../platform/specs/lib/common/roles-and-permissions.md))
+- ロールと権限の定義は、コードで持つ (nagiyu/nagiyu-common の `docs/roles-and-permissions.md`)
 
 ## やらないこと
 

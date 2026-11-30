@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       workspace:
-        description: 検証対象のワークスペース名 (例 @nagiyu/common)
+        description: 検証対象のワークスペース名 (例 @nagiyu/ui)
         required: true
         type: string
       display-name:
@@ -39,10 +39,6 @@ jobs:
           cache-dependency-path: './libs/package-lock.json'
           skip-setup-node: 'true'
 
-      # 依存する lib の dist が無いとビルドやテストが解決に失敗するため、全 lib で先に作る
-      - name: Build shared libraries
-        run: npm run build
-
       - name: Build library
         run: npm run build --workspace=${{ inputs.workspace }}
 
@@ -72,10 +68,6 @@ jobs:
           cache-dependency-path: './libs/package-lock.json'
           skip-setup-node: 'true'
 
-      # 依存する lib の dist が無いとビルドやテストが解決に失敗するため、全 lib で先に作る
-      - name: Build shared libraries
-        run: npm run build
-
       - name: Run tests
         run: npm run test --workspace=${{ inputs.workspace }}
 
@@ -104,10 +96,6 @@ jobs:
           working-directory: libs
           cache-dependency-path: './libs/package-lock.json'
           skip-setup-node: 'true'
-
-      # 依存する lib の dist が無いとビルドやテストが解決に失敗するため、全 lib で先に作る
-      - name: Build shared libraries
-        run: npm run build
 
       - name: Run tests with coverage
         run: npm run test:coverage --workspace=${{ inputs.workspace }}
@@ -144,10 +132,6 @@ jobs:
           cache-dependency-path: './libs/package-lock.json'
           skip-setup-node: 'true'
 
-      # 依存する lib の dist が無いと型の解決に失敗するため、全 lib で先に作る
-      - name: Build shared libraries
-        run: npm run build
-
       - name: Run lint
         run: npm run lint --workspace=${{ inputs.workspace }}
 
@@ -176,10 +160,6 @@ jobs:
           working-directory: libs
           cache-dependency-path: './libs/package-lock.json'
           skip-setup-node: 'true'
-
-      # 依存する lib の dist が無いとビルドやテストが解決に失敗するため、全 lib で先に作る
-      - name: Build shared libraries
-        run: npm run build
 
       - name: Check formatting
         run: npm run format:check --workspace=${{ inputs.workspace }}

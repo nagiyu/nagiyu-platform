@@ -29,9 +29,9 @@ sources_hash: 8a314f5743928099366136cd15e3cb307b7bfbdb0bf2b84e846628c7de245e2f
 
 | 条件 | 状態 | 応答 |
 |---|---|---|
-| 未ログイン | 401 | `withAuth` の未認証の応答 ([認証付きルートハンドラ](../../../../platform/specs/lib/nextjs/with-auth.md)) |
+| 未ログイン | 401 | `withAuth` の未認証の応答 (nagiyu/nagiyu-nextjs の `docs/with-auth.md`) |
 | ジョブがない (ほかの利用者のジョブを含む) | 404 | `code` が `NOT_FOUND`、`message` が「バッチジョブが見つかりません」 |
-| 想定外の失敗 | 500 | `handleApiError` の 500 の応答 ([エラーレスポンス](../../../../platform/specs/lib/nextjs/error-response.md)) |
+| 想定外の失敗 | 500 | `handleApiError` の 500 の応答 (nagiyu/nagiyu-nextjs の `docs/error-response.md`) |
 
 ## つながり
 

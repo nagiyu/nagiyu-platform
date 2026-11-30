@@ -27,7 +27,7 @@ export interface SeedEvent {
 const s = (value: string) => ({ S: value });
 const n = (value: number) => ({ N: String(value) });
 
-/** error-events テーブルの 1 件分の項目 (キーの作りは libs/aws の ErrorEventMapper と同じ) */
+/** error-events テーブルの 1 件分の項目 (キーの作りは `@nagiyu/aws` の ErrorEventMapper と同じ) */
 function toItem(event: SeedEvent): Record<string, unknown> {
   const sortKey = `OCCURRED#${new Date(event.occurredAt).toISOString()}#${event.eventId}`;
   return {

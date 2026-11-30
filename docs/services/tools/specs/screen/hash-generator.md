@@ -2,8 +2,7 @@
 sources:
   - services/tools/src/app/hash-generator/HashGeneratorClient.tsx
   - services/tools/src/lib/hash.ts
-  - libs/browser/src/clipboard.ts
-sources_hash: e52c79eb7de43e409157931cd8e3e7a7e3927052ee2c859fc1cff33b843589f9
+sources_hash: ed7352aea606e49ca9105db7bbd9dcc7844e4d049fb9b6925473efa354bc1f1a
 ---
 
 # ハッシュ生成ツール

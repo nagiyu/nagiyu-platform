@@ -28,7 +28,7 @@ sources_hash: f0aec6f8f8f0d96f337ff0a082373ff1692bf5bf99763236da294962696d5f30
 | 暗号化キー | 32 文字のランダムな文字列 (除外する文字なし) | デプロイで自動生成する。手で作らない |
 | VAPID キー | JSON `{"publicKey": "...", "privateKey": "..."}` | 仮の値 `PLACEHOLDER` (公開鍵・秘密鍵とも) で作られ、実際のキーで上書きする (下の「手順」) |
 
-- 暗号化の方式と鍵の扱いは[暗号化](../../../../platform/specs/lib/aws/crypto.md)のとおり。シークレットの文字列は先頭の 32 バイトを鍵にするので、32 文字のランダムな文字列で足りる
+- 暗号化の方式と、シークレットの文字列に求める長さは nagiyu/nagiyu-aws の `docs/crypto.md` のとおり。暗号化キーの 32 文字は、その長さを満たす値である
 - VAPID キーは、環境ごとに別のキーを使う
 
 ## 環境変数
@@ -47,7 +47,7 @@ sources_hash: f0aec6f8f8f0d96f337ff0a082373ff1692bf5bf99763236da294962696d5f30
 | Web の実行ロール | 暗号化キーと VAPID キーのシークレットの `secretsmanager:GetSecretValue` |
 | バッチのジョブロール | 同上 |
 
-- VAPID キーのシークレットの読み取りを許可しているが、実行中のコードは VAPID キーを環境変数から読む ([Web Push](../../../../platform/specs/lib/common/web-push.md)の VAPID 設定)
+- VAPID キーのシークレットの読み取りを許可しているが、実行中のコードは VAPID キーを環境変数から読む (nagiyu/nagiyu-common の `docs/web-push.md` の VAPID 設定)
 
 ## 手順
 

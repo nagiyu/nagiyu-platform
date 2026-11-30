@@ -5,9 +5,8 @@ sources:
   - infra/stock-tracker/lib/cloudwatch-alarms-stack.ts
   - services/stock-tracker/batch/src/summary.ts
   - services/stock-tracker/batch/src/lib/error-reporter.ts
-  - libs/aws/src/lambda/scheduled-handler.ts
   - services/stock-tracker/core/src/services/trading-hours-checker.ts
-sources_hash: a01feded7d8bdfc3aadb8de4c36bcff7781395ad31be66ba5e64f3d3d3e01119
+sources_hash: afd38380b1703f3f0d80fed511179b36868e61904509925a69076b9bb92557cd
 ---
 
 # サマリーバッチ (summary)

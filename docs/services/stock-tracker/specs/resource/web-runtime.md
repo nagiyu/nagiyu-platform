@@ -4,7 +4,7 @@ sources:
   - infra/stock-tracker/lib/policies/web-runtime-policy.ts
   - infra/stock-tracker/bin/stock-tracker.ts
   - services/stock-tracker/web/app/api/summaries/refresh/route.ts
-sources_hash: 97a88c949eb6ccfcf816ab6da0096655197ac696a3468cc28d7cb7b37faa3d0f
+sources_hash: 97f969ef81c0965bb6f97b159cb225717b54ebd71ac7a26573b6bf41f45901c1
 ---
 
 # Web の実行環境

@@ -4,9 +4,7 @@ sources:
   - services/stock-tracker/web/app/api/push/refresh/route.ts
   - services/stock-tracker/web/app/api/push/unsubscribe/route.ts
   - services/stock-tracker/web/app/api/push/vapid-public-key/route.ts
-  - libs/nextjs/src/push.ts
-  - libs/common/src/push-subscription/endpoint.ts
-sources_hash: b35fef181a1dd08a633c066f51f3c07bfcf4d2ec22377ea04ce6ca76743a3bda
+sources_hash: be617c949917bd4375610d7d2673aab8478372d8f977107e29a52637cb629869
 ---
 
 # Push 通知 API
