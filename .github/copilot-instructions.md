@@ -30,8 +30,7 @@ services/          # アプリケーション
 ├── portal/                   # 技術メディアサイト（web）
 ├── quick-clip/               # クイッククリップ（core + web + batch + lambda）
 ├── share-together/           # みんなでシェアリスト（core + web）
-├── stock-tracker/            # 株価トラッカー（core + web + batch）
-└── tools/                    # ツール集
+└── stock-tracker/            # 株価トラッカー（core + web + batch）
 ```
 
 共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) と CDK の共通部品 (`@nagiyu/infra-common`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか、nagiyu/nagiyu-infra-common) にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版を使う。

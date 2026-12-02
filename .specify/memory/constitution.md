@@ -224,9 +224,9 @@ Follow-up TODOs: なし
 
 | 対象 | 規則 | 例 |
 |------|------|-----|
-| 作業ブランチ | `feature/{AppName}/{description}` | `feature/Tools/add-clipboard` |
-| 統合ブランチ | `integration/{AppName}` | `integration/Tools` |
-| GitHub Actions | `{target}-verify-fast.yml` / `{target}-verify-full.yml` | `tools-verify-fast.yml` |
+| 作業ブランチ | `feature/{AppName}/{description}` | `feature/Admin/add-notification` |
+| 統合ブランチ | `integration/{AppName}` | `integration/Admin` |
+| GitHub Actions | `{target}-verify-fast.yml` / `{target}-verify-full.yml` | `admin-verify-fast.yml` |
 | パッケージ名 | `@nagiyu/{name}` | `@nagiyu/common` |
 
 ---
