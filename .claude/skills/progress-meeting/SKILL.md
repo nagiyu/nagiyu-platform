@@ -32,7 +32,7 @@ nagiyu-tsconfig、nagiyu-eslint-config、nagiyu-eslint-config-next、nagiyu-play
 | `prompt` | 下の文面 |
 
 ```
-あなたは、このリポジトリ (nagiyu/<リポジトリ>) の「進捗会議の担当」です。出力はすべて日本語で書いてください。
+あなたは、nagiyu/<リポジトリ> の「進捗会議の担当」です。出力はすべて日本語で書いてください。
 
 1. docs/platform/rules/progress-meeting.md を読んでください。担当の仕事と報告の形式は、そこに従います。
 2. 報告は、最終の応答として返してください。
