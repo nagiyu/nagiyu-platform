@@ -7,7 +7,11 @@ description: nagiyu-platform の外へ出したリポジトリの進捗会議を
 
 このスキルを読んだセッションが、進捗会議の「取次役」を務める。担当を立てて報告を集め、議題の一覧を人に見せ、人の答えを窓口に届け、担当を片づけるところまでを、このセッションで行う。
 
-決まり (誰が何をしてよいか、報告の項目、判断軸) は、[Issue の窓口と進捗会議の規約](../../../docs/platform/rules/issue-desk.md)にある。**最初に「進捗会議」と「判断軸」を読む。** このスキルには決まりを書き写さず、進める手順と、そのための文面・ひな形だけを置く。規約と食い違ったら、規約に従う。
+決まりは、次の 3 つの文書にある。**最初に 3 つとも読む。** このスキルには決まりを書き写さず、進める手順と、そのための文面・ひな形だけを置く。規約と食い違ったら、規約に従う。
+
+- [進捗会議の規約](../../../docs/platform/rules/progress-meeting.md): 取次役と担当が、何をしてよいか。報告の項目
+- [外へ出したリポジトリの判断軸](../../../docs/platform/rules/decision-criteria.md): 人に聞かずに答えてよい基準
+- [Issue の窓口の規約](../../../docs/platform/rules/issue-desk.md): 窓口の動きと、「【担当】」「【判断待ち】」の形式
 
 ## 1. 対象のリポジトリ
 
@@ -31,7 +35,7 @@ nagiyu-tsconfig、nagiyu-eslint-config、nagiyu-eslint-config-next、nagiyu-play
 ```
 あなたは、このリポジトリ (nagiyu/<リポジトリ>) の「進捗会議の担当」です。出力はすべて日本語で書いてください。
 
-1. nagiyu/nagiyu-platform を add_repo (access: read) で足し、その docs/platform/rules/issue-desk.md を読んでください。担当の仕事と報告の形式は、そこの「進捗会議」に従います。
+1. nagiyu/nagiyu-platform を add_repo (access: read) で足し、その docs/platform/rules/progress-meeting.md を読んでください。担当の仕事と報告の形式は、そこに従います。
 2. 報告は send_message で `@parent` (取次役。<自分の session_id>) に返してください。
 3. GitHub の操作は gh api の REST で行います (gh pr / gh issue は使えません)。
 4. このセッションを人は見ていません。迷ったら待たずに、分かった範囲で報告し、迷った点を「担当から一言」に書いてください。
