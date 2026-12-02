@@ -8,7 +8,6 @@
  * - Footer のバージョン情報が表示されること
  *
  * Note: このテストは Material-UI 導入後に追加されました
- * 参考: services/tools/e2e/homepage.spec.ts (L132-L193)
  */
 
 import { test, expect } from './helpers';
