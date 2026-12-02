@@ -21,7 +21,7 @@ nagiyu-tsconfig、nagiyu-eslint-config、nagiyu-eslint-config-next、nagiyu-play
 
 ## 2. 担当を起動する
 
-1. 対象のリポジトリを、すべて `add_repo` (access: read) で足す。
+1. 対象のリポジトリを、すべて `add_repo` (access: push) で足す。
 2. リポジトリごとに、Agent ツールでサブエージェントを起動する。待たずに続けて起動してよい。
 
 | 引数 | 値 |
@@ -75,7 +75,6 @@ nagiyu-tsconfig、nagiyu-eslint-config、nagiyu-eslint-config-next、nagiyu-play
 
 ## 5. 決まったことを届ける
 
-書き込みが要るリポジトリは、必要になったその場で `add_repo` (access: push) で足す。先に全部は足さない (読むだけの足し方は、担当を起動する前に済んでいる)。
 
 ### 窓口に答えを届ける
 
