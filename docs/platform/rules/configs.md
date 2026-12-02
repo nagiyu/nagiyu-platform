@@ -96,7 +96,7 @@ CI は、パッケージが持つスクリプトの名前で、かける検査�
 | `format` | `prettier --write .` | 同上 |
 | `format:check` | `prettier --check .` | 同上 |
 | `test` | Jest | core、batch、`lambda/*`、web |
-| `test:coverage` | カバレッジつきの Jest | 同上 (例外として、niconico-mylist-assistant の batch は持たない) |
+| `test:coverage` | カバレッジつきの Jest | 同上 |
 | `test:contract` | 契約テスト | 契約テストを持つ core |
 | `dev`・`start` | Next.js の起動 | web |
 | `test:e2e` | Playwright | web |

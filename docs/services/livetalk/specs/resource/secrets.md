@@ -5,7 +5,7 @@ sources:
   - infra/livetalk/lib/batch-stack.ts
   - infra/livetalk/bin/livetalk.ts
   - .github/workflows/livetalk-deploy.yml
-sources_hash: 015ae0ecad30e1aaef90f4f31c1a0f28bcdabbbb52d366b3ad1042344fac195c
+sources_hash: 57cf290751475d7aa50ee0da2ba15eae06f92c46c525a080aace0f72f2af2950
 ---
 
 # シークレット

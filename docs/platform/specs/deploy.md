@@ -48,7 +48,7 @@ DNS レコードの作り方は 4 通りある。サービスの文書は、ど�
 
 | 通り | 内容 | 当たるもの |
 |---|---|---|
-| 基底スタック + shared の CNAME | dev は基底スタック自身が、dev のゾーンに CloudFront 向けの ALIAS (A) を作る。prod は、shared の `NagiyuSharedRoute53Records` が CNAME を持つ (サービスのスタックは prod のレコードを作らない) | CloudFront の基底スタックに乗るサービス (admin、auth、quick-clip、stock-tracker、share-together、niconico-mylist-assistant) |
+| 基底スタック + shared の CNAME | dev は基底スタック自身が、dev のゾーンに CloudFront 向けの ALIAS (A) を作る。prod は、shared の `NagiyuSharedRoute53Records` が CNAME を持つ (サービスのスタックは prod のレコードを作らない) | CloudFront の基底スタックに乗るサービス (admin、auth、quick-clip、stock-tracker、share-together) |
 | 基底スタック + shared の apex の ALIAS | dev は基底スタックが ALIAS を作る。prod は、shared の `NagiyuSharedRoute53Records` が apex に ALIAS を持つ (apex には CNAME を作れない) | ポータル |
 | 自分のスタックで ALIAS | 環境によらず、自分のスタックが ALIAS を作る | livetalk、shared の E2E レポート |
 | dev だけ自分のスタック | dev は自分のスタックが ALIAS を作る。prod は shared の CNAME | codec-converter |
@@ -61,7 +61,7 @@ ALIAS の作り方 (ゾーンを SSM から引くこと) は [CloudFront の ALI
 
 | 種類 | 名前 | 内容 |
 |---|---|---|
-| CNAME | `tools` `auth` `admin` `quick-clip` `stock-tracker` `share-together` `niconico-mylist-assistant` `codec-converter` | 各サービスの CloudFront。`tools` は nagiyu/nagiyu-tools のスタックの CloudFront を向く |
+| CNAME | `tools` `auth` `admin` `quick-clip` `stock-tracker` `share-together` `niconico-mylist-assistant` `codec-converter` | 各サービスの CloudFront。`tools` は nagiyu/nagiyu-tools の、`niconico-mylist-assistant` は nagiyu/nagiyu-niconico-mylist-assistant のスタックの CloudFront を向く |
 | ALIAS (A) | apex (`nagiyu.com`) | ポータルの CloudFront (CNAME は apex に作れない) |
 | NS | `dev` | dev アカウントのゾーン (`dev.nagiyu.com`) への委任。4 つのネームサーバー |
 | CNAME | Google Search Console の所有確認用 | Google への向き先 |
@@ -91,7 +91,7 @@ CloudFront から Function URL を呼ぶ許可 (`grantCloudFrontInvoke`) の `so
 
 | 呼び出し側 | `sourceArn` |
 |---|---|
-| `LambdaStackBase` (Function URL を有効にしたとき)、stock-tracker と niconico-mylist-assistant の Lambda のスタック | このアカウントの全ディストリビューション。配信は Lambda のスタックより後に別スタックで作られ、配信の ARN を参照すると循環するため |
+| `LambdaStackBase` (Function URL を有効にしたとき)、stock-tracker の Lambda のスタック | このアカウントの全ディストリビューション。配信は Lambda のスタックより後に別スタックで作られ、配信の ARN を参照すると循環するため |
 | codec-converter | 自分の配信の ARN。Lambda と配信が同じスタックにあるため絞れる |
 
 Lambda@Edge (本文のハッシュ) を付ける behavior は次のとおり。

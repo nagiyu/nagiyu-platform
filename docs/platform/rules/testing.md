@@ -60,8 +60,7 @@ sources: []
 例外は次のとおり。
 
 - `services/stock-tracker/web` は、対象を、テストで担保すると決めたファイルに絞って `global` を 100% とし、ディレクトリごとに 80% の閾値を足している
-- `services/niconico-mylist-assistant/batch` は閾値も `test:coverage` も持たない。中心の処理が実ブラウザを操作し、Jest では再現できないため、`tests/integration` の Playwright で確かめる
-- infra のうち、`admin`、`auth`、`niconico-mylist-assistant`、`quick-clip`、`share-together` は Jest の設定も `test:coverage` も持たない。`quick-clip` の `test` は何も流さない (`echo`) スクリプトで、ほかの 4 つは `test` 自体を持たない
+- infra のうち、`admin`、`auth`、`quick-clip`、`share-together` は Jest の設定も `test:coverage` も持たない。`quick-clip` の `test` は何も流さない (`echo`) スクリプトで、ほかの 3 つは `test` 自体を持たない
 
 ### 新しいパッケージには `test:coverage` と閾値を揃える
 
@@ -73,7 +72,7 @@ CI のカバレッジの検査は `test:coverage` を持つパッケージにだ
 
 E2E は決定性と速度のために InMemory のリポジトリで動く。InMemory は DynamoDB の近似であり、GSI の射影、ソート順、条件式などで乖離しうる。乖離はコードの構造では防げないため、実装に依存しない振る舞いの仕様を InMemory と DynamoDB Local の両方で流し、片方でしか通らない差分を検知する。本番に載る DynamoDB の実装自体も DynamoDB Local に対して検証する。DynamoDB Local はトランザクションの競合例外など一部の挙動を再現しないので、そこはモックで補う。
 
-契約テストを持つのは `admin`、`auth`、`livetalk`、`share-together`、`stock-tracker` の core である。データアクセス層を持つ `codec-converter`、`niconico-mylist-assistant`、`quick-clip` の core は `test:contract` を持たず、InMemory と DynamoDB の等価性はこの規則では担保されていない。新しくデータアクセス層を足す core は、契約テストを置く。
+契約テストを持つのは `admin`、`auth`、`livetalk`、`share-together`、`stock-tracker` の core である。データアクセス層を持つ `codec-converter`、`quick-clip` の core は `test:contract` を持たず、InMemory と DynamoDB の等価性はこの規則では担保されていない。新しくデータアクセス層を足す core は、契約テストを置く。
 
 InMemory を使う設計は [データアクセス層の規約](./data-access.md) にある。
 
