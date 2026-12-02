@@ -2,8 +2,7 @@
 sources:
   - infra/tools/bin/tools.ts
   - infra/tools/lib/cloudfront-stack.ts
-  - .github/workflows/tools-deploy.yml
-sources_hash: 277cbf68f249ab9d08b92f79cdba31aad8efcff611235624e45f50c6b7bb13fa
+sources_hash: fbccc23b85fb1f1ba299f66be91d6374f36d554a975d047082ac4f8452dd0ef5
 ---
 
 # Tools のデプロイ先
@@ -33,27 +32,4 @@ CloudFront のスタックは `us-east-1` に固定する (CloudFront の制約)
 
 ## デプロイの流れ
 
-`.github/workflows/tools-deploy.yml` が行う。
-
-| 項目 | 内容 |
-|---|---|
-| トリガー | develop・`integration/**`・master への push (`services/tools/**`、`infra/tools/**`、`infra/tsconfig.json`、`package.json`、`package-lock.json`、`.node-version`、このワークフローと、使う composite action・それが呼ぶスクリプトが変わったとき)。手動実行 (dev か prod を選ぶ) |
-| デプロイ先の環境 | [dev と prod の切り替え](../../../platform/specs/deploy.md#dev-と-prod-の切り替え) の規則 |
-| 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
-| イメージのタグ | コミットの SHA |
-
-```mermaid
-flowchart TD
-    A[infrastructure-ecr<br/>ECR] --> B[build<br/>イメージ]
-    B --> C[infrastructure-app<br/>Lambda + CloudFront]
-    C --> D[verify<br/>ヘルスチェック]
-```
-
-| ジョブ | 内容 |
-|---|---|
-| `infrastructure-ecr` | `NagiyuToolsEcr{Env}` をデプロイする |
-| `build` | Web アプリをビルドし、イメージを ECR に push する |
-| `infrastructure-app` | `NagiyuToolsLambda{Env}` と `NagiyuToolsCloudFront{Env}` をデプロイする |
-| `verify` | CloudFront のスタックの出力からディストリビューションのドメイン名を取り出し、そのドメインでヘルスチェックを行う ([ヘルスチェック](../../../platform/specs/deploy.md#ヘルスチェック)) |
-
-CloudFront のキャッシュ削除は行わない。
+デプロイは nagiyu/nagiyu-tools のワークフローが行う。nagiyu-platform にはデプロイのワークフローを持たない。
