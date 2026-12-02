@@ -226,7 +226,7 @@ Follow-up TODOs: なし
 |------|------|-----|
 | 作業ブランチ | `feature/{AppName}/{description}` | `feature/Tools/add-clipboard` |
 | 統合ブランチ | `integration/{AppName}` | `integration/Tools` |
-| GitHub Actions | `{target}-verify-fast.yml` / `{target}-verify-full.yml` | `tools-verify-fast.yml` |
+| GitHub Actions | `{target}-verify-fast.yml` / `{target}-verify-full.yml` | `admin-verify-fast.yml` |
 | パッケージ名 | `@nagiyu/{name}` | `@nagiyu/common` |
 
 ---
