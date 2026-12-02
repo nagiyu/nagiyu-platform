@@ -76,7 +76,7 @@ flowchart TD
 - IPv6 は先頭 64 ビットにまとめる。IPv4 を写した IPv6 (`::ffff:a.b.c.d`) は IPv4 にする
 - IP はそのまま保存しない。日ごとに作る乱数 (塩) との HMAC-SHA256 で記録する。塩は日付ごとに 1 つ、接続元の数は日付と IP のハッシュごとの記録に持つ ([ジョブのテーブル](../data/jobs-table.md))
 - 回数を数えたあとに接続元を確かめる。断った申し込みが、接続元の数を使わないようにするため。接続元で断るときは、数えた回数を戻す
-- Function URL は CloudFront の署名つきの呼び出しだけを受け、直接呼ぶと 403 になる ([Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md))。このため、専用のヘッダーは、必ず CloudFront の Function が書いた値になる
+- Function URL は CloudFront の署名つきの呼び出しだけを受け、直接呼ぶと 403 になる ([Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md))。このため、専用のヘッダーは、必ず CloudFront の Function が書いた値になる
 
 ## 届く先
 

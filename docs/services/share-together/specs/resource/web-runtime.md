@@ -20,7 +20,7 @@ Next.js の Web を動かす Lambda 関数と、その実行ロール・管理�
 | `share-together-web-runtime-{env}` | IAM の管理ポリシー | Web が使う DynamoDB の権限。実行ロールに付ける。ARN はスタックの出力 `WebRuntimePolicyArn` |
 | `/aws/lambda/nagiyu-share-together-lambda-{env}` | CloudWatch Logs のロググループ | 関数のログ |
 
-`{env}` は `dev` か `prod`。スタックは `NagiyuShareTogetherLambda{Env}`。名前と、実行ロールの構成は [Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)のとおり。
+`{env}` は `dev` か `prod`。スタックは `NagiyuShareTogetherLambda{Env}`。名前と、実行ロールの構成は [Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)のとおり。
 
 ## 設定値
 
@@ -31,8 +31,8 @@ Next.js の Web を動かす Lambda 関数と、その実行ロール・管理�
 | Function URL の認証 | AWS_IAM。直接呼ぶと 403 になる |
 | Function URL の CORS | すべてのオリジン・メソッド・ヘッダーを許可 |
 
-- タイムアウト・Function URL の認証と CORS は、[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の既定値と同じ。メモリだけが既定 (512 MB) と違う。表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ、タグ、CloudFront からの呼び出しの許可) も既定値のまま
-- ロググループは新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の「ロググループ」)
+- タイムアウト・Function URL の認証と CORS は、[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)の既定値と同じ。メモリだけが既定 (512 MB) と違う。表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ、タグ、CloudFront からの呼び出しの許可) も既定値のまま
+- ロググループは新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md#ロググループ)の「ロググループ」)
 
 ## 環境変数
 
@@ -53,7 +53,7 @@ Next.js の Web を動かす Lambda 関数と、その実行ロール・管理�
 
 ## 権限
 
-実行ロールの権限のうち、共通部品の既定で付くもの (ログの書き込み、X-Ray など) は[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)に従う。Share Together が足すのは次の 2 つ。
+実行ロールの権限のうち、共通部品の既定で付くもの (ログの書き込み、X-Ray など) は[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)に従う。Share Together が足すのは次の 2 つ。
 
 | 権限 | 対象 | 内容 |
 |---|---|---|

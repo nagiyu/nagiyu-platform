@@ -29,7 +29,7 @@ sources_hash: 8421efecb67312339dc5761fa976e6d16d041c0e2907a63abfc0712c0c9c3c8f
 | `stock-tracker-batch-{種類}-{env}` | EventBridge のルール | 関数ごとに 1 つ。下の「EventBridge のルール」 |
 | `/aws/lambda/{関数名}` | CloudWatch Logs のロググループ | 各関数のログ |
 
-`{env}` は `dev` か `prod`、`{種類}` は `minute`、`hourly`、`summary`、`daily`、`forecast`、`temporary-alert-expiry`。関数のスタックは `NagiyuStockTrackerLambda{Env}`、ルールのスタックは `NagiyuStockTrackerEventBridge{Env}`。名前と、関数の既定値は [Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)のとおり。イメージの置き場の ECR は[デプロイ先](../deploy.md)の「スタック」にある。
+`{env}` は `dev` か `prod`、`{種類}` は `minute`、`hourly`、`summary`、`daily`、`forecast`、`temporary-alert-expiry`。関数のスタックは `NagiyuStockTrackerLambda{Env}`、ルールのスタックは `NagiyuStockTrackerEventBridge{Env}`。名前と、関数の既定値は [Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)のとおり。イメージの置き場の ECR は[デプロイ先](../deploy.md)の「スタック」にある。
 
 ## 設定値
 
@@ -42,8 +42,8 @@ sources_hash: 8421efecb67312339dc5761fa976e6d16d041c0e2907a63abfc0712c0c9c3c8f
 | forecast | 1024 MB | 15 分 | 1 | `forecast.handler` |
 | temporary-alert-expiry | 512 MB | 5 分 | 設定しない | `temporary-alert-expiry.handler` |
 
-- 表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ) は、[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の既定値のまま。タグの `Service` は `stock-tracker`
-- ロググループは、どの関数も新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の「ロググループ」)
+- 表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ) は、[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)の既定値のまま。タグの `Service` は `stock-tracker`
+- ロググループは、どの関数も新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md#ロググループ)の「ロググループ」)
 - 6 関数とも、共通部品の既定どおり、エラー履歴への書き込みが有効で、`ERROR_EVENTS_TABLE_NAME` と `dynamodb:PutItem` ([エラーイベントのテーブル](../../../../platform/specs/data/error-events.md)) が付く
 - 再試行 (非同期呼び出しの再試行回数) と DLQ は、コードが指定しない。AWS の既定に従う。EventBridge のルールのターゲットにも、再試行や DLQ の設定はない
 - forecast のタイムアウトは、手動で起動する初期値算出 (リプレイ) が Lambda の上限の 15 分に収まる前提で、上限いっぱいにしている
@@ -97,7 +97,7 @@ summary は、日次サマリーを 1 件以上保存した回の終わりに、
 
 ## 権限
 
-6 関数は、1 つの実行ロールを共有する。実行ロールの権限のうち、共通部品の既定で付くもの (ログの書き込み、X-Ray、エラー履歴への書き込み) は[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)に従う。マネージドポリシー `stock-tracker-batch-runtime-{env}` が足すのは次の 2 つ。
+6 関数は、1 つの実行ロールを共有する。実行ロールの権限のうち、共通部品の既定で付くもの (ログの書き込み、X-Ray、エラー履歴への書き込み) は[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)に従う。マネージドポリシー `stock-tracker-batch-runtime-{env}` が足すのは次の 2 つ。
 
 | Sid | 対象 | 許可する操作 |
 |---|---|---|

@@ -45,7 +45,7 @@ prod の証明書を作り直すと ACM が新しい検証値を発行する。�
 
 ### SSM パラメータと出力
 
-他のスタックは、値を SSM から読む (スタックの出力は人が見る用)。ゾーンの SSM パラメータ (`/nagiyu/shared/route53/hosted-zone-id` と `hosted-zone-name`) は、[デプロイ先](../deploy.md)の「DNS レコードの作り方」にある。
+他のスタックは、値を SSM から読む (スタックの出力は人が見る用)。ゾーンの SSM パラメータ (`/nagiyu/shared/route53/hosted-zone-id` と `hosted-zone-name`) は、[CloudFront の ALIAS レコード](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/cloudfront.md#alias-レコード)が読む。
 
 | SSM パラメータ | 書くスタック | 値 |
 |---|---|---|

@@ -23,7 +23,7 @@ sources_hash: aa41900e397c5a3093651d487e442237e4d50a516a9a6d5e088de22df25fe38b
 |---|---|---|
 | `nagiyu-quick-clip-storage-{env}` | S3 バケット | 動画とクリップなど、ジョブの成果物の置き場 |
 
-`{env}` は `dev` か `prod`。スタックは `NagiyuQuickClipStorage{Env}` ([デプロイ先](../deploy.md))。暗号化 (SSE-S3)・パブリックアクセスの遮断・HTTPS 以外のアクセスの拒否は、[サービスの S3 バケット](../../../../platform/specs/resource/service-bucket.md)が固定する。
+`{env}` は `dev` か `prod`。スタックは `NagiyuQuickClipStorage{Env}` ([デプロイ先](../deploy.md))。暗号化 (SSE-S3)・パブリックアクセスの遮断・HTTPS 以外のアクセスの拒否は、[サービスの S3 バケット](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/service-bucket.md)が固定する。
 
 ## 設定値
 

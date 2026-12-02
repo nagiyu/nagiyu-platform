@@ -37,7 +37,7 @@ Next.js の Web を動かす実行環境。dev は Lambda 関数 (Function URL)�
 
 ### dev: Lambda
 
-名前と、関数の既定値は [Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)のとおり。Portal の差分だけを示す。
+名前と、関数の既定値は [Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)のとおり。Portal の差分だけを示す。
 
 | 項目 | 値 | 共通部品の既定との違い |
 |---|---|---|
@@ -49,7 +49,7 @@ Next.js の Web を動かす実行環境。dev は Lambda 関数 (Function URL)�
 | エラー履歴への書き込み | なし | 基底の既定どおり |
 
 - 表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ、タグ、CloudFront からの呼び出しの許可) は既定値のまま
-- `adoptExistingLogGroup` を付けるのは、CloudFormation の管理外に同名のロググループがすでにあり、ロググループを作ると名前が衝突するため。この関数が既存だから付けているもので、新しい関数は付けない ([Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の「ロググループ」)
+- `adoptExistingLogGroup` を付けるのは、CloudFormation の管理外に同名のロググループがすでにあり、ロググループを作ると名前が衝突するため。この関数が既存だから付けているもので、新しい関数は付けない ([Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md#ロググループ)の「ロググループ」)
 
 ### prod: ECS のタスクとサービス
 
@@ -98,7 +98,7 @@ Next.js の Web を動かす実行環境。dev は Lambda 関数 (Function URL)�
 
 ### SSM パラメータ
 
-ALB とクラスターのスタックが書き、ECS サービスのスタックが読む。名前の定義は `@nagiyu/infra-common` の `SSM_PARAMETERS` (`src/utils/ssm.ts`) にある。
+ALB とクラスターのスタックが書き、ECS サービスのスタックが読む。名前の定義は `@nagiyu/infra-common` の `SSM_PARAMETERS` ([参照名](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/references.md)) にある。
 
 | SSM パラメータ | 値 |
 |---|---|

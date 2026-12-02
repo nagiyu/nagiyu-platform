@@ -21,7 +21,7 @@ Next.js の Web を動かす Lambda 関数と、その実行ロール・マネ�
 | `stock-tracker-web-runtime-{env}` | IAM マネージドポリシー | 実行ロールの権限 (下の「権限」) |
 | `/aws/lambda/nagiyu-stock-tracker-web-{env}` | CloudWatch Logs のロググループ | 関数のログ |
 
-`{env}` は `dev` か `prod`。スタックは `NagiyuStockTrackerLambda{Env}`。名前と、実行ロールの構成は [Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)のとおり。
+`{env}` は `dev` か `prod`。スタックは `NagiyuStockTrackerLambda{Env}`。名前と、実行ロールの構成は [Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)のとおり。
 
 ## 設定値
 
@@ -32,8 +32,8 @@ Next.js の Web を動かす Lambda 関数と、その実行ロール・マネ�
 | Function URL の認証 | AWS_IAM。直接呼ぶと 403 になる |
 | Function URL の CORS | すべてのオリジン・メソッド・ヘッダーを許可。プリフライトの結果の保持は 86400 秒 |
 
-- メモリは既定 (512 MB) から 1024 MB に上げている。タイムアウトと、表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ、CloudFront からの呼び出しの許可) は、[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の既定値のまま
-- ロググループは新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の「ロググループ」)
+- メモリは既定 (512 MB) から 1024 MB に上げている。タイムアウトと、表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ、CloudFront からの呼び出しの許可) は、[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)の既定値のまま
+- ロググループは新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md#ロググループ)の「ロググループ」)
 - 実行ロールは、AWS 管理ポリシー `AWSLambdaBasicExecutionRole` と、`stock-tracker-web-runtime-{env}` を持つ
 - 共通部品の既定どおり、エラー履歴への書き込みが有効で、`ERROR_EVENTS_TABLE_NAME` と `dynamodb:PutItem` ([エラーイベントのテーブル](../../../../platform/specs/data/error-events.md)) が付く
 
@@ -58,7 +58,7 @@ Next.js の Web を動かす Lambda 関数と、その実行ロール・マネ�
 
 ## 権限
 
-実行ロールの権限のうち、共通部品の既定で付くもの (ログの書き込み、X-Ray、エラー履歴への書き込み) は[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)に従う。マネージドポリシー `stock-tracker-web-runtime-{env}` が足すのは次の 2 つ。
+実行ロールの権限のうち、共通部品の既定で付くもの (ログの書き込み、X-Ray、エラー履歴への書き込み) は[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)に従う。マネージドポリシー `stock-tracker-web-runtime-{env}` が足すのは次の 2 つ。
 
 | Sid | 対象 | 許可する操作 |
 |---|---|---|

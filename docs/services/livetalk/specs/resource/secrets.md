@@ -19,7 +19,7 @@ OpenAI の API キーと、Web Push の VAPID 鍵を持つ Secrets Manager の�
 | `/nagiyu/livetalk/{env}/openai/api-key` | Secrets Manager のシークレット | OpenAI の API キー ([OpenAI の使い方](./openai.md)) | `NagiyuLiveTalkSecrets{Env}` |
 | `nagiyu-livetalk-vapid-{env}` | Secrets Manager のシークレット | Web Push の VAPID 鍵のペア | `NagiyuLiveTalkSecrets{Env}` |
 
-`{env}` は `dev` か `prod`、`{Env}` は `Dev` か `Prod`。名前は `@nagiyu/infra-common` の `SECRET_NAMES` が持つ。タグは `Application` が `nagiyu`、`Environment` が環境名、`ManagedBy` が `CDK`、`Component` が `livetalk`。
+`{env}` は `dev` か `prod`、`{Env}` は `Dev` か `Prod`。名前は `@nagiyu/infra-common` の `SECRET_NAMES` ([参照名](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/references.md)) が持つ。タグは `Application` が `nagiyu`、`Environment` が環境名、`ManagedBy` が `CDK`、`Component` が `livetalk`。
 
 `AUTH_SECRET` は Auth が作るシークレットを読むだけで、LiveTalk では作らない ([Auth のシークレット](../../../auth/specs/resource/secrets.md)、[認証の規約](../../../../platform/rules/authentication.md))。
 

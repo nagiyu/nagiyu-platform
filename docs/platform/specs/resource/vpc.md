@@ -49,17 +49,12 @@ sources_hash: 3250d06aa768cd556093203f9f1abb7ce5861ae9c7bf30041dc1e2cadc11cbf0
 
 ## 利用側の取り込み
 
-利用側のスタックは `importSharedVpc` (`@nagiyu/infra-common` の `src/utils/vpc.ts`) で VPC を取り込む。
-
-- VPC の ID とサブネットの ID を SSM から読み、`us-east-1a` と `us-east-1b` に 1 つずつのパブリックサブネットを持つ VPC として扱う
-- サブネットの ID はデプロイ時にしか決まらないので、分割した値からインデックスで取り出す
-- 戻り値は VPC と、サブネット ID の一覧
+利用側のスタックは、共通部品の `importSharedVpc` で VPC を取り込む。取り込みの振る舞いは [共有 VPC の取り込み](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/vpc-import.md)にある。
 
 ## 理由
 
 - パブリックサブネットだけで、NAT ゲートウェイを置かない。NAT は置くだけで固定の費用がかかる。ワークロードは、パブリック IP を付けてインターネットへ出る
 - dev も 2 つの AZ にサブネットを持つ。ALB は 2 つ以上の AZ のサブネットを要求するため、dev だけ 1 つにはできない。NAT がないので、AZ を増やしても固定の費用は増えない
-- 取り込みは環境で分岐せず、常に 2 サブネットとして扱う。環境ごとに AZ の数を変えると、何 AZ を使うかが取り込み側の書き方に散らばる。AZ を絞りたいときは、各リソースに渡すサブネットの側で選ぶ
 - dev にセカンダリ CIDR (`10.2.0.0/24`) を足して 1b のサブネットを作る。プライマリ CIDR を直接広げると VPC の再作成になるため、後から足せるセカンダリで空間を確保する。AWS は、VPC の CIDR のどれかが `10.0.0.0/15` の範囲 (`10.0.0.0` から `10.1.255.255`) にあるとき、`10.0.0.0/16` の範囲 (`10.0.x.x`) の CIDR を追加できないと定めている ([IPv4 CIDR block association restrictions](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html))。dev のプライマリは `10.0.0.0/24` なので `10.0.x.x` は使えない。`10.1.x.x` は prod が使うので、環境ごとに範囲を分ける方針 (下記) から外れないよう、どちらの範囲でもない `10.2.0.0/24` を選ぶ
 - 環境ごとに CIDR を分ける (dev は `10.0.x.x` と `10.2.x.x`、prod は `10.1.x.x`)。アドレスを見れば、どちらの環境かがわかるため
 - Lambda は VPC に置かない。Function URL や CloudFront 経由で公開し、VPC 内のリソースを必要としないため

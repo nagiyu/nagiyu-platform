@@ -32,8 +32,8 @@ Next.js の Web を動かす Lambda 関数と、その実行ロール・ログ�
 | CloudFront からの呼び出しの許可 | `cloudfront.amazonaws.com` に、`lambda:InvokeFunctionUrl` (AWS_IAM) と、Function URL 経由に限った `lambda:InvokeFunction` を許す。対象はこのアカウントの全ディストリビューション |
 | Function URL の CORS | すべてのオリジン・メソッド・ヘッダーを許可。プリフライトの結果を 86,400 秒保持する |
 
-- 表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ、タグ) は、[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の既定値のまま
-- ロググループは新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の「ロググループ」)
+- 表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ、タグ) は、[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)の既定値のまま
+- ロググループは新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md#ロググループ)の「ロググループ」)
 
 ## 環境変数
 
@@ -51,7 +51,7 @@ Next.js の Web を動かす Lambda 関数と、その実行ロール・ログ�
 | `ENCRYPTION_SECRET_NAME` | セッションの暗号化キーのシークレット名 | [シークレット](./secrets.md)の暗号化キー |
 | `AWS_REGION_FOR_SDK` | AWS SDK のリージョン | スタックのリージョン |
 | `VAPID_PUBLIC_KEY`、`VAPID_PRIVATE_KEY` | Web Push の署名キー | [シークレット](./secrets.md)の VAPID キー。デプロイ時に取り出して渡す |
-| `ERROR_EVENTS_TABLE_NAME` | エラー履歴の書き込み先 | [Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)が設定する |
+| `ERROR_EVENTS_TABLE_NAME` | エラー履歴の書き込み先 | [Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)が設定する |
 
 ## 権限
 

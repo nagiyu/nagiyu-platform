@@ -44,7 +44,7 @@ sources_hash: 0a82a78be5808ef47703e2d6f6445c682998d74f423fa194850b7d12133ef147
 | コンテナのイメージ | バッチ用の ECR リポジトリの、デプロイ時の環境変数 `IMAGE_TAG` のタグ。なければデプロイが失敗する |
 | ログの保持期間 | 1 週間 (ログのストリームの接頭辞は `batch`)。スタックを消すと一緒に消える |
 | スクリーンショットの保持期間 | 7 日で自動で削除 |
-| バケットの設定 | バージョニングなし。スタックを消してもバケットは残す。暗号化・パブリックアクセスの遮断・HTTPS の強制は[サービスの S3 バケット](../../../../platform/specs/resource/service-bucket.md)が固定する |
+| バケットの設定 | バージョニングなし。スタックを消してもバケットは残す。暗号化・パブリックアクセスの遮断・HTTPS の強制は[サービスの S3 バケット](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/service-bucket.md)が固定する |
 
 - イメージは Playwright の公式イメージ (jammy) を土台にし、Node だけ公式のバイナリの 26.13.0 に差し替えて、ビルドの中で sha256 を検証している。起動のコマンドは `node services/niconico-mylist-assistant/batch/dist/index.js`
 - タグは `Application` が `nagiyu`、`Service` が `niconico-mylist-assistant`、`Environment` が環境名

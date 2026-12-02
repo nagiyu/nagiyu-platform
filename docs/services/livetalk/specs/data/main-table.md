@@ -48,7 +48,7 @@ LiveTalk のデータをすべて保存する DynamoDB の 1 つのテーブル�
 | prod | 残す |
 
 - スタックは `NagiyuLiveTalkDynamoDB{Env}` (`{Env}` は `Dev` か `Prod`)。タグは `Application` が `nagiyu`、`Environment` が環境名、`ManagedBy` が `CDK`、`Component` が `livetalk`
-- 名前は[Web の実行環境](../resource/web-runtime.md)と[バッチの実行環境](../resource/batch-runtime.md)の環境変数 `DYNAMODB_TABLE_NAME` で渡す。ARN とテーブルの名前は、どのスタックも `@nagiyu/infra-common` の命名の関数 (`getDynamoDBTableName`、`getDynamoDBTableArn`) で、独立に組み立てる
+- 名前は[Web の実行環境](../resource/web-runtime.md)と[バッチの実行環境](../resource/batch-runtime.md)の環境変数 `DYNAMODB_TABLE_NAME` で渡す。ARN とテーブルの名前は、どのスタックも `@nagiyu/infra-common` の[命名の関数](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/naming.md) (`getDynamoDBTableName`、`getDynamoDBTableArn`) で、独立に組み立てる
 - Entity の読み書きの部品は、nagiyu/nagiyu-aws の `docs/entity-store.md` と nagiyu/nagiyu-aws の `docs/entity-mapper.md`、回数の数え方は nagiyu/nagiyu-aws の `docs/usage-counter.md` にある
 
 ## キー設計

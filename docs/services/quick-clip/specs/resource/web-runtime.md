@@ -22,7 +22,7 @@ Next.js の Web を動かす Lambda 関数と、その実行ロール・ログ�
 | `/aws/lambda/nagiyu-quick-clip-web-{env}` | CloudWatch Logs のロググループ | 関数のログ |
 | `nagiyu-quick-clip-ecr-{env}` | ECR リポジトリ | Web のイメージの置き場。タグはコミットの SHA |
 
-`{env}` は `dev` か `prod`。スタックは `NagiyuQuickClipLambda{Env}` ([デプロイ先](../deploy.md))。名前と、実行ロールの構成は [Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)のとおり。
+`{env}` は `dev` か `prod`。スタックは `NagiyuQuickClipLambda{Env}` ([デプロイ先](../deploy.md))。名前と、実行ロールの構成は [Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)のとおり。
 
 ## 設定値
 
@@ -35,8 +35,8 @@ Next.js の Web を動かす Lambda 関数と、その実行ロール・ログ�
 | Function URL の CORS の許可するメソッド・ヘッダー | すべて |
 | Function URL の CORS の保持 | 1 日 |
 
-- メモリだけが共通部品の既定 (512 MB) と違う。タイムアウトと、表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ、タグ、CloudFront からの呼び出しの許可) は、[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の既定値のまま
-- ロググループは新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の「ロググループ」)
+- メモリだけが共通部品の既定 (512 MB) と違う。タイムアウトと、表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ、タグ、CloudFront からの呼び出しの許可) は、[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)の既定値のまま
+- ロググループは新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md#ロググループ)の「ロググループ」)
 - エラー履歴への書き込みは、共通部品の既定ではなく、このスタックが環境変数と権限を足す
 
 ## 環境変数
@@ -75,7 +75,7 @@ Web のイメージのビルドで、クライアントのコードに埋め込�
 
 ## 権限
 
-実行ロールの権限のうち、共通部品の既定で付くもの (ログの書き込み、X-Ray など) は[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)に従う。Quick Clip が足すのは次のとおり。
+実行ロールの権限のうち、共通部品の既定で付くもの (ログの書き込み、X-Ray など) は[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)に従う。Quick Clip が足すのは次のとおり。
 
 | 対象 | 許可する操作 |
 |---|---|
