@@ -2,8 +2,7 @@
 sources:
   - infra/niconico-mylist-assistant/bin/niconico-mylist-assistant.ts
   - infra/niconico-mylist-assistant/lib/cloudfront-stack.ts
-  - .github/workflows/niconico-mylist-assistant-deploy.yml
-sources_hash: 5ba47a274033e5add3eb495991dd6562073781898e944bf98403f9b3b9221123
+sources_hash: 24d1ff21c80a725f2aa0c4827e9247c671177f689416d906e83894c702ec9ae1
 ---
 
 # niconico-mylist-assistant のデプロイ先
@@ -38,33 +37,7 @@ CloudFront のスタックは `us-east-1` に固定する (CloudFront の制約)
 
 ## デプロイの流れ
 
-`.github/workflows/niconico-mylist-assistant-deploy.yml` が行う。
-
-| 項目 | 内容 |
-|---|---|
-| トリガー | develop・`integration/**`・master への push (`services/niconico-mylist-assistant/**`、`infra/niconico-mylist-assistant/**`、`infra/tsconfig.json`、`package.json`、`package-lock.json`、`.node-version`、このワークフローと、使う composite action・それが呼ぶスクリプトが変わったとき)。手動実行 (dev か prod を選ぶ) |
-| デプロイ先の環境 | [dev と prod の切り替え](../../../platform/specs/deploy.md#dev-と-prod-の切り替え) の規則 |
-| 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
-| イメージのタグ | コミットの SHA |
-
-```mermaid
-flowchart TD
-    A[prepare-infrastructure<br/>DynamoDB・Secrets・ECR 2 つ・S3] --> B[build-web<br/>Web のイメージ]
-    A --> C[build-batch<br/>バッチのイメージ]
-    B --> D[deploy<br/>全スタック]
-    C --> D
-    D --> E[verify<br/>ヘルスチェック]
-```
-
-| ジョブ | 内容 |
-|---|---|
-| `prepare-infrastructure` | CDK の Bootstrap の後、DynamoDB・Secrets・Web ECR・Batch ECR・S3 のスタックをデプロイする |
-| `build-web` | Web アプリをビルドし、イメージを ECR に push する |
-| `build-batch` | バッチのワーカーのイメージを ECR に push する (`prepare-infrastructure` の後、`build-web` と並行) |
-| `deploy` | Secrets Manager の値を取り出し、全スタックをデプロイする (`--all`)。ワークフローは `--exclude` で `prepare-infrastructure` のスタックを除くつもりで渡しているが、CDK CLI は `--exclude` を受け付けず無視するため、先行の 5 つのスタックも含めた全スタックが対象になる |
-| `verify` | CloudFront のスタックの出力からディストリビューションのドメイン名を取り出し、そのドメインでヘルスチェックを行う ([ヘルスチェック](../../../platform/specs/deploy.md#ヘルスチェック)) |
-
-CloudFront のキャッシュ削除は行わない。
+デプロイは nagiyu/nagiyu-niconico-mylist-assistant のワークフローが行う。nagiyu-platform にはデプロイのワークフローを持たない。
 
 ## 理由
 
