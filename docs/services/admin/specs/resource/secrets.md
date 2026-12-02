@@ -74,7 +74,7 @@ gh workflow run admin-deploy.yml --ref <dev に載っているブランチ> -f e
 
 初回のデプロイでは、シークレットが `REPLACE_ME` で作られる。実際の鍵で上書きしてから、Admin を再デプロイする。
 
-1. 鍵のペアを作る。Tools の VAPID キー生成画面 (`/vapid-generator`。ホストは[Tools のデプロイ先](../../../tools/specs/deploy.md)) で作る (`publicKey` と `privateKey` を返すので、そのままシークレットの値に使える)。コマンドで作るときは、`web-push` を `--json` 付きで使う。`{"publicKey":"...","privateKey":"..."}` の形で出るので、そのままシークレットの値に使える
+1. 鍵のペアを作る。Tools の VAPID キー生成画面 (https://tools.nagiyu.com/vapid-generator) で作る (`publicKey` と `privateKey` を返すので、そのままシークレットの値に使える)。コマンドで作るときは、`web-push` を `--json` 付きで使う。`{"publicKey":"...","privateKey":"..."}` の形で出るので、そのままシークレットの値に使える
 
     ```bash
     npx web-push generate-vapid-keys --json
