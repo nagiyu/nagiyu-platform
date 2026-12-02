@@ -12,7 +12,6 @@ WORKDIR /app
 
 # モノレポ全体のpackage.jsonとソースをコピー
 COPY package*.json ./
-COPY services/tools ./services/tools/
 COPY services/codec-converter ./services/codec-converter/
 
 # 依存関係をインストール（ソースコード存在下で実行）

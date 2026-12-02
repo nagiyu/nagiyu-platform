@@ -1,7 +1,7 @@
 ---
 sources:
   - package.json
-sources_hash: 9b91bbe88d9d43370fa73f1ceee2aa5762fa7461b8ead995f7c0f532c37620ed
+sources_hash: d159613fd5511407ee0503c41237f2e320868f7771caa15954e262f58fe5b915
 ---
 
 # モノレポの構成の規約
@@ -18,7 +18,6 @@ npm workspaces によるモノレポの、ディレクトリ・パッケージ�
 |---|---|
 | `services/<service>/core`、`web`、`batch` | サービスのパッケージ |
 | `services/<service>/lambda/*` | 1 つのサービスの中の Lambda ごとのパッケージ。今は quick-clip だけが持つ |
-| `services/tools` | tools は 1 つのパッケージで、core・web・batch に分けない |
 | `infra`、`infra/*` | CDK |
 | `docs-site` | docs の公開サイト |
 
@@ -38,7 +37,6 @@ npm workspaces によるモノレポの、ディレクトリ・パッケージ�
 |---|---|
 | `services/<service>/core`、`web`、`batch` | `@nagiyu/<service>-core`、`@nagiyu/<service>-web`、`@nagiyu/<service>-batch` |
 | `services/quick-clip/lambda/<name>` | `@nagiyu/quick-clip-lambda-<name>` |
-| `services/tools` | `@nagiyu/tools` |
 | `infra` | `@nagiyu/infra` |
 | `infra/<name>` | `@nagiyu/infra-<name>` |
 | `docs-site` | `@nagiyu/docs-site` |
