@@ -13,13 +13,12 @@
 
 | 段階 | サービス | 必要なこと |
 |---|---|---|
-| A | tools / share-together / stock-tracker / niconico-mylist-assistant / portal | `.env.test` のまま動く。core のビルドだけ (portal と tools は core も無い) |
+| A | share-together / stock-tracker / niconico-mylist-assistant / portal | `.env.test` のまま動く。core のビルドだけ (portal は core も無い) |
 | B | auth / livetalk / admin | `.env.test` に環境変数を足す。admin はさらに偽の DynamoDB が要る |
 | C | codec-converter / quick-clip | インメモリ DB の仕組みが無い。偽の AWS サーバーに向ける |
 
 | サービス | web ディレクトリ | 事前にビルドするパッケージ |
 |---|---|---|
-| tools | `services/tools` | なし |
 | portal | `services/portal/web` | なし |
 | share-together | `services/share-together/web` | `@nagiyu/share-together-core` |
 | stock-tracker | `services/stock-tracker/web` | `@nagiyu/stock-tracker-core` |
@@ -40,13 +39,6 @@
 - ロールは `x-test-user-roles` ヘッダで差し替える (対応しているサービスのみ)。
 - `ERROR_EVENTS_TABLE_NAME` が無いサービスでは、500 のたびにサーバーログへ `ERROR_EVENTS_TABLE_NAME が設定されていません` が出る。害はない。
 - `next dev` だけで起きる挙動がある。たとえば admin の一覧 API は、不正な cursor に `next dev` では 500 を返すが、本番ビルドでは 400 を返す。API のステータスが怪しいときは、本番ビルドでも確かめてもらうよう報告に書く。
-
-## tools (段階 A)
-
-- 認証なし。環境変数も不要。`.env.test` が無いので、起動の形から `DOTENV_CONFIG_PATH` と `NODE_OPTIONS` の指定を外す。
-- 数十万文字の入力は value setter で流す。クリップボードを使うツールは permissions を許可する。
-- 初回の移行ダイアログは、`addInitScript` で `localStorage.setItem('tools-migration-dialog-shown', JSON.stringify('true'))` を入れると出ない。
-- Base64 と URL の画面は、モードの切り替えと変換のボタンが同じ表示名 (「エンコード」「デコード」)。変換のボタンは aria-label (`/^入力を/`) で取る。
 
 ## portal (段階 A)
 
