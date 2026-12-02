@@ -111,7 +111,7 @@ gh api repos/nagiyu/<リポジトリ>/issues/<番号>/labels -f "labels[]=claude
 
 ### リリースの Issue を立てる
 
-本文は次の形にし、起票と同時にラベル `claude` を付ける。
+本文は次の形にする。起票したら、ラベル `claude` を付ける。ほかのラベルと別の操作で、最後に付ける (理由は [Issue の窓口の規約](../../../docs/platform/rules/issue-desk.md) にある)。
 
 ```
 ## 背景 (WHY)
