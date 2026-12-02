@@ -13,7 +13,7 @@
 
 | 段階 | サービス | 必要なこと |
 |---|---|---|
-| A | share-together / stock-tracker / niconico-mylist-assistant / portal | `.env.test` のまま動く。core のビルドだけ (portal は core も無い) |
+| A | share-together / stock-tracker / portal | `.env.test` のまま動く。core のビルドだけ (portal は core も無い) |
 | B | auth / livetalk / admin | `.env.test` に環境変数を足す。admin はさらに偽の DynamoDB が要る |
 | C | codec-converter / quick-clip | インメモリ DB の仕組みが無い。偽の AWS サーバーに向ける |
 
@@ -22,7 +22,6 @@
 | portal | `services/portal/web` | なし |
 | share-together | `services/share-together/web` | `@nagiyu/share-together-core` |
 | stock-tracker | `services/stock-tracker/web` | `@nagiyu/stock-tracker-core` |
-| niconico-mylist-assistant | `services/niconico-mylist-assistant/web` | `@nagiyu/niconico-mylist-assistant-core` |
 | auth | `services/auth/web` | `@nagiyu/auth-core` |
 | livetalk | `services/livetalk/web` | `@nagiyu/livetalk-core` |
 | admin | `services/admin/web` | `@nagiyu/admin-core` |
@@ -70,16 +69,6 @@
 - 「サマリー更新」は、実在する dev の Lambda を呼びにいく。ローカルでは権限が無く 500 になるが、押さないか、route でモックする。
 - seed の tickers には `tickerId` を自分で渡す (`{取引所の API キー}:{シンボル}` にそろえる)。exchanges の取引時間は、`start` と `end` をトップレベルに置く。
 - 権限なしのロールは、`x-test-user-roles` に関係の無い文字列を入れれば作れる。
-
-## niconico-mylist-assistant (段階 A)
-
-- seed: `POST /api/test/videos {count,startId,favoriteCount,skipUserSetting}`、`DELETE /api/test/videos` (全消し)。`POST /api/test/session` はダミーのセッションを入れる。
-- ダミーのセッションは復号に失敗して `validity:'invalid'` になり、登録ボタンが無効になる。登録 UI を触るには、`page.route` で次をモックする。
-    - `GET /api/niconico/session` を `{hasSession:true,validity:'valid'}` にする
-    - `/api/mylist/register` と `/api/batch/status/**`
-- seed 動画のサムネイルは `https://example.com/*.jpg` なので、route で 1x1 の PNG を返す。
-- ニコニコの実 API は読み取りなら動く (検索、`sm9` の getthumbinfo)。外部への書き込み (マイリスト登録の実行) はしない。
-- 更新中で無効になったボタンへのクリックは、`page.mouse.click` を座標で打って確かめる。`force` のクリックはカードを開いてしまう。
 
 ## auth (段階 B)
 

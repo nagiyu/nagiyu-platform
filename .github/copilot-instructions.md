@@ -26,7 +26,6 @@ services/          # アプリケーション
 ├── codec-converter/          # コーデック変換サービス（core + web + batch）
 ├── dev-sync/                 # prod → dev データ同期（batch）
 ├── livetalk/                 # リブトーク: AI コンパニオン（core + web + batch）
-├── niconico-mylist-assistant/ # ニコニコマイリスト管理（core + web + batch）
 ├── portal/                   # 技術メディアサイト（web）
 ├── quick-clip/               # クイッククリップ（core + web + batch + lambda）
 ├── share-together/           # みんなでシェアリスト（core + web）
