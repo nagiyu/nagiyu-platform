@@ -26,7 +26,7 @@ npm ci                                                    # 約 60 秒
 
 | 段階 | サービス | 必要なこと |
 |---|---|---|
-| A | tools / share-together / stock-tracker / niconico-mylist-assistant / portal | `.env.test` のまま動く。core のビルドだけ |
+| A | share-together / stock-tracker / niconico-mylist-assistant / portal | `.env.test` のまま動く。core のビルドだけ |
 | B | auth / livetalk / admin | `.env.test` に環境変数を足す (`USE_IN_MEMORY_DB=true` など)。admin はさらに偽の DynamoDB が要る |
 | C | codec-converter / quick-clip | インメモリ DB の仕組みが無い。偽の AWS サーバーに `AWS_ENDPOINT_URL*` で向ける |
 
