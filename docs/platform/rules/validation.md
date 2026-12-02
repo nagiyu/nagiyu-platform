@@ -20,7 +20,6 @@ sources_hash: d159613fd5511407ee0503c41237f2e320868f7771caa15954e262f58fe5b915
 
 - auth の `lib/manual-roles.ts`
 - quick-clip の `lib/upload-validation.ts`
-- niconico-mylist-assistant の `lib/mylist-register-validation.ts`
 - share-together の `lib/api/validation.ts`。この service は route の中でも検証し、グループの規則 (人数の上限や重複の招待など) は core の `libs/group.ts` に置いている
 
 ### 戻り値は `ValidationResult` にする
@@ -29,7 +28,7 @@ sources_hash: d159613fd5511407ee0503c41237f2e320868f7771caa15954e262f58fe5b915
 
 例外として、次は別の戻り値にしている。
 
-- codec-converter の core と niconico-mylist-assistant の web は、独自の結果の型を定義している (codec-converter は `isValid` と `errorMessage`)
+- codec-converter の core は、独自の結果の型 (`isValid` と `errorMessage`) を定義している
 - quick-clip の web の `validateUploadFile` は、不正な理由のメッセージ、または問題がなければ `null` を返す (`string | null`)
 - auth の web の `validateManualRoles` は、独自の型 (`ManualRolesValidation`) を返す
 - share-together の core のグループの規則 (`validateAcceptLimit` など) は、違反を例外で投げる

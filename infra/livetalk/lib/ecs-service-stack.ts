@@ -283,7 +283,7 @@ export class LiveTalkEcsServiceStack extends cdk.Stack {
         logGroup,
       }),
       environment: {
-        // admin / niconico-mylist-assistant 等と同じく environment 値をそのまま渡す。
+        // admin 等と同じく environment 値をそのまま渡す。
         // 'development' にすると @nagiyu/nextjs の cookie 名サフィックスと domain スコープが
         // Auth サービスの発行 cookie とずれるため、'dev' / 'prod' を使う。
         NODE_ENV: environment,
