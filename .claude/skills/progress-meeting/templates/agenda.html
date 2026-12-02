@@ -1,0 +1,109 @@
+<title>進捗会議の議題</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* 上から順に読んで選べる 1 段組。区分 (論点 / リリース / その他) を色の帯で分け、議題は番号を大きく出す */
+:root {
+  --bg: #f3f5f4; --surface: #ffffff; --fg: #1d2523; --muted: #5f6b68; --line: #d5dbd9;
+  --issue: #1f6f78; --issue-bg: #e2f1f2; --release: #8a5a00; --release-bg: #fbf0dc; --other: #5f6b68; --other-bg: #e9eeec;
+  --code-bg: #e9eeec;
+  --font-body: "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121817; --surface: #1a2220; --fg: #e3e9e7; --muted: #95a29e; --line: #2c3734;
+  --issue: #5fb7c0; --issue-bg: #16302f; --release: #e8b25a; --release-bg: #3a2e18; --other: #95a29e; --other-bg: #222b29;
+  --code-bg: #222b29; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121817; --surface: #1a2220; --fg: #e3e9e7; --muted: #95a29e; --line: #2c3734;
+  --issue: #5fb7c0; --issue-bg: #16302f; --release: #e8b25a; --release-bg: #3a2e18; --other: #95a29e; --other-bg: #222b29;
+  --code-bg: #222b29; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.75; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 36px; }
+h1 { font-size: 26px; line-height: 1.35; margin: 0; }
+h2 { font-size: 17px; margin: 0; padding: 4px 12px; border-radius: 6px; }
+h2.issue { background: var(--issue-bg); color: var(--issue); }
+h2.release { background: var(--release-bg); color: var(--release); }
+h2.other { background: var(--other-bg); color: var(--other); }
+h3 { font-size: 16px; margin: 0; }
+p { margin: 0; }
+.lead { color: var(--muted); }
+section { display: grid; gap: 12px; min-width: 0; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; grid-template-columns: 2.4em 1fr; gap: 4px 12px; }
+.item .no { font-family: var(--font-mono); font-size: 24px; font-weight: 600; line-height: 1.2; grid-row: 1 / span 9; }
+.item > :not(.no) { grid-column: 2; min-width: 0; }
+.meta { color: var(--muted); font-size: 13px; }
+.meta .since { font-family: var(--font-mono); }
+ul { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; }
+code { font-family: var(--font-mono); font-size: .86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+a { color: var(--issue); }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 400; background: var(--bg); }
+tr:last-child td { border-bottom: none; }
+</style>
+
+<div class="wrap">
+
+<header>
+  <h1>進捗会議の議題 (YYYY-MM-DD)</h1>
+  <p class="lead">対象 N リポジトリ。番号で選んでください。選ばなかった議題は、次回にまた上がります。</p>
+</header>
+
+<section>
+  <h2 class="issue">溜まった論点の解消</h2>
+  <!-- 議題 1 つの型。判断待ち、まだ誰も見ていない Issue、ほかに頼んで待っているもの、閉じ損ねた Issue を、この型で並べる -->
+  <div class="item">
+    <div class="no">1</div>
+    <h3><a href="https://github.com/nagiyu/REPO/issues/0">REPO#0</a> 何の話か</h3>
+    <p class="meta">種類 (判断待ち / 窓口の無い Issue / 頼んで待ち / 閉じ損ね) · <span class="since">YYYY-MM-DD</span> から</p>
+    <ul>
+      <li>A: 選択肢</li>
+      <li>B: 選択肢</li>
+    </ul>
+    <p>勧め: A。理由</p>
+    <p class="meta">人に回した理由: 判断軸のどれに当たるか、どの軸が足りないか</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="release">リリースの調整</h2>
+  <div class="item">
+    <div class="no">2</div>
+    <h3>REPO: まだリリースしていない変更</h3>
+    <p class="meta"><span class="since">YYYY-MM-DD</span> から (いちばん古い変更が入った日)</p>
+    <p>master に無く、develop にある変更の中身。出すと使う側で何が変わるか</p>
+    <p>勧め: 出す / 見送る。理由</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="other">その他</h2>
+  <div class="item">
+    <div class="no">3</div>
+    <h3>REPO: 担当からの一言、レビュー待ちの PR</h3>
+    <p class="meta"><span class="since">YYYY-MM-DD</span> から</p>
+    <p>中身</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="other">取次役が答えたもの</h2>
+  <ul>
+    <li>何に、どう答えたか。使った判断軸</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="other">リポジトリごとの状況</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>リポジトリ</th><th>開いている PR</th><th>判断待ち</th><th>窓口の無い Issue</th><th>まだリリースしていない変更</th></tr></thead>
+    <tbody>
+      <tr><td>REPO</td><td>なし</td><td>なし</td><td>なし</td><td>なし</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</div>
