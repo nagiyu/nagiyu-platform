@@ -39,7 +39,7 @@ sources: []
 | `tests/helpers/` | テスト間で共有する補助。サービスが必要なときだけ置く |
 | `tests/setup.ts` | ブラウザ API のモックなど、全テストに共通のセットアップが要るときだけ置く |
 
-例外として、tools の一部は `src/**/__tests__` に、infra の codec-converter は `test/` にテストを置いている。また `services/share-together/core` と `services/stock-tracker/core` は、リポジトリ単位の Jest テストを `tests/e2e/` に置いている (Playwright の E2E ではない)。
+例外として、infra の codec-converter は `test/` にテストを置いている。また `services/share-together/core` と `services/stock-tracker/core` は、リポジトリ単位の Jest テストを `tests/e2e/` に置いている (Playwright の E2E ではない)。
 
 ## ユニットテスト
 
@@ -61,7 +61,7 @@ sources: []
 
 - `services/stock-tracker/web` は、対象を、テストで担保すると決めたファイルに絞って `global` を 100% とし、ディレクトリごとに 80% の閾値を足している
 - `services/niconico-mylist-assistant/batch` は閾値も `test:coverage` も持たない。中心の処理が実ブラウザを操作し、Jest では再現できないため、`tests/integration` の Playwright で確かめる
-- infra のうち、`admin`、`auth`、`niconico-mylist-assistant`、`quick-clip`、`share-together`、`tools` は Jest の設定も `test:coverage` も持たない。`quick-clip` の `test` は何も流さない (`echo`) スクリプトで、ほかの 5 つは `test` 自体を持たない
+- infra のうち、`admin`、`auth`、`niconico-mylist-assistant`、`quick-clip`、`share-together` は Jest の設定も `test:coverage` も持たない。`quick-clip` の `test` は何も流さない (`echo`) スクリプトで、ほかの 4 つは `test` 自体を持たない
 
 ### 新しいパッケージには `test:coverage` と閾値を揃える
 

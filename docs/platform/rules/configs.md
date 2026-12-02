@@ -3,9 +3,8 @@ sources:
   - package.json
   - services/admin/web/next.config.ts
   - services/portal/web/next.config.ts
-  - services/tools/next.config.ts
   - .prettierrc
-sources_hash: 7af9a414d96b07a272e5d3c952c82fb01ac2c96dab18bddeac5d918b5c3607d7
+sources_hash: 9182e6530e5c848b36b70ea389a507194f719960c597d4b248284d561ea78d3b
 ---
 
 # 設定ファイルの規約
@@ -21,7 +20,7 @@ sources_hash: 7af9a414d96b07a272e5d3c952c82fb01ac2c96dab18bddeac5d918b5c3607d7
 | 共通設定 | 継承するもの |
 |---|---|
 | `@nagiyu/tsconfig/base.json` | core、batch、`lambda/*`、`docs-site` の `tsconfig.json` |
-| `@nagiyu/tsconfig/web.json` | web の `tsconfig.json` (`services/tools` を含む。`base.json` を継承している) |
+| `@nagiyu/tsconfig/web.json` | web の `tsconfig.json` (`base.json` を継承している) |
 | `@nagiyu/eslint-config/base` | infra、`docs-site` の `eslint.config.mjs` (core と web の設定も土台にしている) |
 | `@nagiyu/eslint-config/core` | core、batch、`lambda/*` の `eslint.config.mjs` ([アーキテクチャの規約](./architecture.md)) |
 | `@nagiyu/eslint-config-next` | web の `eslint.config.mjs`。`@nagiyu/eslint-config/base` の後ろに並べる。Next.js 向けの差分だけを持ち、base は含まない |
@@ -33,7 +32,7 @@ sources_hash: 7af9a414d96b07a272e5d3c952c82fb01ac2c96dab18bddeac5d918b5c3607d7
 
 - infra は `@nagiyu/tsconfig/base.json` ではなく `infra/tsconfig.json` を土台にする。CDK の実行に合わせた設定が要るためである。`infra/auth`・`infra/codec-converter`・`infra/shared` は何も継承せず、同じ設定を自分で書いている。
 - codec-converter と quick-clip の web は、`.next/**` などの除外 (`globalIgnores`) を自分で足している。
-- `docs-site`・`services/tools` は、ルートと同じ内容の `.prettierrc` を自分でも持つ。
+- `docs-site` は、ルートと同じ内容の `.prettierrc` を自分でも持つ。
 
 ### 共通設定で対応できないときだけ上書きし、理由をコメントに書く
 
@@ -76,7 +75,7 @@ web の `next.config.ts` は、共通の土台を import せず、各サービ�
 
 `transpilePackages` は、そのサービスの `package.json` の `dependencies` と `devDependencies` のうち、`@nagiyu/` で始まるものから導く。手書きの一覧は、依存の増減に追従せず食い違う。`package.json` を読めなかったときは、パスと原因を含む日本語のエラーを投げる。
 
-`output: 'standalone'`・`outputFileTracingRoot`・`agentRules: false` も各ファイルに書く。`outputFileTracingRoot` は、モノレポのルートを `__dirname` からの相対で指す (`services/*/web` は 3 段上、`services/tools` は 2 段上)。standalone にモノレポのルートの `node_modules` を含めるためである。`agentRules: false` は、AI エージェントから `next dev` を起動したときに、サービスのディレクトリへ `AGENTS.md` と `CLAUDE.md` を作らせないためである。エージェント向けの指示はリポジトリ直下に一本化している。サービス固有の設定 (リダイレクトやヘッダーなど) は、同じオブジェクトに続けて書く。
+`output: 'standalone'`・`outputFileTracingRoot`・`agentRules: false` も各ファイルに書く。`outputFileTracingRoot` は、モノレポのルートを `__dirname` からの相対で指す (`services/*/web` は 3 段上)。standalone にモノレポのルートの `node_modules` を含めるためである。`agentRules: false` は、AI エージェントから `next dev` を起動したときに、サービスのディレクトリへ `AGENTS.md` と `CLAUDE.md` を作らせないためである。エージェント向けの指示はリポジトリ直下に一本化している。サービス固有の設定 (リダイレクトやヘッダーなど) は、同じオブジェクトに続けて書く。
 
 ## Jest
 
@@ -92,7 +91,7 @@ CI は、パッケージが持つスクリプトの名前で、かける検査�
 
 | スクリプト | 内容 | 持つパッケージ |
 |---|---|---|
-| `build` | ビルド | core、batch、`lambda/*`、web (`services/tools` を含む) |
+| `build` | ビルド | core、batch、`lambda/*`、web |
 | `lint` | ESLint | core、batch、`lambda/*`、web |
 | `format` | `prettier --write .` | 同上 |
 | `format:check` | `prettier --check .` | 同上 |
