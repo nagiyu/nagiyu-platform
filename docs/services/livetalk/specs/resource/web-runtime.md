@@ -80,7 +80,7 @@ Next.js の Web と VOICEVOX を 1 つのタスクに同居させて動かす EC
 
 ### SSM のパラメータ
 
-スタックの間は、名前から ARN を組み立てるか、SSM のパラメータで結ぶ (CloudFormation の Export / Import は使わない)。名前の定義は `@nagiyu/infra-common` の `SSM_PARAMETERS` (`src/utils/ssm.ts`)。
+スタックの間は、名前から ARN を組み立てるか、SSM のパラメータで結ぶ (CloudFormation の Export / Import は使わない)。名前の定義は `@nagiyu/infra-common` の `SSM_PARAMETERS` ([参照名](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/references.md))。
 
 | パラメータ | 書くスタック | 読むスタック |
 |---|---|---|

@@ -32,16 +32,15 @@ DNS レコードは、自分のスタックが ALIAS で作る (環境によら�
 
 ### ホスト名の決め方
 
-ホスト名は `@nagiyu/infra-common` (`src/utils/naming.ts`) の `getCloudFrontDomainName(サービス名, 環境)` で決まる。
+ホスト名の規則 (`getCloudFrontDomainName`) と、CloudFront の基底スタックが `cloudfrontConfig.domainName` を省略したときにこれで決めることは、[命名](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/naming.md)と [CloudFront](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/cloudfront.md)にある。
 
-| 環境 | ルートドメイン | ホスト名 |
-|---|---|---|
-| prod | `nagiyu.com` | `<サービス名>.nagiyu.com` |
-| dev | `dev.nagiyu.com` | `<サービス名>.dev.nagiyu.com` |
+このリポジトリで規則から外れるものは次のとおり。
 
-CloudFront の基底スタック (`CloudFrontStackBase`) は、`cloudfrontConfig.domainName` が指定されていなければこの関数でホスト名を決める。指定するスタックもあるが (ポータルはルートドメインそのもの、share-together と quick-clip は同じ関数の結果を渡している)、値は同じ規則に従う。
-
-この関数を使わないサービスがある。codec-converter は SSM の `ACM_DOMAIN_NAME` (prod アカウントでは `nagiyu.com`、dev アカウントでは `dev.nagiyu.com`) から `codec-converter.<値>` を組み立てる。
+| サービス | ホスト名の決め方 |
+|---|---|
+| ポータル | `domainName` にルートドメインそのものを指定する |
+| share-together、quick-clip | `domainName` に、規則の関数の結果を明示して渡す (値は規則と同じ) |
+| codec-converter | 規則の関数を使わず、SSM の `ACM_DOMAIN_NAME` (prod アカウントでは `nagiyu.com`、dev アカウントでは `dev.nagiyu.com`) から `codec-converter.<値>` を組み立てる |
 
 ### DNS レコードの作り方
 
@@ -54,16 +53,7 @@ DNS レコードの作り方は 4 通りある。サービスの文書は、ど�
 | 自分のスタックで ALIAS | 環境によらず、自分のスタックが ALIAS を作る | livetalk、shared の E2E レポート |
 | dev だけ自分のスタック | dev は自分のスタックが ALIAS を作る。prod は shared の CNAME | codec-converter |
 
-ALIAS は `createCloudFrontAliasRecord` (`@nagiyu/infra-common` の `src/cloudfront/alias-record.ts`) が作る。ゾーンは SSM から引く。
-
-| SSM パラメータ | 値 |
-|---|---|
-| `/nagiyu/shared/route53/hosted-zone-id` | ホストゾーンの ID |
-| `/nagiyu/shared/route53/hosted-zone-name` | ホストゾーンの名前 (呼び出し側がゾーン名を渡したときは引かない) |
-
-これらは shared の Route53 スタックが書く。
-
-基底スタックが dev に作る ALIAS は、ホスト名が `dev.nagiyu.com` そのものならゾーン頂点に、`dev.nagiyu.com` の配下ならゾーンからの相対名で作る。それ以外のホスト名は、誤ったレコードを作らないよう合成を失敗させる。
+ALIAS の作り方 (ゾーンを SSM から引くこと) は [CloudFront の ALIAS レコード](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/cloudfront.md#alias-レコード)に、基底スタックが dev に作るレコードの名前の決め方は [dev の ALIAS レコード](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/cloudfront.md#dev-の-alias-レコード)にある。ゾーンの ID と名前の SSM パラメータは、shared の Route53 スタックが書く。
 
 ### prod の CNAME と apex
 
@@ -95,43 +85,21 @@ prod のレコードは、サービスの CloudFront を作り直してドメイ
 
 ### Function URL の配信 (OAC)
 
-CloudFront は、Lambda の Function URL を OAC (Origin Access Control) つきのオリジンで呼ぶ。基底スタック (`CloudFrontStackBase`) に乗るサービスと、codec-converter が当たる。
+CloudFront は、Lambda の Function URL を OAC (Origin Access Control) つきのオリジンで呼ぶ。基底スタック (`CloudFrontStackBase`) に乗るサービスと、codec-converter が当たる。OAC のオリジン、本文のハッシュを付ける Lambda@Edge、Function URL の認証は [CloudFront](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/cloudfront.md#function-url-のオリジン-oac) と [Lambda 関数](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md#cloudfront-からの呼び出し権限)にある。
 
-| 部品 | 定義 | 内容 |
-|---|---|---|
-| OAC | `createFunctionUrlOrigin` (`@nagiyu/infra-common` の `src/cloudfront/function-url-origin.ts`) | オリジンの種別は `lambda`、署名は常に行う (SigV4)。名前は `nagiyu-<サービス名>-lambda-oac-<環境>`。オリジンは 1 つで、配信の全 behavior が共有する |
-| 本文のハッシュを付ける Lambda@Edge | `createBodyHashEdgeLambdas` (`@nagiyu/infra-common` の `src/cloudfront/body-hash-edge-function.ts`)、ハンドラーは同じパッケージの `src/cloudfront/edge-handlers/body-hash/handler.ts` | origin-request で動き、本文を受け取る。Node.js 22、x86_64、メモリ 128MB、タイムアウト 5 秒。CloudFront と同じ `us-east-1` のスタックに作る |
-| CloudFront から Function URL を呼ぶ許可 | `grantCloudFrontInvoke` (`@nagiyu/infra-common` の `src/grants/cloudfront-invoke.ts`) | `cloudfront.amazonaws.com` に、`lambda:InvokeFunctionUrl` (AWS_IAM) と、Function URL 経由に限った `lambda:InvokeFunction` を許す |
-
-Lambda に足す許可の `sourceArn` は、呼び出し側で決まる。
+CloudFront から Function URL を呼ぶ許可 (`grantCloudFrontInvoke`) の `sourceArn` は、呼び出し側で決まる。
 
 | 呼び出し側 | `sourceArn` |
 |---|---|
 | `LambdaStackBase` (Function URL を有効にしたとき)、stock-tracker と niconico-mylist-assistant の Lambda のスタック | このアカウントの全ディストリビューション。配信は Lambda のスタックより後に別スタックで作られ、配信の ARN を参照すると循環するため |
 | codec-converter | 自分の配信の ARN。Lambda と配信が同じスタックにあるため絞れる |
 
-Function URL の `authType` は AWS_IAM で、誰でも呼べる許可は持たない。この許可を持つ CloudFront 以外が Function URL を直接呼ぶと 403 になる。
-
-#### 本文のハッシュ
-
-OAC で署名した Function URL は、POST / PUT の本文の SHA256 が `x-amz-content-sha256` に無いと要求を受けない。ブラウザの送信 (フォーム、Server Actions、認証のコールバック) はこのヘッダーを付けないため、CloudFront の署名より前に Lambda@Edge が計算して入れる。
-
-| 条件 | 扱い |
-|---|---|
-| メソッドが GET などで、本文が無い | `x-amz-content-sha256` を付けない。ビューアーが付けていたら消す (署名に使われて不一致になるため) |
-| 本文がある、またはメソッドが POST / PUT / PATCH | 本文の SHA256 (hex) を `x-amz-content-sha256` に入れる (本文が空でも入れる) |
-| 本文が切り詰められている (`inputTruncated`) | オリジンへ送らず、その場で 413 (`text/plain`) を返す |
-
-Lambda@Edge が受け取れる本文は 1MB までで、それを超えると切り詰められる。切り詰められた本文から正しいハッシュは作れず、署名が通らないまま不明瞭に失敗するため、413 で止める。したがって、Lambda@Edge を付けた behavior を通して送れる本文は 1MB までである。
-
-Lambda@Edge を付ける behavior は次のとおり。
+Lambda@Edge (本文のハッシュ) を付ける behavior は次のとおり。
 
 | 配信 | 付ける behavior | 付けない behavior |
 |---|---|---|
 | 基底スタック | 既定の behavior (全パス) | なし (behavior は既定の 1 つだけ) |
 | codec-converter | 既定の behavior と `/api/*` | `/_next/static/*` と `/favicon.ico` (GET / HEAD だけで本文が無い) |
-
-関数は Lambda@Edge の制約で環境変数と ARM64 を使えず、ハンドラーは他のモジュールを読み込まない。実行ロールは Lambda と Lambda@Edge の両方に信頼させる。
 
 Lambda@Edge の複製は、配信から外したあとも数時間残る。その間は関数を消せないため、配信のスタックの削除や作り直しはすぐには終わらない。
 
@@ -157,15 +125,7 @@ shared は ts-node で動くので `infra-workspace` を渡さない。`role-to-
 
 ### ECR リポジトリ
 
-サービスの ECR リポジトリは、`@nagiyu/infra-common` の `EcrStackBase` (`src/stacks/ecr-stack-base.ts`) が作る。サービスのスタック一覧は、ECR のスタックがあることだけを書く。
-
-| 項目 | 既定 |
-|---|---|
-| 名前 | `nagiyu-<サービス名>-ecr-<環境>` (呼び出し側が名前を渡せば、それを使う) |
-| プッシュ時のスキャン | する |
-| 残すイメージの数 | 新しいものから 10 個 |
-| タグの上書き | できる (`MUTABLE`) |
-| スタックを消したとき | prod は残す、dev は消す |
+サービスの ECR リポジトリは、`EcrStackBase` が作る。既定値と、スタックを消したときの扱いは [ECR リポジトリ](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/ecr.md)にある。サービスのスタック一覧は、ECR のスタックがあることだけを書く。
 
 ## スタック
 

@@ -22,14 +22,14 @@ prod のテーブルを dev へコピーする Lambda 関数と、その実行�
 | `/aws/lambda/nagiyu-dev-sync-{env}` | CloudWatch Logs のロググループ | 関数のログ |
 
 - `{env}` は `dev` か `prod`。メインのスタックは `NagiyuDevSync{Env}`。リージョンは、環境変数 `CDK_DEFAULT_REGION` がなければ `us-east-1`
-- 関数の名前は、スタックが `nagiyu-dev-sync-{env}` と明示する。関数の設定のうち、下で触れないものは [Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)のとおり。関数のイメージの置き場 (ECR) は別のスタックで、[デプロイ先](../deploy.md)にある。ワークフローが dev にしかデプロイしないので、実際に存在するのは dev のスタックだけである
+- 関数の名前は、スタックが `nagiyu-dev-sync-{env}` と明示する。関数の設定のうち、下で触れないものは [Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)のとおり。関数のイメージの置き場 (ECR) は別のスタックで、[デプロイ先](../deploy.md)にある。ワークフローが dev にしかデプロイしないので、実際に存在するのは dev のスタックだけである
 - スタックの Output は、`SyncFunctionArn`、`SyncFunctionName`、`ManifestEntryCount` (マニフェストのジョブ数)
 
 ## 設定値
 
 ### Lambda 関数
 
-[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の既定値との差分は次のとおり。
+[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)の既定値との差分は次のとおり。
 
 | 項目 | 値 |
 |---|---|

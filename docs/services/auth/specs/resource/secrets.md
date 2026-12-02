@@ -20,7 +20,7 @@ Google OAuth のクライアント、ログインの JWT を暗号化する鍵�
 | `nagiyu-auth-nextauth-secret-{env}` | Secrets Manager のシークレット | `AUTH_SECRET` (セッションの JWT を暗号化する鍵) | `NagiyuAuthSecrets{Env}` |
 | `nagiyu-auth-stripe-{env}` | Secrets Manager のシークレット | Stripe の秘密鍵と、通知の署名鍵 | `NagiyuAuthStripeSecrets{Env}` |
 
-`{env}` は `dev` か `prod`、`{Env}` は `Dev` か `Prod`。名前は `@nagiyu/infra-common` のレジストリが持つ。名前を変えるとシークレットが置き換わり、入れた値が引き継がれない。
+`{env}` は `dev` か `prod`、`{Env}` は `Dev` か `Prod`。名前は `@nagiyu/infra-common` の `SECRET_NAMES` ([参照名](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/references.md)) が持つ。名前を変えるとシークレットが置き換わり、入れた値が引き継がれない。
 
 ## 設定値
 

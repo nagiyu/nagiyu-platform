@@ -21,7 +21,7 @@ sources_hash: 4e0f9824ccd060f485ea6d0b790eea08333ae4fd9c32ea67508037338a0d179a
 
 ## 設定値
 
-バケットは、共通部品 `createServiceBucket` で作る。暗号化 (SSE-S3)・パブリックアクセスの全面ブロック・HTTPS 限定は、[サービスの S3 バケット](../../../../platform/specs/resource/service-bucket.md)のとおり固定である。差分は次のとおり。
+バケットは、共通部品 `createServiceBucket` で作る。暗号化 (SSE-S3)・パブリックアクセスの全面ブロック・HTTPS 限定は、[サービスの S3 バケット](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/service-bucket.md)のとおり固定である。差分は次のとおり。
 
 | 項目 | 値 |
 |---|---|

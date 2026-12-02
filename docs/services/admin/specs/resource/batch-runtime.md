@@ -18,7 +18,7 @@ sources_hash: d59860bbbb540433bc4b3f5c9a28ee4987b8436a5acc46a0119165e9ccc65c7f
 | 実行ロール 2 つ (名前は CDK が決める) | IAM ロール | 各関数の実行ロール |
 | `/aws/lambda/nagiyu-admin-alarm-ingest-{env}`、`/aws/lambda/nagiyu-admin-stream-handler-{env}` | CloudWatch Logs のロググループ | 各関数のログ |
 
-`{env}` は `dev` か `prod`。スタックは `NagiyuAdminBatchLambda{Env}`。名前と、関数の既定値は [Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)のとおり。イメージの置き場の ECR は[デプロイ先](../deploy.md)の「スタック」にある。
+`{env}` は `dev` か `prod`。スタックは `NagiyuAdminBatchLambda{Env}`。名前と、関数の既定値は [Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)のとおり。イメージの置き場の ECR は[デプロイ先](../deploy.md)の「スタック」にある。
 
 ## 設定値
 
@@ -30,9 +30,9 @@ sources_hash: d59860bbbb540433bc4b3f5c9a28ee4987b8436a5acc46a0119165e9ccc65c7f
 | エラー履歴への書き込み | 既定のまま (有効) | 無効 (`enableErrorEvents: false`) |
 | DLQ | なし | `nagiyu-admin-stream-handler-dlq-{env}` |
 
-- メモリは既定 (512 MB) から 256 MB に下げている。タイムアウトと、表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ) は、[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の既定値のまま
+- メモリは既定 (512 MB) から 256 MB に下げている。タイムアウトと、表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ) は、[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)の既定値のまま
 - タグの `Service` は、どちらも `admin-batch`
-- ロググループは、どちらも新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の「ロググループ」)
+- ロググループは、どちらも新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md#ロググループ)の「ロググループ」)
 - 2 つのロールは、このスタックが自分で作り、AWS 管理ポリシー `AWSLambdaBasicExecutionRole` を付ける。共通部品の既定ではない。ログの書き込みの権限は、このポリシーによる
 
 ### イベントソース
@@ -84,7 +84,7 @@ DLQ にメッセージが残ると、[自己監視のアラーム](./self-monito
 
 ## 権限
 
-実行ロールの権限のうち、共通部品の既定で付くもの (X-Ray など) は[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)に従う。
+実行ロールの権限のうち、共通部品の既定で付くもの (X-Ray など) は[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)に従う。
 
 | ロール | 対象 | 許可する操作 |
 |---|---|---|

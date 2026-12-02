@@ -28,7 +28,7 @@ sources_hash: 2f8700e4549914f8c4d36ed61b78034b5cf05bea7b6b6b7614d91ba6f3039cc9
 
 | 項目 | 値 |
 |---|---|
-| 暗号化、パブリックアクセスのブロック、HTTPS 限定 | 固定 ([サービスの S3 バケット](./service-bucket.md)) |
+| 暗号化、パブリックアクセスのブロック、HTTPS 限定 | 固定 ([サービスの S3 バケット](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/service-bucket.md)) |
 | バージョニング | なし |
 | ライフサイクル | 作成から 3 日で削除。未完了のマルチパートアップロードは 1 日で破棄 |
 | 削除ポリシー | `RETAIN` |

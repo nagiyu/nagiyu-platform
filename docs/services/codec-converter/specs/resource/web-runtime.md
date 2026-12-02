@@ -24,7 +24,7 @@ Next.js の Web (画面と [ジョブ API](../api/jobs.md)) を動かす Lambda 
 
 `{env}` は `dev` か `prod`。スタックは `NagiyuCodecConverter{Env}` で、[Batch の実行環境](./batch-runtime.md)や[ストレージ](./storage.md)と同じスタックにある。
 
-このスタックは、共通の Lambda 部品 ([Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の `createEcrImageFunction` と `LambdaStackBase`) を使わず、`DockerImageFunction` を直接作る。そのため、共通部品の既定値は適用されない。ただし、ログの保持期間とトレーシングは共通の既定値の定数 (`DEFAULT_LAMBDA_LOG_RETENTION`、`DEFAULT_LAMBDA_TRACING`) を使い、メモリは 1,024 MB を自分で指定する。値は下の表のとおり。
+このスタックは、共通の Lambda 部品 ([Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)の `createEcrImageFunction` と `LambdaStackBase`) を使わず、`DockerImageFunction` を直接作る。そのため、共通部品の既定値は適用されない。ただし、ログの保持期間とトレーシングは共通の既定値の定数 (`DEFAULT_LAMBDA_LOG_RETENTION`、`DEFAULT_LAMBDA_TRACING`) を使い、メモリは 1,024 MB を自分で指定する。値は下の表のとおり。
 
 ## 設定値
 

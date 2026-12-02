@@ -75,16 +75,15 @@ sources_hash: 4270e3ef00abf3b48400eaf94a0f64896cf62b31cf84199a52f6f844bf0654a7
 
 ## 権限
 
-書き込みの権限は `grantErrorEventsWrite` (`@nagiyu/infra-common` の `src/grants/error-events-writer.ts`) が付ける。
+サービスの実行ロールへの書き込みの権限は、共通部品の `grantErrorEventsWrite` が付ける ([エラー履歴の書き込み権限](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/error-events.md))。
 
 | ロール | 対象 | 許可する操作 |
 |---|---|---|
-| `grantErrorEventsWrite` を呼ぶサービスの実行ロール | `nagiyu-error-events-table-arn-{env}` を Import したテーブル | `dynamodb:PutItem` |
+| `grantErrorEventsWrite` を呼ぶサービスの実行ロール | このテーブル | `dynamodb:PutItem` |
 | Admin の Web の実行ロール | テーブルとそのインデックス | `dynamodb:GetItem`、`dynamodb:Query`、`dynamodb:PutItem` |
 | Admin の stream-handler | テーブルのストリーム | 読み取り (バッチ 100 件、最大待ち 5 秒、再試行 2 回、失敗時はバッチを二分) |
 
-- Import を使うので、テーブルのスタックが先にデプロイされている必要がある
-- Lambda の既定は[Lambda 関数の共通部品](../resource/lambda-function.md)の「エラー履歴」にある。ECS や Batch のサービスは、自分のスタックから呼ぶ
+- Lambda の既定は [Lambda 関数の「エラー履歴」](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md#エラー履歴)にある。ECS や Batch のサービスは、自分のスタックから呼ぶ
 
 ## 理由
 

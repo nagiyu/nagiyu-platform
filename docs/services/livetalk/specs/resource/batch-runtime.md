@@ -19,7 +19,7 @@ sources_hash: d596d78fa4ccfde05098620df3f833645feddc678b2ef874e7f9db6c8662f931
 | [集約](../batch/consolidate-conversations.md) | `nagiyu-livetalk-batch-consolidate-{env}` | `livetalk-batch-consolidate-{env}` | `nagiyu-livetalk-consolidate-dlq-{env}` | `nagiyu-livetalk-consolidate-role-{env}` |
 | [取得 (acquire)](../batch/acquire.md) | `nagiyu-livetalk-batch-acquire-{env}` | `livetalk-batch-acquire-{env}` | `nagiyu-livetalk-acquire-dlq-{env}` | `nagiyu-livetalk-acquire-role-{env}` |
 
-`{env}` は `dev` か `prod`、`{Env}` は `Dev` か `Prod`。ロググループは `/aws/lambda/{関数名}`。イメージの置き場の ECR (`nagiyu-livetalk-batch-ecr-{env}`) は[デプロイ先](../deploy.md)の「スタック」にある。名前と、関数の既定値は [Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)のとおり。
+`{env}` は `dev` か `prod`、`{Env}` は `Dev` か `Prod`。ロググループは `/aws/lambda/{関数名}`。イメージの置き場の ECR (`nagiyu-livetalk-batch-ecr-{env}`) は[デプロイ先](../deploy.md)の「スタック」にある。名前と、関数の既定値は [Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)のとおり。
 
 ## 設定値
 
@@ -28,10 +28,10 @@ sources_hash: d596d78fa4ccfde05098620df3f833645feddc678b2ef874e7f9db6c8662f931
 | メモリ | 512 MB (4 つとも明示する。値は共通部品の既定と同じ) |
 | タイムアウト | 15 分 (Lambda の上限) |
 | 起動するハンドラー | `services/livetalk/batch/dist/src/handlers/{learn-user-activity,notify,consolidate-conversations,acquire}.handler` |
-| ロググループ | 4 つとも新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の「ロググループ」) |
+| ロググループ | 4 つとも新しく作らず、既存のものを引き継ぐ (`adoptExistingLogGroup`。[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md#ロググループ)の「ロググループ」) |
 | DLQ のメッセージの保持期間 | 7 日 |
 
-- 表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ、エラー履歴への書き込み) は、[Lambda 関数の共通部品](../../../../platform/specs/resource/lambda-function.md)の既定値のまま
+- 表にない項目 (アーキテクチャ、X-Ray、ログの保持期間、イメージのタグ、エラー履歴への書き込み) は、[Lambda 関数の共通部品](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md)の既定値のまま
 - タグは、関数が `Service` を `livetalk` とし、スタックが `Component` を `livetalk-batch` とする
 - 関数の中の処理の骨格 (開始のログ、失敗の報告と投げ直し) は nagiyu/nagiyu-aws の `docs/scheduled-handler.md` にある
 

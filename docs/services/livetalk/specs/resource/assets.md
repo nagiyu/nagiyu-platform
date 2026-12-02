@@ -35,7 +35,7 @@ Web の公開の入口になる CloudFront のディストリビューション�
 | バージョニング | なし |
 | スタックを削除したとき | バケットを残す (dev も prod も) |
 
-- 暗号化・パブリックアクセスのブロック・HTTPS 限定は、[サービスの S3 バケット](../../../../platform/specs/resource/service-bucket.md)の固定する設定と同じ。`createServiceBucket` は使わず、バケットを直接作る
+- 暗号化・パブリックアクセスのブロック・HTTPS 限定は、[サービスの S3 バケット](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/service-bucket.md)の固定する設定と同じ。`createServiceBucket` は使わず、バケットを直接作る
 
 ### ビヘイビア
 

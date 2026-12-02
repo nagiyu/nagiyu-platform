@@ -11,7 +11,7 @@ CDK で、スタックをまたいで参照する SSM パラメータの名前�
 
 ### SSM パラメータの名前は `SSM_PARAMETERS` に 1 か所で定義する
 
-名前は npm のパッケージ `@nagiyu/infra-common` の `SSM_PARAMETERS` (`src/utils/ssm.ts`) だけが持つ。書くスタックも読むスタックも、これを import して使う。名前の文字列を各スタックに直接書かない。
+名前は共通部品 `@nagiyu/infra-common` の `SSM_PARAMETERS` だけが持つ ([SSM パラメータ名とシークレット名](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/references.md))。書くスタックも読むスタックも、これを import して使う。名前の文字列を各スタックに直接書かない。
 
 パラメータは、作るスタック (たいていは shared) が書き、各サービスのスタックが読む。名前を双方が別々に持つと、片方だけ変えたときにずれる。ずれた読み取り側は、デプロイするまで気づけない。同じ定数を使えば、変更がコンパイルで見つかる。
 
@@ -21,7 +21,7 @@ shared のデプロイが走る条件は[デプロイ先](../specs/deploy.md)に
 
 ### シークレットの名前は `SECRET_NAMES` に 1 か所で定義する
 
-Secrets Manager のシークレットの名前も、`@nagiyu/infra-common` の `SECRET_NAMES` (`src/utils/secrets.ts`) だけが持つ。作るサービスと別のサービスが読むシークレットは、必ずここに置く。
+Secrets Manager のシークレットの名前も、`@nagiyu/infra-common` の `SECRET_NAMES` だけが持つ。作るサービスと別のサービスが読むシークレットは、必ずここに置く。
 
 たとえば Auth のシークレットは、認証を使う各サービスが読む。名前を作る側と読む側が別々に持つと、作る側が名前を変えても、読む側はコンパイルエラーにならず、タスクの起動時に初めて壊れる。型でも lint でも見つからない。
 
