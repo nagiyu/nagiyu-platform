@@ -10,7 +10,7 @@ sources: []
 
 ### サービス・infra ごとに専用の検証ワークフローを作り、ファイル名を `{target}-verify.yml` にする
 
-例: `tools-verify.yml`、`infra-shared-verify.yml`。PR のチェックとコメントを対象ごとに分けて見せるためである。1 本にまとめると、どの対象が落ちたかが見えず、無関係な対象の検査を待たされる。
+例: `admin-verify.yml`、`infra-shared-verify.yml`。PR のチェックとコメントを対象ごとに分けて見せるためである。1 本にまとめると、どの対象が落ちたかが見えず、無関係な対象の検査を待たされる。
 
 例外として、auth のアプリは `auth-verify-app.yml` と名付けている。
 
