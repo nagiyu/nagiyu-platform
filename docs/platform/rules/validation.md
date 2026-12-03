@@ -14,7 +14,7 @@ sources_hash: d159613fd5511407ee0503c41237f2e320868f7771caa15954e262f58fe5b915
 
 バリデーションはビジネスロジックなので、フレームワークに依存させない。`core` は ESLint で UI と Next.js の import を止めているため、置けば自然に守られる。
 
-置き方は、サービスごとにそろっていない。stock-tracker の core は `src/validation/` に関数を置き、汎用の判定の補助を `helpers.ts`、値域を `presets.ts` に集める。codec-converter の core は `src/validation.ts` 1 ファイルに置く。
+置き方は、サービスごとにそろっていない。stock-tracker の core は `src/validation/` に関数を置き、汎用の判定の補助を `helpers.ts`、値域を `presets.ts` に集める。
 
 例外として、次は core ではなく web の `lib/` に置いている。
 
@@ -27,7 +27,6 @@ sources_hash: d159613fd5511407ee0503c41237f2e320868f7771caa15954e262f58fe5b915
 
 例外として、次は別の戻り値にしている。
 
-- codec-converter の core は、独自の結果の型 (`isValid` と `errorMessage`) を定義している
 - quick-clip の web の `validateUploadFile` は、不正な理由のメッセージ、または問題がなければ `null` を返す (`string | null`)
 - auth の web の `validateManualRoles` は、独自の型 (`ManualRolesValidation`) を返す
 

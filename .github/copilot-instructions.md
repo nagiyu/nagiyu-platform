@@ -23,7 +23,6 @@
 services/          # アプリケーション
 ├── admin/                    # 管理画面（core + web + batch）
 ├── auth/                     # 認証サービス（core + web）
-├── codec-converter/          # コーデック変換サービス（core + web + batch）
 ├── dev-sync/                 # prod → dev データ同期（batch）
 ├── livetalk/                 # リブトーク: AI コンパニオン（core + web + batch）
 ├── portal/                   # 技術メディアサイト（web）

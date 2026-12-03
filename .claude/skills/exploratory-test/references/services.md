@@ -15,7 +15,7 @@
 |---|---|---|
 | A | stock-tracker / portal | `.env.test` のまま動く。core のビルドだけ (portal は core も無い) |
 | B | auth / livetalk / admin | `.env.test` に環境変数を足す。admin はさらに偽の DynamoDB が要る |
-| C | codec-converter / quick-clip | インメモリ DB の仕組みが無い。偽の AWS サーバーに向ける |
+| C | quick-clip | インメモリ DB の仕組みが無い。偽の AWS サーバーに向ける |
 
 | サービス | web ディレクトリ | 事前にビルドするパッケージ |
 |---|---|---|
@@ -24,7 +24,6 @@
 | auth | `services/auth/web` | `@nagiyu/auth-core` |
 | livetalk | `services/livetalk/web` | `@nagiyu/livetalk-core` |
 | admin | `services/admin/web` | `@nagiyu/admin-core` |
-| codec-converter | `services/codec-converter/web` | `@nagiyu/codec-converter-core` |
 | quick-clip | `services/quick-clip/web` | `@nagiyu/quick-clip-core` |
 
 `next dev` は web ディレクトリの `next-env.d.ts` を書き換えることがある。コミットしない。
@@ -107,27 +106,6 @@
 - Push は headless の chromium では使えない。`PushManager.prototype.subscribe` を `addInitScript` でモックする。
 - 一覧 API が 500 を返すと、同じ errors テーブルへ `serviceId=admin` の事象が書かれ、一覧の件数が変わる。比較の前に `POST /__reset` で消して、seed を入れ直す。
 - 偽の DynamoDB の `/__log` で、GetItem と Query のキーを見られる。
-
-## codec-converter (段階 C、偽の AWS)
-
-- 認証もロールも無い。画面はアップロードとジョブ詳細の 2 つだけ。
-- 偽の AWS を起動する: `FAKE_PORT=<F> node <SCRIPTS>/fake-aws/codec-converter-fake-aws.js`
-- web は次の環境変数を渡して起動する。エンドポイントは `127.0.0.1` の IP にする (S3 が path-style になる。`localhost` だと virtual-host 形式になる)。
-
-    ```
-    AWS_ENDPOINT_URL=http://127.0.0.1:<F>
-    AWS_ACCESS_KEY_ID=fakekey
-    AWS_SECRET_ACCESS_KEY=fakesecret
-    AWS_REGION=us-east-1
-    DYNAMODB_TABLE_NAME=ダミー  S3_BUCKET=ダミー  BATCH_JOB_QUEUE=ダミー  BATCH_JOB_DEFINITION_PREFIX=ダミー
-    ```
-
-- ブラウザから署名付き URL へ直接 PUT するので、偽のサーバーは CORS に応える。
-- job と patch の引数は camelCase (`status` / `outputFile` / `errorMessage` / `expiresAt` など。`expiresAt` は秒)。偽のサーバーが保存時に、実データと同じ PascalCase (`Status` / `OutputFile` / `ErrorMessage` / `TTL` など) に直す。キーの `jobId` だけは camelCase のまま。
-- 管理用: `POST /__admin/job` (seed)、`POST /__admin/patch {jobId,status,outputFile,errorMessage}` (状態の遷移)、`POST /__admin/toggles` (障害注入: s3PutFail / s3HeadFail / batchFail / ddbFail / delayMs)。
-- `.env.test` が無いので、`DOTENV_CONFIG_PATH` と `NODE_OPTIONS` の指定は外し、環境変数を直接渡す。
-- アップロード中の「変換開始」ボタンは、role の名前で引けなくなる。`button[type=submit]` で取る。
-- 偽のサーバーは、署名、チェックサム、DynamoDB の 400KB の上限を検証しない。
 
 ## quick-clip (段階 C、偽の AWS)
 

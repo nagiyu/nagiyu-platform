@@ -30,8 +30,8 @@ sources_hash: 9182e6530e5c848b36b70ea389a507194f719960c597d4b248284d561ea78d3b
 
 例外は次のとおり。
 
-- infra は `@nagiyu/tsconfig/base.json` ではなく `infra/tsconfig.json` を土台にする。CDK の実行に合わせた設定が要るためである。`infra/auth`・`infra/codec-converter`・`infra/shared` は何も継承せず、同じ設定を自分で書いている。
-- codec-converter と quick-clip の web は、`.next/**` などの除外 (`globalIgnores`) を自分で足している。
+- infra は `@nagiyu/tsconfig/base.json` ではなく `infra/tsconfig.json` を土台にする。CDK の実行に合わせた設定が要るためである。`infra/auth`・`infra/shared` は何も継承せず、同じ設定を自分で書いている。
+- quick-clip の web は、`.next/**` などの除外 (`globalIgnores`) を自分で足している。
 - `docs-site` は、ルートと同じ内容の `.prettierrc` を自分でも持つ。
 
 ### 共通設定で対応できないときだけ上書きし、理由をコメントに書く
