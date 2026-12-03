@@ -21,7 +21,7 @@ nagiyu-tsconfig、nagiyu-eslint-config、nagiyu-eslint-config-next、nagiyu-play
 
 ## 2. 担当を起動する
 
-1. 対象のリポジトリを、すべて `add_repo` (access: push) で足す。
+1. 対象のリポジトリを、すべて `add_repo` (access: push) で足す。結果が clone を促しても、clone はしない。担当も取次役も `gh api` で読むので、clone は要らない。
 2. リポジトリごとに、Agent ツールでサブエージェントを起動する。待たずに続けて起動してよい。
 
 | 引数 | 値 |
