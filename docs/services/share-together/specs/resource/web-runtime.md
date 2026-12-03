@@ -48,7 +48,7 @@ Next.js の Web を動かす Lambda 関数と、その実行ロール・管理�
 | `NEXT_PUBLIC_AUTH_URL` | ログインのリダイレクト先の Auth の URL | 環境ごとの Auth の URL |
 | `APP_URL` | このサービスの公開 URL | 環境ごとのこのサービスの URL ([デプロイ先](../deploy.md)のホスト名) |
 
-- `AUTH_SECRET` は Auth が作るシークレットを読むだけで、Share Together では作らない ([Auth のシークレット](../../../auth/specs/resource/secrets.md)、[認証の規約](../../../../platform/rules/authentication.md))。デプロイのワークフロー (`.github/workflows/share-together-deploy.yml`) が Secrets Manager の `nagiyu-auth-nextauth-secret-{env}` を読み、CDK の context `nextAuthSecret` で渡す。実行中に Secrets Manager は読まない
+- `AUTH_SECRET` は Auth が作るシークレットを読むだけで、Share Together では作らない ([Auth のシークレット](../../../auth/specs/resource/secrets.md)、[認証の規約](../../../../platform/rules/authentication.md))。デプロイのワークフロー (nagiyu/share-together にある) が Secrets Manager の `nagiyu-auth-nextauth-secret-{env}` を読み、CDK の context `nextAuthSecret` で渡す。実行中に Secrets Manager は読まない
 - `APP_VERSION` は CDK が必ず値を入れるので、画面と死活確認 API が持つ既定の `1.0.0` は使われない。ワークフローが渡さずに手でデプロイすると `0.0.0` になる
 
 ## 権限
