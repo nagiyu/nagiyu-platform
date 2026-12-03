@@ -23,7 +23,7 @@ function add(e) {
     eventId: m(e.eventId), serviceId: m(e.serviceId), source: m(e.source || 'application'), severity: m(e.severity),
     title: m(e.title), message: m(e.message), context: m(e.context ?? '{}'), occurredAt: m(occurredAt) });
 }
-const svcs = ['stock-tracker', 'share-together', 'livetalk', 'auth'];
+const svcs = ['stock-tracker', 'quick-clip', 'livetalk', 'auth'];
 const sev = ['info', 'warning', 'error', 'critical'];
 for (let i = 0; i < 120; i++) {
   add({ eventId: `ev-${String(i).padStart(3, '0')}`, serviceId: svcs[i % 4], severity: sev[i % 4],

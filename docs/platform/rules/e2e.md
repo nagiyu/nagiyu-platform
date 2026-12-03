@@ -44,7 +44,7 @@ web サーバーは起動時の環境変数 `TEST_USER_ROLES` でロールが固
 
 ### `createSessionGetter` と `createClientSessionGetHandler` には同じ `defaultRoles` を渡す
 
-サーバー側 (API ルートと Server Component) とクライアント側 (`useSession()` が呼ぶ `/api/auth/session`) は、別の口でヘッダを解釈する。`defaultRoles` が食い違うと、ロールを宣言しないテストで、サーバーとクライアントの既定のロールがずれる。例外として share-together は、`createClientSessionGetHandler` を使わず、どちらにも `defaultRoles` を渡していない。
+サーバー側 (API ルートと Server Component) とクライアント側 (`useSession()` が呼ぶ `/api/auth/session`) は、別の口でヘッダを解釈する。`defaultRoles` が食い違うと、ロールを宣言しないテストで、サーバーとクライアントの既定のロールがずれる。
 
 ### 否定の assert の前に、セッションの取得を待つ
 
@@ -63,9 +63,9 @@ seed はリポジトリの `create` の経路で入れる。not found や空の�
 
 ### リセットはストアの広い範囲に及ぶので、使うファイルは直列にし、必要なデータは自分で seed する
 
-リセットは、InMemory の共有ストアを広く空にする (stock-tracker と share-together はサービス全体)。ファイル間も並列に流れる (`fullyParallel: true`) ので、あるファイルのリセットが、別のファイルが用意したデータを消す。
+リセットは、InMemory の共有ストアを広く空にする (stock-tracker はサービス全体)。ファイル間も並列に流れる (`fullyParallel: true`) ので、あるファイルのリセットが、別のファイルが用意したデータを消す。
 
-- リセットを使うファイルは `test.describe.configure({ mode: 'serial' })` で直列にする。防げるのはファイル内の競合だけで、ファイル間は防げない。例外として、share-together はリセットを使う全ファイルで直列にしていない
+- リセットを使うファイルは `test.describe.configure({ mode: 'serial' })` で直列にする。防げるのはファイル内の競合だけで、ファイル間は防げない
 - ファイル間の安全は、CI がワーカー 1 本で流すことに依存している (`@nagiyu/playwright-config`)。ローカルで流すときは `--workers=1` を付ける。付けないと、リセットを使わない別のファイルが巻き添えで落ちる
 - 実行順に依存して溜まったデータを前提にしない。必要なデータは自分で seed し、自分が seed したものだけを検証する
 
@@ -83,7 +83,7 @@ seed はリポジトリの `create` の経路で入れる。not found や空の�
 
 ### Service Worker を使うアプリでは、モックや API 応答に依存するテストで Service Worker を無効化する
 
-Service Worker を経由したリクエストは、Playwright から捕まえられない。モックしたつもりの応答が素通りして実サービスへ向かったり、Service Worker がキャッシュした古い応答が画面に出たり、画面遷移が妨げられたりする。症状が多様で、Chromium では起きないことがあるため、原因に辿り着きにくい。`@nagiyu/react` の `ServiceWorkerRegistration` が Service Worker を登録する。これを layout に置いているサービス (livetalk、share-together、stock-tracker) が対象になる。
+Service Worker を経由したリクエストは、Playwright から捕まえられない。モックしたつもりの応答が素通りして実サービスへ向かったり、Service Worker がキャッシュした古い応答が画面に出たり、画面遷移が妨げられたりする。症状が多様で、Chromium では起きないことがあるため、原因に辿り着きにくい。`@nagiyu/react` の `ServiceWorkerRegistration` が Service Worker を登録する。これを layout に置いているサービス (livetalk、stock-tracker) が対象になる。
 
 共通の設定で Service Worker をブロックしているのは `chromium-mobile` だけである。そのためテストファイルで `test.use({ serviceWorkers: 'block' })` と明示する。
 
