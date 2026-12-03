@@ -39,7 +39,7 @@ DNS レコードは、自分のスタックが ALIAS で作る (環境によら�
 | サービス | ホスト名の決め方 |
 |---|---|
 | ポータル | `domainName` にルートドメインそのものを指定する |
-| share-together、quick-clip | `domainName` に、規則の関数の結果を明示して渡す (値は規則と同じ) |
+| quick-clip | `domainName` に、規則の関数の結果を明示して渡す (値は規則と同じ) |
 | codec-converter | 規則の関数を使わず、SSM の `ACM_DOMAIN_NAME` (prod アカウントでは `nagiyu.com`、dev アカウントでは `dev.nagiyu.com`) から `codec-converter.<値>` を組み立てる |
 
 ### DNS レコードの作り方
@@ -48,7 +48,7 @@ DNS レコードの作り方は 4 通りある。サービスの文書は、ど�
 
 | 通り | 内容 | 当たるもの |
 |---|---|---|
-| 基底スタック + shared の CNAME | dev は基底スタック自身が、dev のゾーンに CloudFront 向けの ALIAS (A) を作る。prod は、shared の `NagiyuSharedRoute53Records` が CNAME を持つ (サービスのスタックは prod のレコードを作らない) | CloudFront の基底スタックに乗るサービス (admin、auth、quick-clip、stock-tracker、share-together) |
+| 基底スタック + shared の CNAME | dev は基底スタック自身が、dev のゾーンに CloudFront 向けの ALIAS (A) を作る。prod は、shared の `NagiyuSharedRoute53Records` が CNAME を持つ (サービスのスタックは prod のレコードを作らない) | CloudFront の基底スタックに乗るサービス (admin、auth、quick-clip、stock-tracker) |
 | 基底スタック + shared の apex の ALIAS | dev は基底スタックが ALIAS を作る。prod は、shared の `NagiyuSharedRoute53Records` が apex に ALIAS を持つ (apex には CNAME を作れない) | ポータル |
 | 自分のスタックで ALIAS | 環境によらず、自分のスタックが ALIAS を作る | livetalk、shared の E2E レポート |
 | dev だけ自分のスタック | dev は自分のスタックが ALIAS を作る。prod は shared の CNAME | codec-converter |
@@ -61,7 +61,7 @@ ALIAS の作り方 (ゾーンを SSM から引くこと) は [CloudFront の ALI
 
 | 種類 | 名前 | 内容 |
 |---|---|---|
-| CNAME | `tools` `auth` `admin` `quick-clip` `stock-tracker` `share-together` `niconico-mylist-assistant` `codec-converter` | 各サービスの CloudFront。`tools` は nagiyu/nagiyu-tools の、`niconico-mylist-assistant` は nagiyu/nagiyu-niconico-mylist-assistant のスタックの CloudFront を向く |
+| CNAME | `tools` `auth` `admin` `quick-clip` `stock-tracker` `share-together` `niconico-mylist-assistant` `codec-converter` | 各サービスの CloudFront。`tools` は nagiyu/nagiyu-tools の、`niconico-mylist-assistant` は nagiyu/nagiyu-niconico-mylist-assistant の、`share-together` は nagiyu/share-together のスタックの CloudFront を向く |
 | ALIAS (A) | apex (`nagiyu.com`) | ポータルの CloudFront (CNAME は apex に作れない) |
 | NS | `dev` | dev アカウントのゾーン (`dev.nagiyu.com`) への委任。4 つのネームサーバー |
 | CNAME | Google Search Console の所有確認用 | Google への向き先 |

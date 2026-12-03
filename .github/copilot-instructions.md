@@ -28,7 +28,6 @@ services/          # アプリケーション
 ├── livetalk/                 # リブトーク: AI コンパニオン（core + web + batch）
 ├── portal/                   # 技術メディアサイト（web）
 ├── quick-clip/               # クイッククリップ（core + web + batch + lambda）
-├── share-together/           # みんなでシェアリスト（core + web）
 └── stock-tracker/            # 株価トラッカー（core + web + batch）
 ```
 

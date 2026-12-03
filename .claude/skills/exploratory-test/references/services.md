@@ -13,14 +13,13 @@
 
 | 段階 | サービス | 必要なこと |
 |---|---|---|
-| A | share-together / stock-tracker / portal | `.env.test` のまま動く。core のビルドだけ (portal は core も無い) |
+| A | stock-tracker / portal | `.env.test` のまま動く。core のビルドだけ (portal は core も無い) |
 | B | auth / livetalk / admin | `.env.test` に環境変数を足す。admin はさらに偽の DynamoDB が要る |
 | C | codec-converter / quick-clip | インメモリ DB の仕組みが無い。偽の AWS サーバーに向ける |
 
 | サービス | web ディレクトリ | 事前にビルドするパッケージ |
 |---|---|---|
 | portal | `services/portal/web` | なし |
-| share-together | `services/share-together/web` | `@nagiyu/share-together-core` |
 | stock-tracker | `services/stock-tracker/web` | `@nagiyu/stock-tracker-core` |
 | auth | `services/auth/web` | `@nagiyu/auth-core` |
 | livetalk | `services/livetalk/web` | `@nagiyu/livetalk-core` |
@@ -45,16 +44,6 @@
 - 記事の描画の不具合は CSS (MarkdownContent の sx) に集中している。はみ出しを `document.documentElement.scrollWidth` で見られる (`html` や `body` に `overflow-x: hidden` は無い)。併せて要素ごとの右端 (`getBoundingClientRect().right`) も測ると、はみ出している要素まで特定できる。閉じたドロワーの Paper は画面の外に置かれているので、測定から除く。
 - dev (https://dev.nagiyu.com) は認証不要で、ローカルと見比べられる。
 - 390px で問題が出なくても、320px で出ることがある。はみ出しは 320px でも測る。
-
-## share-together (段階 A)
-
-- API を `page.route` でモックしても効かないことがあり、`context.route` では効いた (原因は未特定)。モックが効かないときは `context.route` に替える。
-- 別ユーザーとしてログインする仕組みは無い。`TEST_USER_ID` は起動時の環境変数で固定で、ヘッダで替えられるのはロールだけ。
-- `POST /api/test/reset` に seed (users / groups / memberships / lists / todos。形は `tests/e2e/helpers` の `ResetSeedData`) を渡すと、他ユーザーのデータを作れる。招待する側とされる側、メンバーと非メンバーの状況を作れる。
-- reset はユーザーを作り直さない。同じタブで reset すると、sessionStorage の登録済みフラグのせいでデフォルトリストが無いままになる。毎回新しい browser context を使う。
-- `/api/auth/session` はテスト時に null を返す (ヘッダにアカウントメニューが出ないだけ)。
-- どのページにも `<main>` が 2 つある。`locator('main')` は strict mode 違反になるので、`main main` で取る。
-- reset の seed に `test-user-id` の users と既定の個人リストを自分で入れると、sessionStorage の登録済みフラグを気にせずに使える。
 
 ## stock-tracker (段階 A)
 
