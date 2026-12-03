@@ -15,7 +15,6 @@ import { assertUniqueImages, resolveDevices } from '../src/spec-screenshot';
 import { createScenarioContext } from './context';
 import { admin } from './admin';
 import { auth } from './auth';
-import { codecConverter } from './codec-converter';
 import { livetalk } from './livetalk';
 import { quickClip } from './quick-clip';
 import { portal } from './portal';
@@ -27,7 +26,6 @@ const REPO_ROOT = resolve(__dirname, '../..');
 const SERVICES: Record<string, ServiceCapture> = {
   admin,
   auth,
-  'codec-converter': codecConverter,
   livetalk,
   'quick-clip': quickClip,
   portal,

@@ -13,7 +13,7 @@ sources:
   - infra/shared/lib/route53-stack.ts
   - infra/shared/lib/reports-hosting-stack.ts
   - .github/workflows/shared-deploy.yml
-sources_hash: 13725175fc9eae0ed1a2847b76fe85ecd0cb8f90eedd977a3ac231e2ccbf604d
+sources_hash: b63862d58c440c97f2136507db1092d433b1dff4d896aec40f67ea2289439bc2
 ---
 
 # shared のデプロイ先
@@ -40,18 +40,16 @@ DNS レコードは、自分のスタックが ALIAS で作る (環境によら�
 |---|---|
 | ポータル | `domainName` にルートドメインそのものを指定する |
 | quick-clip | `domainName` に、規則の関数の結果を明示して渡す (値は規則と同じ) |
-| codec-converter | 規則の関数を使わず、SSM の `ACM_DOMAIN_NAME` (prod アカウントでは `nagiyu.com`、dev アカウントでは `dev.nagiyu.com`) から `codec-converter.<値>` を組み立てる |
 
 ### DNS レコードの作り方
 
-DNS レコードの作り方は 4 通りある。サービスの文書は、どれに当たるかだけを書く。
+DNS レコードの作り方は 3 通りある。サービスの文書は、どれに当たるかだけを書く。
 
 | 通り | 内容 | 当たるもの |
 |---|---|---|
 | 基底スタック + shared の CNAME | dev は基底スタック自身が、dev のゾーンに CloudFront 向けの ALIAS (A) を作る。prod は、shared の `NagiyuSharedRoute53Records` が CNAME を持つ (サービスのスタックは prod のレコードを作らない) | CloudFront の基底スタックに乗るサービス (admin、auth、quick-clip、stock-tracker) |
 | 基底スタック + shared の apex の ALIAS | dev は基底スタックが ALIAS を作る。prod は、shared の `NagiyuSharedRoute53Records` が apex に ALIAS を持つ (apex には CNAME を作れない) | ポータル |
 | 自分のスタックで ALIAS | 環境によらず、自分のスタックが ALIAS を作る | livetalk、shared の E2E レポート |
-| dev だけ自分のスタック | dev は自分のスタックが ALIAS を作る。prod は shared の CNAME | codec-converter |
 
 ALIAS の作り方 (ゾーンを SSM から引くこと) は [CloudFront の ALIAS レコード](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/cloudfront.md#alias-レコード)に、基底スタックが dev に作るレコードの名前の決め方は [dev の ALIAS レコード](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/cloudfront.md#dev-の-alias-レコード)にある。ゾーンの ID と名前の SSM パラメータは、shared の Route53 スタックが書く。
 
@@ -61,7 +59,7 @@ ALIAS の作り方 (ゾーンを SSM から引くこと) は [CloudFront の ALI
 
 | 種類 | 名前 | 内容 |
 |---|---|---|
-| CNAME | `tools` `auth` `admin` `quick-clip` `stock-tracker` `share-together` `niconico-mylist-assistant` `codec-converter` | 各サービスの CloudFront。`tools` は nagiyu/nagiyu-tools の、`niconico-mylist-assistant` は nagiyu/nagiyu-niconico-mylist-assistant の、`share-together` は nagiyu/share-together のスタックの CloudFront を向く |
+| CNAME | `tools` `auth` `admin` `quick-clip` `stock-tracker` `share-together` `niconico-mylist-assistant` `codec-converter` | 各サービスの CloudFront。`tools` は nagiyu/nagiyu-tools の、`niconico-mylist-assistant` は nagiyu/nagiyu-niconico-mylist-assistant の、`share-together` は nagiyu/share-together の、`codec-converter` は nagiyu/codec-converter のスタックの CloudFront を向く |
 | ALIAS (A) | apex (`nagiyu.com`) | ポータルの CloudFront (CNAME は apex に作れない) |
 | NS | `dev` | dev アカウントのゾーン (`dev.nagiyu.com`) への委任。4 つのネームサーバー |
 | CNAME | Google Search Console の所有確認用 | Google への向き先 |
@@ -79,27 +77,17 @@ prod のレコードは、サービスの CloudFront を作り直してドメイ
 | `master` への push | prod |
 | それ以外 (develop、`integration/**`) | dev |
 
-出力は `environment` (`dev` / `prod`) と `stack-suffix` (`Dev` / `Prod`)。スタック名は、おおむね `Nagiyu<サービス名><役割><stack-suffix>` の形になる。例外は、suffix のない shared のスタック、`NagiyuE2eReportsHosting`、役割のない `NagiyuCodecConverterDev`、サービス名が `Root` になるポータルの `NagiyuRoot*` である。
+出力は `environment` (`dev` / `prod`) と `stack-suffix` (`Dev` / `Prod`)。スタック名は、おおむね `Nagiyu<サービス名><役割><stack-suffix>` の形になる。例外は、suffix のない shared のスタック、`NagiyuE2eReportsHosting`、サービス名が `Root` になるポータルの `NagiyuRoot*` である。
 
 ワークフローのジョブは、同じ規則で選んだ GitHub Environment (dev / prod。dev-sync は常に dev) の変数 `AWS_ROLE_ARN` のロールで AWS に入る。dev と prod は別の AWS アカウントで、ロールがどちらのアカウントに入るかを決める。CDK のアプリは、環境を context の `env` で受け取る。livetalk (`infra/livetalk/bin/livetalk.ts`) とポータル (`infra/bin/nagiyu-platform.ts`) だけは、環境変数 `ENVIRONMENT` で受け取る。
 
 ### Function URL の配信 (OAC)
 
-CloudFront は、Lambda の Function URL を OAC (Origin Access Control) つきのオリジンで呼ぶ。基底スタック (`CloudFrontStackBase`) に乗るサービスと、codec-converter が当たる。OAC のオリジン、本文のハッシュを付ける Lambda@Edge、Function URL の認証は [CloudFront](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/cloudfront.md#function-url-のオリジン-oac) と [Lambda 関数](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md#cloudfront-からの呼び出し権限)にある。
+CloudFront は、Lambda の Function URL を OAC (Origin Access Control) つきのオリジンで呼ぶ。基底スタック (`CloudFrontStackBase`) に乗るサービスが当たる。OAC のオリジン、本文のハッシュを付ける Lambda@Edge、Function URL の認証は [CloudFront](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/cloudfront.md#function-url-のオリジン-oac) と [Lambda 関数](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/lambda-function.md#cloudfront-からの呼び出し権限)にある。
 
-CloudFront から Function URL を呼ぶ許可 (`grantCloudFrontInvoke`) の `sourceArn` は、呼び出し側で決まる。
+CloudFront から Function URL を呼ぶ許可 (`grantCloudFrontInvoke`) の `sourceArn` は、`LambdaStackBase` (Function URL を有効にしたとき) も stock-tracker の Lambda のスタックも、このアカウントの全ディストリビューションにする。配信は Lambda のスタックより後に別スタックで作られ、配信の ARN を参照すると循環するため。
 
-| 呼び出し側 | `sourceArn` |
-|---|---|
-| `LambdaStackBase` (Function URL を有効にしたとき)、stock-tracker の Lambda のスタック | このアカウントの全ディストリビューション。配信は Lambda のスタックより後に別スタックで作られ、配信の ARN を参照すると循環するため |
-| codec-converter | 自分の配信の ARN。Lambda と配信が同じスタックにあるため絞れる |
-
-Lambda@Edge (本文のハッシュ) を付ける behavior は次のとおり。
-
-| 配信 | 付ける behavior | 付けない behavior |
-|---|---|---|
-| 基底スタック | 既定の behavior (全パス) | なし (behavior は既定の 1 つだけ) |
-| codec-converter | 既定の behavior と `/api/*` | `/_next/static/*` と `/favicon.ico` (GET / HEAD だけで本文が無い) |
+Lambda@Edge (本文のハッシュ) は、基底スタックの配信では既定の behavior (全パス) に付ける。behavior は既定の 1 つだけである。
 
 Lambda@Edge の複製は、配信から外したあとも数時間残る。その間は関数を消せないため、配信のスタックの削除や作り直しはすぐには終わらない。
 

@@ -37,7 +37,6 @@ PK / SK は `ENTITY#id` の形にする (例: `USER#123`)。GSI のキー属性�
 | サービス | テーブル | 理由 |
 |---|---|---|
 | auth | `userId` だけを主キーにする単一キー。GSI は `googleId` | キー属性の名前は、テーブルを作り直さないと変えられない |
-| codec-converter | `jobId` だけを主キーにする単一キー | 同上 |
 
 単一キーのテーブルも、InMemory では共通の InMemorySingleTableStore で扱う。
 
@@ -99,7 +98,7 @@ DynamoDB に保存する属性名は PascalCase にする (`UserID`、`CreatedAt
 
 保存側は、キー属性 (`PK` / `SK` / `GSI1PK`) と並べたときに揃う PascalCase にする。頭字語を大文字のままにするのは、既に PascalCase で保存しているサービスの属性名 (`UserID`) を変えずに済ませるため。Entity と API は TypeScript のコードとして自然な camelCase にする。どちらか一方に寄せると、もう一方で慣習から外れた名前を書き続けることになる。
 
-例外として、テーブルや GSI のキーになっている属性 (auth の `userId`・`googleId`、codec-converter の `jobId`) は camelCase のまま据え置く。キー属性の名前は、テーブルを作り直さないと変えられず、データのコピーと切り替えを伴う。
+例外として、テーブルや GSI のキーになっている属性 (auth の `userId`・`googleId`) は camelCase のまま据え置く。キー属性の名前は、テーブルを作り直さないと変えられず、データのコピーと切り替えを伴う。
 
 ### 時刻は数値のミリ秒で保存し、TTL だけエポック秒にする
 
