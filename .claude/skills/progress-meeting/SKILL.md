@@ -17,7 +17,7 @@ description: nagiyu-platform の外へ出したリポジトリの進捗会議を
 
 規約の「対象」に当たる、今のリポジトリ。どれも `nagiyu/` の下にある。外へ出したリポジトリが増減したら、ここを直す。
 
-nagiyu-tsconfig、nagiyu-eslint-config、nagiyu-eslint-config-next、nagiyu-playwright-config、nagiyu-workflows、nagiyu-common、nagiyu-browser、nagiyu-react、nagiyu-nextjs、nagiyu-aws、nagiyu-ui、nagiyu-infra-common、nagiyu-template、nagiyu-package-template、nagiyu-service-template、nagiyu-tools
+nagiyu-tsconfig、nagiyu-eslint-config、nagiyu-eslint-config-next、nagiyu-playwright-config、nagiyu-workflows、nagiyu-common、nagiyu-browser、nagiyu-react、nagiyu-nextjs、nagiyu-aws、nagiyu-ui、nagiyu-infra-common、nagiyu-template、nagiyu-package-template、nagiyu-service-template、nagiyu-tools、nagiyu-niconico-mylist-assistant、share-together、codec-converter、stock-tracker、quick-clip、livetalk
 
 ## 2. 担当を起動する
 
