@@ -27,7 +27,7 @@ npm workspaces によるモノレポの、ディレクトリ・パッケージ�
 
 ### ディレクトリ名は小文字のケバブケースにする
 
-例: `codec-converter`、`quick-clip`。ディレクトリ名からパッケージ名を導くため、npm のパッケージ名に使える小文字にそろえる。サービスの下の役割は、`core`・`web`・`batch` の名前にする。quick-clip だけは、Lambda ごとのパッケージを `lambda/<name>` に置く。
+例: `dev-sync`、`quick-clip`。ディレクトリ名からパッケージ名を導くため、npm のパッケージ名に使える小文字にそろえる。サービスの下の役割は、`core`・`web`・`batch` の名前にする。quick-clip だけは、Lambda ごとのパッケージを `lambda/<name>` に置く。
 
 ## パッケージ名
 
