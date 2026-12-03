@@ -2,8 +2,7 @@
 sources:
   - infra/share-together/bin/share-together.ts
   - infra/share-together/lib/cloudfront-stack.ts
-  - .github/workflows/share-together-deploy.yml
-sources_hash: 4d31f385cffe509ea475d876eb312c80e5bced5213576589441a555700328876
+sources_hash: 4c929144b73787496586d1812eda2ce8d6f915d481b42a1621ce11f4a1b73606
 ---
 
 # share-together のデプロイ先
@@ -34,25 +33,4 @@ CloudFront のスタックは `us-east-1` に固定する (CloudFront の制約)
 
 ## デプロイの流れ
 
-`.github/workflows/share-together-deploy.yml` が行う。
-
-| 項目 | 内容 |
-|---|---|
-| トリガー | develop・`integration/**`・master への push (`services/share-together/**`、`infra/share-together/**`、`infra/tsconfig.json`、`package.json`、`package-lock.json`、`.node-version`、このワークフローと、使う composite action・それが呼ぶスクリプトが変わったとき)。手動実行 (dev か prod を選ぶ) |
-| デプロイ先の環境 | [dev と prod の切り替え](../../../platform/specs/deploy.md#dev-と-prod-の切り替え) の規則 |
-| 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
-| イメージのタグ | コミットの SHA |
-
-```mermaid
-flowchart TD
-    A[infrastructure-ecr<br/>ECR + DynamoDB] --> B[build<br/>イメージ]
-    B --> C[infrastructure-app<br/>全スタック + ヘルスチェック]
-```
-
-| ジョブ | 内容 |
-|---|---|
-| `infrastructure-ecr` | `NagiyuShareTogetherECR{Env}` と `NagiyuShareTogetherDynamoDB{Env}` をデプロイする |
-| `build` | Web アプリをビルドし、イメージを ECR に push する |
-| `infrastructure-app` | Secrets Manager の値を取り出し、全スタックをデプロイする (`--all`)。ワークフローは `--exclude` で ECR のスタックを除くつもりで渡しているが、CDK CLI は `--exclude` を受け付けず無視するため、ECR のスタックも含めた全スタックが対象になる。そのあと、CloudFront のスタックの出力からディストリビューションのドメイン名を取り出し、そのドメインでヘルスチェックを行う ([ヘルスチェック](../../../platform/specs/deploy.md#ヘルスチェック)) |
-
-ヘルスチェックは別のジョブにせず、`infrastructure-app` の中で行う。CloudFront のキャッシュ削除は行わない。
+デプロイは nagiyu/share-together のワークフローが行う。nagiyu-platform にはデプロイのワークフローを持たない。
