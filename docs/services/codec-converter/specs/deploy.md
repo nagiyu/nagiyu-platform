@@ -2,8 +2,7 @@
 sources:
   - infra/codec-converter/bin/codec-converter.ts
   - infra/codec-converter/lib/codec-converter-stack.ts
-  - .github/workflows/codec-converter-deploy.yml
-sources_hash: 744542142fb816aecdac9b61cccf6edffbc9e166dd4e015b3921ff0a99ea722f
+sources_hash: e11fe82b7b60cf05adab5dc18f0999db70f7ea3fb17f0eb5a967c8b0f16d5272
 ---
 
 # Codec Converter のデプロイ先
@@ -33,30 +32,7 @@ DNS レコードは、dev だけ `NagiyuCodecConverterDev` が自分のスタッ
 
 ## デプロイの流れ
 
-`.github/workflows/codec-converter-deploy.yml` が行う。
-
-| 項目 | 内容 |
-|---|---|
-| トリガー | develop・`integration/**`・master への push (サービス・infra・共有 action などのパスが変わったとき)。手動実行 (dev / prod を選ぶ) |
-| デプロイ先の環境 | [dev と prod の切り替え](../../../platform/specs/deploy.md#dev-と-prod-の切り替え) の規則 |
-| 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
-| イメージのタグ | コミットの SHA |
-
-```mermaid
-flowchart TD
-    A[prepare-infrastructure<br/>CDK bootstrap / ECR 2 スタック] --> B[build-web<br/>Web のイメージを push]
-    A --> C[build-batch<br/>ワーカーのイメージを push]
-    B --> D[deploy<br/>アプリ本体のスタック]
-    C --> D
-    D --> E[CloudFront のヘルスチェック]
-```
-
-| ジョブ | 内容 |
-|---|---|
-| `prepare-infrastructure` | CDK の bootstrap を実行し、ECR の 2 スタックをデプロイする |
-| `build-web` | Web のイメージをビルドして ECR に push する |
-| `build-batch` | ワーカーのイメージをビルドして ECR に push する (`build-web` と並行) |
-| `deploy` | アプリ本体のスタックをデプロイし、スタックの出力から CloudFront のドメイン名 (`CloudFrontDomainName`) を取り出し、そのドメインでヘルスチェックを行う ([ヘルスチェック](../../../platform/specs/deploy.md#ヘルスチェック)) |
+デプロイは nagiyu/codec-converter のワークフローが行う。nagiyu-platform にはデプロイのワークフローを持たない。
 
 ## 理由
 
