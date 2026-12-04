@@ -2,8 +2,7 @@
 sources:
   - infra/stock-tracker/bin/stock-tracker.ts
   - infra/stock-tracker/lib/cloudfront-stack.ts
-  - .github/workflows/stock-tracker-deploy.yml
-sources_hash: c01b9f476acfac75d47d4e38734a0794ec6e0cb436e0468eeb7c356acb8b5608
+sources_hash: 006febc4b7e2636439ac0d00ff18e0003a9c6e5b70a403d7553a66758586cfa0
 ---
 
 # Stock Tracker のデプロイ先
@@ -39,30 +38,4 @@ CloudFront のスタックは `us-east-1` に固定する (CloudFront の制約)
 
 ## デプロイの流れ
 
-`.github/workflows/stock-tracker-deploy.yml` が行う。
-
-| 項目 | 内容 |
-|---|---|
-| トリガー | develop・`integration/**`・master への push (`services/stock-tracker/**`、`infra/stock-tracker/**`、`infra/tsconfig.json`、`package.json`、`package-lock.json`、`.node-version`、このワークフローと、使う composite action・それが呼ぶスクリプトが変わったとき)。手動実行 (dev か prod を選ぶ) |
-| デプロイ先の環境 | [dev と prod の切り替え](../../../platform/specs/deploy.md#dev-と-prod-の切り替え) の規則 |
-| 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
-| イメージのタグ | コミットの SHA |
-
-```mermaid
-flowchart TD
-    A[infrastructure-ecr<br/>ECR 2 つ + Secrets] --> B[build-web<br/>Web のイメージ]
-    A --> C[build-batch<br/>バッチのイメージ]
-    B --> D[infrastructure-app<br/>全スタック]
-    C --> D
-    D --> E[verify<br/>ヘルスチェック]
-```
-
-| ジョブ | 内容 |
-|---|---|
-| `infrastructure-ecr` | `NagiyuStockTrackerWebECR{Env}`、`NagiyuStockTrackerBatchECR{Env}`、`NagiyuStockTrackerSecrets{Env}` をデプロイする |
-| `build-web` | Web アプリをビルドし、イメージを ECR に push する |
-| `build-batch` | バッチのイメージを ECR に push する (`infrastructure-ecr` の後、`build-web` と並行) |
-| `infrastructure-app` | Secrets Manager の値を取り出し、全スタックをデプロイする (`--all`)。ワークフローは `--exclude` で 2 つの ECR のスタックを除くつもりで渡しているが、CDK CLI は `--exclude` を受け付けず無視するため、ECR のスタックも含めた全スタックが対象になる |
-| `verify` | CloudFront のスタックの出力からディストリビューションのドメイン名を取り出し、そのドメインでヘルスチェックを行う ([ヘルスチェック](../../../platform/specs/deploy.md#ヘルスチェック)) |
-
-CloudFront のキャッシュ削除は行わない。
+デプロイは nagiyu/stock-tracker のワークフローが行う。nagiyu-platform にはデプロイのワークフローを持たない。
