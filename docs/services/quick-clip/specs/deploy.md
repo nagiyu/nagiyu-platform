@@ -2,8 +2,7 @@
 sources:
   - infra/quick-clip/bin/quick-clip.ts
   - infra/quick-clip/lib/cloudfront-stack.ts
-  - .github/workflows/quick-clip-deploy.yml
-sources_hash: 2d28dfb8acb44e748864d5849e7bba92d5e17f99c9cd9656157ad272939e26ba
+sources_hash: c62aca262eeaab277c204ad93a939236b8379119084fc7e3a9b9bebc85278c55
 ---
 
 # QuickClip のデプロイ先
@@ -38,34 +37,7 @@ DNS レコードは、dev は CloudFront の基底スタックが、prod は sha
 
 ## デプロイの流れ
 
-`.github/workflows/quick-clip-deploy.yml` が行う。
-
-| 項目 | 内容 |
-|---|---|
-| トリガー | develop・`integration/**`・master への push (サービス・infra・共有 action などのパスが変わったとき)。手動実行 (dev / prod を選ぶ) |
-| デプロイ先の環境 | [dev と prod の切り替え](../../../platform/specs/deploy.md#dev-と-prod-の切り替え) の規則 |
-| 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
-| イメージのタグ | コミットの SHA |
-
-```mermaid
-flowchart TD
-    A[infrastructure-ecr<br/>ECR / Secrets] --> B[build-web]
-    A --> C[build-batch]
-    A --> D[build-lambda-clip]
-    A --> E[build-lambda-zip]
-    B --> F[infrastructure-app<br/>Storage / DynamoDB / Batch / Monitoring / Lambda / CloudFront]
-    C --> F
-    D --> F
-    E --> F
-    F --> G[verify<br/>CloudFront のヘルスチェック]
-```
-
-| ジョブ | 内容 |
-|---|---|
-| `infrastructure-ecr` | ECR と Secrets のスタックをデプロイする。Secrets は次のジョブ以降で値を取り出すため先に作る |
-| `build-web` `build-batch` `build-lambda-clip` `build-lambda-zip` | それぞれのイメージをビルドして対応する ECR リポジトリに push する (並行) |
-| `infrastructure-app` | Secrets Manager の値を取り出し、Storage・DynamoDB・Batch・Monitoring・Lambda・CloudFront を 1 回の CDK のデプロイで作る |
-| `verify` | CloudFront のスタックの出力からディストリビューションのドメイン名を取り出し、そのドメインでヘルスチェックを行う ([ヘルスチェック](../../../platform/specs/deploy.md#ヘルスチェック)) |
+デプロイは nagiyu/quick-clip のワークフローが行う。nagiyu-platform にはデプロイのワークフローを持たない。
 
 ## 理由
 

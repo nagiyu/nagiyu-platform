@@ -3,9 +3,8 @@ sources:
   - infra/quick-clip/lib/secrets-stack.ts
   - infra/quick-clip/lib/batch-stack.ts
   - infra/quick-clip/bin/quick-clip.ts
-  - .github/workflows/quick-clip-deploy.yml
   - services/quick-clip/batch/src/lib/environment.ts
-sources_hash: 089702089a21c530a9efaa14c0323eb16c9b18f93532116660f2f27402d7236f
+sources_hash: 228a469bb939696096f0ac64775aa8572b35dab397f4569be95795c7f843dddc
 ---
 
 # シークレット
@@ -33,7 +32,7 @@ OpenAI の API キーを持つ Secrets Manager のシークレット。値は、
 
 ## 環境変数
 
-シークレットの値は、デプロイのワークフロー (`.github/workflows/quick-clip-deploy.yml`) が Secrets Manager から読み、CDK の context で渡す。実行中のコンテナは Secrets Manager を読まない。
+シークレットの値は、デプロイのワークフロー (nagiyu/quick-clip にある) が Secrets Manager から読み、CDK の context で渡す。実行中のコンテナは Secrets Manager を読まない。
 
 | シークレットの値 | CDK の context | 環境変数 |
 |---|---|---|
@@ -88,17 +87,7 @@ AWS CLI は、環境ごとに `--profile nagiyu-dev` か `--profile nagiyu-prod`
 
 ### Quick Clip を再デプロイする
 
-値を環境変数へ反映するために、`.github/workflows/quick-clip-deploy.yml` を手動実行する。入力は `environment` (`dev` か `prod`)。手動実行は、`--ref` で指したブランチのコードをそのままデプロイするので、ブランチを必ず指定する。
-
-| 環境 | `--ref` | 理由 |
-|---|---|---|
-| prod | `master` | 既定の `develop` から流すと、`develop` のまだリリースしていない資材が本番に出るため |
-| dev | 今 dev に載っている資材のブランチ (dev へ最後にデプロイした run のブランチ) | 既定の `develop` から流すと、`integration/**` の版が載っているときに、その版を上書きするため |
-
-```bash
-gh workflow run quick-clip-deploy.yml --ref master -f environment=prod
-gh workflow run quick-clip-deploy.yml --ref <dev に載っているブランチ> -f environment=dev
-```
+再デプロイは、nagiyu/quick-clip のデプロイのワークフローで行う。nagiyu-platform にはデプロイのワークフローを持たない。
 
 ### シークレットを入れ替える
 

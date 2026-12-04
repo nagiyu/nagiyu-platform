@@ -40,6 +40,7 @@ description: nagiyu-platform の外へ出したリポジトリの進捗会議を
 - quick-clip
 - livetalk
 - nagiyu-portal
+- nagiyu-admin
 
 ## 2. 担当を起動する
 
