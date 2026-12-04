@@ -1,7 +1,7 @@
 ---
 sources:
   - package.json
-sources_hash: d159613fd5511407ee0503c41237f2e320868f7771caa15954e262f58fe5b915
+sources_hash: c1d3245ab6220e37f7fd6fb078688a2a9c2b9f619d2c683ec6279b34dcb7cfd6
 ---
 
 # アーキテクチャの規約
@@ -22,8 +22,6 @@ web と batch は同じ core を使う。core を分けておくと、画面と�
 
 web だけのサービス (portal) や batch だけのサービス (dev-sync) は、core を作らない。core を作るのは、web と batch が共有するもの、または UI から切り離してテストしたいロジックがあるときである。
 
-quick-clip の `lambda/*` は batch と同じ位置づけで、Lambda のハンドラーを持つ。core への依存は、必要な Lambda だけが持つ。
-
 ### web の UI (`components/`、`app/`) とビジネスロジック (`lib/`) を分ける
 
 ロジックを UI に混ぜると、画面を描かずにテストできず、ほかの画面から再利用できない。`lib/` の中の構成は、サービスの特性に合わせて決めてよい。
@@ -33,7 +31,7 @@ quick-clip の `lambda/*` は batch と同じ位置づけで、Lambda のハン�
 ```mermaid
 flowchart TB
     web["services/*/web"]
-    batch["services/*/batch<br/>services/*/lambda/*"]
+    batch["services/*/batch"]
     core["services/*/core"]
     base["共通ライブラリ<br/>@nagiyu/common<br/>@nagiyu/aws"]
     front["共通ライブラリ<br/>@nagiyu/browser・@nagiyu/react<br/>@nagiyu/nextjs・@nagiyu/ui"]
@@ -54,12 +52,12 @@ flowchart TB
 
 ### core と batch は UI 系のライブラリに依存しない
 
-core と batch (`lambda/*` を含む) が依存してよい共通ライブラリは、`@nagiyu/common` と `@nagiyu/aws` だけにする。永続化を core が持つため、`@nagiyu/aws` は許す。UI の部品を core に持ち込むと、Lambda などの UI を持たない実行環境へ UI の依存ごと運ぶことになるためである。
+core と batch が依存してよい共通ライブラリは、`@nagiyu/common` と `@nagiyu/aws` だけにする。永続化を core が持つため、`@nagiyu/aws` は許す。UI の部品を core に持ち込むと、Lambda などの UI を持たない実行環境へ UI の依存ごと運ぶことになるためである。
 
 この制限は `@nagiyu/eslint-config/core` が lint で強制する。止めるのは `@nagiyu/ui`、`@nagiyu/browser`、`react`、`next`、`next/*` の import である。
 
 - **止めないもの**: `@nagiyu/react`、`@nagiyu/nextjs`、`next-auth`、`react-dom`、`@mui/*` は止めない。これらに依存しない規則はレビューで守らせる。
-- **継承**: core・batch・`quick-clip/lambda/*` は、それぞれの `eslint.config.mjs` でこの設定を参照するだけにする。禁止の設定をパッケージごとに書くと、書き忘れたパッケージで制限が効かなくなるためである。
+- **継承**: core・batch は、それぞれの `eslint.config.mjs` でこの設定を参照するだけにする。禁止の設定をパッケージごとに書くと、書き忘れたパッケージで制限が効かなくなるためである。
 
 ## core のサーバー / クライアント境界
 

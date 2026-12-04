@@ -3,7 +3,7 @@ description: Determine deployment environment and stack naming outputs
 
 inputs:
   stack-name-prefix:
-    description: Optional stack name prefix to output full stack name (e.g. NagiyuQuickClip)
+    description: Optional stack name prefix to output full stack name (e.g. NagiyuStockTracker)
     required: false
     default: ''
 

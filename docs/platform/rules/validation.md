@@ -1,7 +1,7 @@
 ---
 sources:
   - package.json
-sources_hash: d159613fd5511407ee0503c41237f2e320868f7771caa15954e262f58fe5b915
+sources_hash: c1d3245ab6220e37f7fd6fb078688a2a9c2b9f619d2c683ec6279b34dcb7cfd6
 ---
 
 # バリデーションの規約
@@ -16,19 +16,13 @@ sources_hash: d159613fd5511407ee0503c41237f2e320868f7771caa15954e262f58fe5b915
 
 置き方は、サービスごとにそろっていない。stock-tracker の core は `src/validation/` に関数を置き、汎用の判定の補助を `helpers.ts`、値域を `presets.ts` に集める。
 
-例外として、次は core ではなく web の `lib/` に置いている。
-
-- auth の `lib/manual-roles.ts`
-- quick-clip の `lib/upload-validation.ts`
+例外として、auth の `lib/manual-roles.ts` は core ではなく web の `lib/` に置いている。
 
 ### 戻り値は `ValidationResult` にする
 
 サービスごとに戻り値の形が違うと、呼び出し側が検証の結果の扱い方を覚え直すことになる。型は共通ライブラリのものを使う。`errors` は、`valid` が `false` のときだけ持たせる。
 
-例外として、次は別の戻り値にしている。
-
-- quick-clip の web の `validateUploadFile` は、不正な理由のメッセージ、または問題がなければ `null` を返す (`string | null`)
-- auth の web の `validateManualRoles` は、独自の型 (`ManualRolesValidation`) を返す
+例外として、auth の web の `validateManualRoles` は、独自の型 (`ManualRolesValidation`) を返す。
 
 ### 検証は純粋関数にする
 

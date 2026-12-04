@@ -20,7 +20,7 @@ npm ci                                                    # 約 60 秒
 
 担当サービスの core など、同じサービス内のパッケージも `npm run build --workspace <名前>` でビルドする (サービスごとの名前は `references/services.md`)。しないと API が `Module not found` で 500 になる。
 
-## 2. 起動の 3 段階
+## 2. 起動の 2 段階
 
 サービスごとの起動手順と勘所は `references/services.md` にある。
 
@@ -28,7 +28,6 @@ npm ci                                                    # 約 60 秒
 |---|---|---|
 | A | stock-tracker / portal | `.env.test` のまま動く。core のビルドだけ |
 | B | auth / livetalk / admin | `.env.test` に環境変数を足す (`USE_IN_MEMORY_DB=true` など)。admin はさらに偽の DynamoDB が要る |
-| C | quick-clip | インメモリ DB の仕組みが無い。偽の AWS サーバーに `AWS_ENDPOINT_URL*` で向ける |
 
 ### AWS の扱い
 
@@ -41,9 +40,8 @@ npm ci                                                    # 約 60 秒
 | ファイル | 用途 |
 |---|---|
 | `admin-fake-ddb.js` と `admin-seed.js` | admin 用の最小の DynamoDB と、エラー履歴の投入 |
-| `quick-clip-fake-aws.js` | quick-clip 用の DynamoDB / S3 (マルチパート) / Batch / Lambda |
 
-各ファイルの先頭に、起動方法、対応する API、管理用エンドポイントを書いてある。`localhost` ではなく `127.0.0.1` で向ける (S3 が path-style になる)。
+各ファイルの先頭に、起動方法、対応する API、管理用エンドポイントを書いてある。
 
 ## 3. 探索担当の回し方
 
@@ -105,4 +103,4 @@ npm ci                                                    # 約 60 秒
 |---|---|
 | `references/explorer-instructions.md` | 探索担当に渡す共通の指示 |
 | `references/services.md` | サービスごとの起動手順と勘所 |
-| `scripts/fake-aws/` | 偽の AWS サーバー (admin / quick-clip) |
+| `scripts/fake-aws/` | 偽の AWS サーバー (admin) |
