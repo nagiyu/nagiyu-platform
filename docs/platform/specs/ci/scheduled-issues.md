@@ -4,26 +4,21 @@ sources:
   - .github/workflows/weekly-exploratory-test.yml
   - .github/workflows/weekly-npm-check.yml
   - .github/workflows/weekly-refactoring-check.yml
-  - .github/workflows/stock-tracker-inspection.yml
   - .github/actions/find-open-issue/action.yml
   - .github/actions/create-issue/action.yml
   - .github/workflows/scripts/prepare-issue-body.sh
   - .github/workflows/scripts/prepare-npm-issue.py
-  - .github/workflows/scripts/prepare-stock-tracker-inspection-issue.sh
   - .github/workflows/scripts/check-npm-outdated.sh
   - .github/workflows/scripts/check-npm-audit.sh
   - .github/workflows/scripts/check-duplicates.sh
   - .github/workflows/scripts/check-version-inconsistency.sh
   - .github/workflows/templates/weekly-npm-body.md
-  - .github/workflows/templates/stock-tracker-inspection-body.md
-  - .github/workflows/templates/stock-tracker-inspection-mkt-section.md
-  - .github/workflows/templates/stock-tracker-inspection-no-mkt-section.md
-sources_hash: b3be02128e74108cdbff249cffa02600b98b5974a0b88e0b46946eeb67514dc9
+sources_hash: 9490046b1c71406539a43c9d0fc2c17ea23a273ea69539aa761df4e92fae1a2e
 ---
 
 # 定期の Issue 起票
 
-決まった時刻に、調査や点検の作業を依頼する Issue を自動で起票するワークフロー 5 本。週次のブログ記事、探索的テスト、npm の管理、リファクタリングの調査と、月次の Stock Tracker の点検がある。どれも同じ骨格 (重複の確認、本文の生成、起票) で、起票のラベルと本文の作り方だけが違う。
+決まった時刻に、調査や点検の作業を依頼する Issue を自動で起票する週次のワークフロー 4 本。ブログ記事、探索的テスト、npm の管理、リファクタリングの調査がある。どれも同じ骨格 (重複の確認、本文の生成、起票) で、起票のラベルと本文の作り方だけが違う。
 
 ## 起点
 
@@ -33,7 +28,6 @@ sources_hash: b3be02128e74108cdbff249cffa02600b98b5974a0b88e0b46946eeb67514dc9
 | `weekly-exploratory-test.yml` | 同上 | できる |
 | `weekly-npm-check.yml` | 同上 | できる |
 | `weekly-refactoring-check.yml` | 同上 | できる |
-| `stock-tracker-inspection.yml` | `0 0 1 * *` (毎月 1 日 9:00 JST) | できる (入力 `include_mkt`、既定 `false`) |
 
 権限は、どれも `issues: write` と `contents: read`。
 
@@ -50,7 +44,7 @@ flowchart TD
 2. 本文を作る (ワークフローごとに違う。下の表)。
 3. `create-issue` が、本文のファイルから `gh issue create` で起票し、Summary にタイトルと Issue の番号を書く。Assignee とマイルストーンは付けない (人が付ける)。
 
-日付と月は JST で決める。週次の 4 本は、cron の時刻 (UTC の金曜 18:17) が UTC では前日にあたる。月次の点検は、起動が UTC の月初 0:00 (JST でも同じ日の 9:00) で、月を JST で数える。
+日付は JST で決める。cron の時刻 (UTC の金曜 18:17) は、UTC では前日にあたる。
 
 ### ワークフローごとの違い
 
@@ -60,10 +54,9 @@ flowchart TD
 | `weekly-exploratory-test.yml` | `exploratory-test` | `exploratory-test` | `[Exploratory] 探索的テスト (<日付>)` | テンプレートの置換 | する (色 `5319e7`) |
 | `weekly-refactoring-check.yml` | `code-consolidation` | `refactoring`、`code-consolidation` | `[Refactoring] コード共通化調査 (<日付>)` | テンプレートの置換 | しない |
 | `weekly-npm-check.yml` | `weekly-check` | `dependencies`、`weekly-check` | `[NPM管理] <年>年第<週>週 パッケージ管理レポート (<日付>)` | 検査の結果をテンプレートに埋める | しない |
-| `stock-tracker-inspection.yml` | `stock-tracker-inspection` | `stock-tracker`、`stock-tracker-inspection` | `[Stock Tracker 点検] <年>年<月>月 確度の定期点検`。Q-MKT を含むときは `(四半期: Q-MKT を含む)` を足す | テンプレートの置換と節の差し込み | しない |
 
 - ラベルを作る 2 本は、起票の前に `gh label create` でラベルを作る。すでにあってもエラーにしない (`|| true`)。説明は、`blog-article` が「ブログ記事追加タスク」、`exploratory-test` が「週次の探索的テスト」。
-- ラベルを作らない 3 本は、ラベルがすでにある前提で動く。
+- ラベルを作らない 2 本は、ラベルがすでにある前提で動く。
 - 週のタイトルの `<週>` は `date +%U` (日曜始まりの週番号) の値。
 
 ### テンプレートの置換 (blog、exploratory、refactoring)
@@ -120,13 +113,6 @@ flowchart TD
 - 脆弱性が Critical か High で 1 件以上あれば、対応を推奨する行を書く。なく、かつ取得の失敗もなければ、検出されていない旨を書く。
 - 検査の結果は件数と名前だけを載せ、`npm outdated` や `npm audit` を流し直せば得られる詳細は載せない。
 
-### Stock Tracker の点検 (`stock-tracker-inspection.yml`)
-
-1. 範囲を決める。定期実行では、JST の月が 1、4、7、10 のときに Q-MKT を含め、それ以外の月は含めない。手動実行では、入力 `include_mkt` で選ぶ。
-2. タイトルを組み立てる (上の表)。
-3. 重複確認の後、`prepare-stock-tracker-inspection-issue.sh` が本文を作る。`INCLUDE_MKT` が `true` なら対象を `Q-DIR・Q-VOL・Q-MKT (四半期点検)`、それ以外は `Q-DIR・Q-VOL` にし、テンプレート `stock-tracker-inspection-body.md` の `{{CREATE_TIME}}` と `{{TARGETS}}` を置換する。`{{MKT_SECTION}}` の行は、Q-MKT を含めるなら `stock-tracker-inspection-mkt-section.md`、含めないなら `stock-tracker-inspection-no-mkt-section.md` の中身で置き換える。
-4. 起票の Summary に、Q-MKT を含むかを書く。
-
 ## 失敗したとき
 
 | 場面 | 結果 |
@@ -140,27 +126,6 @@ flowchart TD
 
 - 重複確認は、同じ作業の Issue が open のまま積み上がらないようにする。open な Issue が残っているうちは、新しく起票しない。
 - `weekly-npm-check.yml` だけ重複確認を別のジョブに分けるのは、`npm ci` などの重い処理の前に判定し、既存の Issue があれば後続のジョブごと飛ばすため。
-- 日付を JST で決めるのは、週次の実行時刻 (UTC の金曜 18:17) が、UTC では JST の日付の前日にあたるため。月次の点検は UTC と JST で同じ月になるが、月も JST で数える。
+- 日付を JST で決めるのは、週次の実行時刻 (UTC の金曜 18:17) が、UTC では JST の日付の前日にあたるため。
 - `npm outdated` や `npm audit` が失敗したとき 0 件として報告しないのは、本文が「問題なし」に見えてしまうため。
 - Assignee とマイルストーンを付けないのは、人が付けるため。
-
-### Stock Tracker の点検の頻度と異常の基準
-
-確度の点検が要ることと、システムに組み込まず Issue で行う理由は、[確度の整合性](../../../services/stock-tracker/requirements/non-functional/forecast-integrity.md)にある。ここでは、頻度と異常の基準をどう決めたかを書く。
-
-頻度は、件数で決める。
-
-- 毎月 1 日に起票する。Q-VOL は 1 か月で約 2,700 件溜まり、確率帯ごとの実績が読める
-- Q-MKT は四半期 (1・4・7・10 月) の点検だけで扱う。Q-MKT は市場ごとに 1 日 1 件しか溜まらず、月に 1 回では 20 件ほどになり、実績ではなくぶれしか見えない
-- 軸を追加したときは、月次の点検 Issue で、追加した軸の点灯回数が 100 件・400 件に達しているかを確かめ、達していれば軸の点検も行う。軸の判断に要る件数が足りるかで決める。的中率の誤差は、100 件で約 ±10pt、400 件で約 ±5pt。点灯回数を測って点検を起票する仕組みは持たない
-
-異常の基準は、次の考え方で決める。基準の値は点検 Issue のテンプレート (`.github/workflows/templates/stock-tracker-inspection-body.md`) が持つ。
-
-- 基準は、結果を見る前に決め、結果を見てから動かさない。あとから動かすと、異常を見逃す方向に寄せられるため。動かしたくなったら、その点検では変えず、別の Issue で人と決める
-- 基準は、dev のさかのぼり (2026-05 から 09 まで) に当てはめて確かめた。Q-VOL の基準に当たったのは、荒れが減って言いすぎになった 8 月 (実現率 28% に対して予測の平均 36%) だけだった
-- Q-VOL は、全体のずれ (ECE)、件数 100 件以上の確率帯のずれ、最上位と最下位の帯の実現率の差 (並べ分けられているか)、基準値の動きで見る
-    - 件数の少ない帯のぶれを異常と取り違えないよう、帯は件数で絞る
-    - AUC は、確率帯の表から出せず、点検が成績画面と同じ数字で完結しなくなるため使わない
-    - 中立の割合は、中立帯の見直しで自然に大きく動くため、割合の変化は異常に含めない
-- Q-DIR は、予測力がなく全件が中立になる前提なので、数値の基準を置かない。寄りありが出たら、別の期間でも再現するかを確かめる
-- Q-MKT は、「参考値」の間は数値の基準を置かない。少ない件数に基準を置くと、ぶれを異常と取り違える。「参考値」が外れた最初の四半期点検で、人と基準を決める
