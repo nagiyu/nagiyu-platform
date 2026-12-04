@@ -1,61 +1,65 @@
 ---
 name: release
-description: 本番リリース（develop → master）を手伝う。マイルストーンの完了確認、release/vX.Y.Z ブランチの作成、Web パッケージのバージョン更新候補の洗い出し、AWS 資材の事前点検、master / develop への Draft PR 作成、マージ後の本番デプロイ確認、リリースノートの案の作成を行うとき。人の指示を 1 ステップずつ受けて進める。
+description: 本番リリース（develop → master）を進める。マイルストーンの完了確認、release/vX.Y.Z ブランチの作成、版の更新、AWS 資材の事前点検、master / develop への Draft PR 作成、マージ後の本番デプロイ確認、リリースノートの案の作成を行うとき。nagiyu-platform のリリースにも、外へ出したリポジトリのリリースの Issue を受けた窓口にも使う。Draft PR まで止まらずに進め、怪しいときだけ止まる。
 ---
 
 # リリース作業
 
-`develop` を `master` へ取り込み、本番へデプロイし、リリースノートの案を渡すまでの手順。人が都度指示し、Claude は各ステップの調査・準備・確認を受け持つ。**判断（上げるバージョン・進め方）とマージは人**が行う。
+`develop` を `master` へ取り込み、本番へデプロイし、リリースノートの案を渡すまでの手順。決まり (出してよい条件、版の決め方、止まるとき) は [ブランチの規約](../../../docs/platform/rules/branching.md) の「リリース」にある。**最初に読む。** このスキルには手順だけを置き、規約と食い違ったら規約に従う。
+
+nagiyu-platform のリリースにも、外へ出したリポジトリのリリースにも使う。リポジトリごとに違う点 (版をどこに持つか、デプロイのワークフロー) は、そのリポジトリの README の「ブランチとリリース」に従う。このスキルの「nagiyu-platform では」と書いた箇所は、nagiyu-platform のときだけ当てはまる。
 
 ## 鉄則
 
-- ステップごとに結果を報告し、**次のステップは人の指示を待つ**（まとめて先走らない）。
+- master 向けと develop 向けの Draft PR を出すまで、ステップごとに人の指示を待たない。マージのあとも、本番の確認とリリースノートの案まで続ける。
+- 規約の「怪しいときだけ止まる」に当たったら、PR を出さずに止まり、確認を頼む。窓口なら「【判断待ち】」を書く ([Issue の窓口の規約](../../../docs/platform/rules/issue-desk.md))。
 - PR は Draft で作成する。Ready 化・マージは人手。
 - 本番 AWS は読み取り専用で確認する（Claude の AWS 権限は read-only）。書き込み操作（Lambda 起動・アイテム削除など）は、Claude が内容を用意して**人が実行**する。
 - 出力は日本語。
 
 ## 1. マイルストーンの完了確認
 
-- `milestone:vX.Y.Z` の Issue を検索し、すべてクローズ済みか確認する。
-- マイルストーンの `closed_issues` は **PR も数える**。Issue 検索の件数と合わないときは `milestone:vX.Y.Z` の PR 検索で差分を説明する。
+- 開いているマイルストーンを `gh api repos/{owner}/{repo}/milestones?state=open` で取り、版の形の名前のうち、いちばん小さいものを選ぶ。リリースの Issue に版が書かれていれば、それと一致するかを確かめる。
+- そのマイルストーンの Issue を検索し、1 件以上あり、すべてクローズ済みか確認する。
+    - マイルストーンの `closed_issues` は **PR も数える**。Issue 検索の件数と合わないときは `milestone:vX.Y.Z` の PR 検索で差分を説明する。
+- master の版が、その版より前であることを確かめる。nagiyu-platform では、リリースの版をパッケージに持たないので、最新の GitHub Release のタグと比べる。
+- 条件を満たさなければ、止まって確認を頼む。
 
-## 2. リリースブランチの作成
+## 2. 出す中身の確認とリリースブランチの作成
 
-- 通常は `develop` から `release/vX.Y.Z` を作成する（GitHub の create_branch で可）。
-- develop に、まだ本番に出せない資材が載っている場合は `master` から作成し、必要な修正だけを入れる。どちらから切るかは人に確認する。
+- `origin/master..origin/develop` の差分から、出す変更を、マイルストーンの Issue と、マイルストーンに入っていなかった変更に分けて一覧にする (PR の本文に使う)。
+- develop に、まだ本番に出せない資材が載っていないかを確かめる (dev で確認中の対応、段階的な反映で戻す前のものなど)。載っていれば止まる。
+- `develop` から `release/vX.Y.Z` を作成する。master から作るのは、止まって確認を頼み、そう決まったときだけ。
 
-## 3. バージョン更新の候補を出す
+## 3. 版の更新
 
-`origin/master..origin/release/vX.Y.Z` の差分から、パッケージごとに上げる候補をまとめて人に提示する。
+版は、マイルストーンの名前 `vX.Y.Z` で決まっている。差分を読み、版と中身が合うかを確かめる。合わなければ止まる (壊れる変更が入っているのにパッチ、機能追加が入っているのにパッチ、など)。
 
 - **本番資材に効く差分だけを見る**。`tests/`・`e2e/`・`playwright.config`・`.env.test`・`eslint.config` などテスト・設定だけの変更は除外する。
-- **上げるのは Web パッケージのみ**（慣例）。core / batch / infra は据え置く。
-    - ただし共通ライブラリ（`@nagiyu/ui` 等）は各リポジトリで修正され、このリポジトリには npm の版を上げる変更として入る。版を上げた依存を使う Web パッケージを、`package.json` と `package-lock.json` の差分と利用箇所の grep で確認し、patch 候補にする。
-- 判断の目安:
+- 判断の目安 (パッケージを配るリポジトリは、[外へ出したリポジトリの判断軸](../../../docs/platform/rules/decision-criteria.md) の「パッケージ」を優先する):
     - **major**: 利用者から見て互換性のない大きな変化
     - **minor**: 機能追加・画面の刷新・データモデルの再設計。1.0 未満のパッケージでは破壊的変更も minor
     - **patch**: バグ修正、共通ライブラリの版の更新の反映
-    - **据え置き**: リファクタ・テスト・設定のみで本番の挙動が変わらない
-- 迷うもの（据え置きか patch か、minor か major か）は「迷いどころ」として分けて提示する。
-- Issue タイトルとコミットメッセージ（`git log --no-merges`）を根拠として添える。
-
-## 4. バージョンの更新
-
-人の決定後、`release/vX.Y.Z` 上で更新する。
-
-- `npm version X.Y.Z --no-git-tag-version --workspaces-update=false` を各パッケージのディレクトリで実行する。
-- **`npm version` は `package-lock.json` を更新しない**。`package-lock.json` の `packages["services/<svc>/web"].version` を同じ値に書き換える（その行以外は触らない）。
+- 版を持つ場所は、README の「ブランチとリリース」に従って更新する。複数のパッケージを持つリポジトリで、どれを上げてどれを据え置くかは、自分で決めて、理由を PR に書く。迷ったものは PR の「レビューポイント」に分けて書く。
+- `npm version X.Y.Z --no-git-tag-version --workspaces-update=false` をパッケージのディレクトリで実行する。ワークスペースの中のパッケージでは、`npm version` は `package-lock.json` を更新しないので、`package-lock.json` の `packages["<パッケージのパス>"].version` を同じ値に書き換える（その行以外は触らない）。
 - コミットメッセージ例:
 
     ```
-    リリース準備: vX.Y.Z の Web パッケージのバージョンを更新
+    リリース準備: vX.Y.Z の版を更新
 
     - @nagiyu/xxx-web: 1.4.0 → 1.5.0 (minor)
     ```
 
-## 5. master 取り込み前の AWS 資材点検
+### nagiyu-platform では
 
-`infra/**` と `.github/workflows/*-deploy.yml` の差分を読み、**自動デプロイだけでは済まないもの**を洗い出して人に報告する。
+- リリースの版 `vX.Y.Z` はマイルストーンの名前で、各パッケージの版とは別に持つ。
+- **上げるのは Web パッケージのみ**（慣例）。core / batch / infra は据え置く。上げ幅は上の目安でパッケージごとに決め、リファクタ・テスト・設定のみで本番の挙動が変わらないものは据え置く。
+    - 共通ライブラリ（`@nagiyu/ui` 等）は各リポジトリで修正され、このリポジトリには npm の版を上げる変更として入る。版を上げた依存を使う Web パッケージを、`package.json` と `package-lock.json` の差分と利用箇所の grep で確認し、patch にする。
+- Issue タイトルとコミットメッセージ（`git log --no-merges`）を根拠として PR に添える。
+
+## 4. master 取り込み前の AWS 資材点検
+
+AWS へデプロイするリポジトリで行う。`infra/**` と、デプロイのワークフローの差分を読み、**自動デプロイだけでは済まないもの**を洗い出す。見つかったら止まる。
 
 - 各デプロイワークフローが master への push で何をどの順にデプロイするかを確認する（例: 1 コマンドで複数スタックを deploy していれば、1 つの失敗で後続も止まる）。
 - 過去に問題になった観点:
@@ -64,26 +68,28 @@ description: 本番リリース（develop → master）を手伝う。マイル�
     - **Secrets Manager / SSM の名前変更**。名前を変えるとリソースが置換され、値が PLACEHOLDER に戻る。
 - 本番の現状は AWS CLI（read-only）で確認できる（`describe-table`・`describe-stacks`・`get-function-configuration` 等）。
 
-## 6. PR の作成
+## 5. PR の作成
 
 `release/vX.Y.Z` から 2 本の Draft PR を作成し、両方を `subscribe_pr_activity` でウォッチする。
 
-- **master 向け**: タイトル `Release vX.Y.Z`。バージョン更新の表（旧 → 新・種別・主な理由と Issue 番号）、据え置いたパッケージとその理由、マージ後の手作業を記載する。
-- **develop 向け**: タイトル `Release vX.Y.Z を develop へ反映`。バージョン更新を develop に戻す。
-- `.github/pull_request_template.md` の構造に従う（→ `pr-create` スキル）。
+- **master 向け**: タイトル `Release vX.Y.Z`。出す変更の一覧 (マイルストーンの Issue と、マイルストーンに入っていなかった変更を分ける)、版の更新の表（旧 → 新・種別・主な理由と Issue 番号）、据え置いたパッケージとその理由、手順 4 の点検の結果、マージ後の手作業を記載する。
+- **develop 向け**: タイトル `Release vX.Y.Z を develop へ反映`。版の更新を develop に戻す。
+- `.github/pull_request_template.md` の構造に従う（→ `pr-create` スキル）。外へ出したリポジトリでは、そのリポジトリの PR テンプレートに従う。
 
-## 7. マージ後の本番確認
+## 6. マージ後の本番確認
 
-- master への push で走ったデプロイワークフローがすべて success か確認する（`list_workflow_runs` を `branch: master` で見る）。
+master 向けの PR がマージされたら、頼まれるのを待たずに確かめる。
+
+- master への push で走ったデプロイワークフローがすべて success か確認する（`gh api repos/{owner}/{repo}/actions/runs?branch=master`）。npm へ publish するリポジトリでは、その版が npmjs.com に出たかを確かめる。
 - 変更したリソースを AWS CLI で確認する（スタックが UPDATE_COMPLETE、ECS の rollout が COMPLETED、Lambda の更新が Successful など）。
 - 待ちが発生する場合は `run_in_background` のポーリングで待つ。定期チェック（`send_later`）は人に頼まれた場合のみ使う。
 
-## 8. リリースノートの案の作成
+## 7. リリースノートの案の作成
 
-本番確認が終わったら、GitHub Release に載せる本文の案を作り、ファイルにして人に渡す。タグと Release は人が作る。
+本番確認が終わったら、GitHub Release に載せる本文の案を作って人に渡す。窓口なら、リリースの Issue にコメントで書く。タグと Release は人が作る。
 
-- 直前のリリースの本文を読み、見出しの構成と粒度をそろえる (`gh api repos/{owner}/{repo}/releases/latest` 等)。
-- 材料は、マイルストーンの Issue (タイトルと本文)、master 向け PR の説明、手順 5 の点検の結果。
+- 直前のリリースの本文を読み、見出しの構成と粒度をそろえる (`gh api repos/{owner}/{repo}/releases/latest` 等)。直前のリリースが無ければ、下の構成で書く。
+- 材料は、マイルストーンの Issue (タイトルと本文)、master 向け PR の説明、手順 4 の点検の結果。
 - 構成は次のとおり。当てはまる項目が無い見出しは省く。
     - `## 主な変化` の下に、全サービス共通 / サービスごとの不具合修正 / プラットフォームの共通化 / 開発の運用 / 本番の資材の変化
     - 末尾に `<details>` で対応した Issue の一覧。summary に件数を書き、番号順に並べる
@@ -99,7 +105,7 @@ description: 本番リリース（develop → master）を手伝う。マイル�
 - **master と develop の資材をずらしたままにしない**。master に入れた変更は develop にも入れる（→ [`docs/platform/rules/branching.md`](../../../docs/platform/rules/branching.md) の「master と develop の資材をずらしたままにしない」）。
     - 本番の GSI 段階反映のように一時的に外す場合は、外したら戻すまでを 1 組として扱い、戻すリリースまで見届ける。
     - develop 向け PR をマージした後で release ブランチに追加コミットした場合は、develop にも反映されているかを確認する。
-- 本番の不具合修正も「hotfix」という別手順は設けず、リリースとして扱う（起点は上の「2. リリースブランチの作成」）。
+- 本番の不具合修正も「hotfix」という別手順は設けず、リリースとして扱う（起点は上の「2. 出す中身の確認とリリースブランチの作成」）。
 - 本番で問題が出た場合は、修正を develop に入れて dev で確認してから、パッチリリース（vX.Y.Z+1）で本番に入れる（本番で直接試さない）。
 
 ## やらないこと（MUST NOT）
