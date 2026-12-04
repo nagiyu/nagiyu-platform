@@ -16,7 +16,6 @@ import { createScenarioContext } from './context';
 import { admin } from './admin';
 import { auth } from './auth';
 import { livetalk } from './livetalk';
-import { quickClip } from './quick-clip';
 import { portal } from './portal';
 import { stockTracker } from './stock-tracker';
 import type { CompanionProcess, ServiceCapture } from './types';
@@ -27,7 +26,6 @@ const SERVICES: Record<string, ServiceCapture> = {
   admin,
   auth,
   livetalk,
-  'quick-clip': quickClip,
   portal,
   'stock-tracker': stockTracker,
 };

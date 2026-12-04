@@ -52,7 +52,6 @@ throw new Error('データの形式が正しくありません。正しい JSON 
 - 呼び出し側が渡した値が規則に合わないときは `InvalidInputError` (`@nagiyu/common`)、対象が無いときは `EntityNotFoundError` (`@nagiyu/aws`) を投げる。使い方は nagiyu/nagiyu-common の `docs/validation.md` と nagiyu/nagiyu-aws の `docs/repository-errors.md` にある。
 - 受け手 (API ルートなど) は `instanceof` で 400 と 404 に振り分け、例外の文言で照合しない。
 - 専用のコードで返し分けたい業務上のエラー (上限の超過など) は、汎用の 400 に吸われないよう、`InvalidInputError` にしない。投げる側が文言の定数を export し、受け手はその定数と照合する。文言の写しを受け手に持たせない。
-- 例外として、quick-clip の route は、対象の不在 (`HIGHLIGHT_NOT_FOUND` など) も文言の定数と照合して 404 にしている。
 
 ```ts
 // NG: 投げる側の文言を写して照合する

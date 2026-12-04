@@ -7,7 +7,7 @@ on:
   workflow_call:
     inputs:
       dirs:
-        description: 対象のディレクトリ (空白または改行区切り。例 "infra/quick-clip")。ワークスペースそのものを指すと、その配下は拾わない
+        description: 対象のディレクトリ (空白または改行区切り。例 "infra/stock-tracker")。ワークスペースそのものを指すと、その配下は拾わない
         required: true
         type: string
       synth-args:

@@ -1,7 +1,7 @@
 ---
 sources:
   - package.json
-sources_hash: d159613fd5511407ee0503c41237f2e320868f7771caa15954e262f58fe5b915
+sources_hash: c1d3245ab6220e37f7fd6fb078688a2a9c2b9f619d2c683ec6279b34dcb7cfd6
 ---
 
 # モノレポの構成の規約
@@ -17,7 +17,6 @@ npm workspaces によるモノレポの、ディレクトリ・パッケージ�
 | 場所 | 置くもの |
 |---|---|
 | `services/<service>/core`、`web`、`batch` | サービスのパッケージ |
-| `services/<service>/lambda/*` | 1 つのサービスの中の Lambda ごとのパッケージ。今は quick-clip だけが持つ |
 | `infra`、`infra/*` | CDK |
 | `docs-site` | docs の公開サイト |
 
@@ -27,7 +26,7 @@ npm workspaces によるモノレポの、ディレクトリ・パッケージ�
 
 ### ディレクトリ名は小文字のケバブケースにする
 
-例: `dev-sync`、`quick-clip`。ディレクトリ名からパッケージ名を導くため、npm のパッケージ名に使える小文字にそろえる。サービスの下の役割は、`core`・`web`・`batch` の名前にする。quick-clip だけは、Lambda ごとのパッケージを `lambda/<name>` に置く。
+例: `dev-sync`、`stock-tracker`。ディレクトリ名からパッケージ名を導くため、npm のパッケージ名に使える小文字にそろえる。サービスの下の役割は、`core`・`web`・`batch` の名前にする。
 
 ## パッケージ名
 
@@ -36,7 +35,6 @@ npm workspaces によるモノレポの、ディレクトリ・パッケージ�
 | 場所 | パッケージ名 |
 |---|---|
 | `services/<service>/core`、`web`、`batch` | `@nagiyu/<service>-core`、`@nagiyu/<service>-web`、`@nagiyu/<service>-batch` |
-| `services/quick-clip/lambda/<name>` | `@nagiyu/quick-clip-lambda-<name>` |
 | `infra` | `@nagiyu/infra` |
 | `infra/<name>` | `@nagiyu/infra-<name>` |
 | `docs-site` | `@nagiyu/docs-site` |

@@ -13,7 +13,7 @@ sources:
   - infra/shared/lib/route53-stack.ts
   - infra/shared/lib/reports-hosting-stack.ts
   - .github/workflows/shared-deploy.yml
-sources_hash: b63862d58c440c97f2136507db1092d433b1dff4d896aec40f67ea2289439bc2
+sources_hash: 01cd914d7bb0f593efe3c40467372f2f60cf8d33419f68fa4e7f1176bc364cd1
 ---
 
 # shared のデプロイ先
@@ -34,12 +34,7 @@ DNS レコードは、自分のスタックが ALIAS で作る (環境によら�
 
 ホスト名の規則 (`getCloudFrontDomainName`) と、CloudFront の基底スタックが `cloudfrontConfig.domainName` を省略したときにこれで決めることは、[命名](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/naming.md)と [CloudFront](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/cloudfront.md)にある。
 
-このリポジトリで規則から外れるものは次のとおり。
-
-| サービス | ホスト名の決め方 |
-|---|---|
-| ポータル | `domainName` にルートドメインそのものを指定する |
-| quick-clip | `domainName` に、規則の関数の結果を明示して渡す (値は規則と同じ) |
+このリポジトリで規則から外れるのは、`domainName` にルートドメインそのものを指定するポータルだけである。
 
 ### DNS レコードの作り方
 
@@ -47,7 +42,7 @@ DNS レコードの作り方は 3 通りある。サービスの文書は、ど�
 
 | 通り | 内容 | 当たるもの |
 |---|---|---|
-| 基底スタック + shared の CNAME | dev は基底スタック自身が、dev のゾーンに CloudFront 向けの ALIAS (A) を作る。prod は、shared の `NagiyuSharedRoute53Records` が CNAME を持つ (サービスのスタックは prod のレコードを作らない) | CloudFront の基底スタックに乗るサービス (admin、auth、quick-clip、stock-tracker) |
+| 基底スタック + shared の CNAME | dev は基底スタック自身が、dev のゾーンに CloudFront 向けの ALIAS (A) を作る。prod は、shared の `NagiyuSharedRoute53Records` が CNAME を持つ (サービスのスタックは prod のレコードを作らない) | CloudFront の基底スタックに乗るサービス (admin、auth、stock-tracker) |
 | 基底スタック + shared の apex の ALIAS | dev は基底スタックが ALIAS を作る。prod は、shared の `NagiyuSharedRoute53Records` が apex に ALIAS を持つ (apex には CNAME を作れない) | ポータル |
 | 自分のスタックで ALIAS | 環境によらず、自分のスタックが ALIAS を作る | livetalk、shared の E2E レポート |
 
@@ -59,7 +54,7 @@ ALIAS の作り方 (ゾーンを SSM から引くこと) は [CloudFront の ALI
 
 | 種類 | 名前 | 内容 |
 |---|---|---|
-| CNAME | `tools` `auth` `admin` `quick-clip` `stock-tracker` `share-together` `niconico-mylist-assistant` `codec-converter` | 各サービスの CloudFront。`tools` は nagiyu/nagiyu-tools の、`niconico-mylist-assistant` は nagiyu/nagiyu-niconico-mylist-assistant の、`share-together` は nagiyu/share-together の、`codec-converter` は nagiyu/codec-converter のスタックの CloudFront を向く |
+| CNAME | `tools` `auth` `admin` `quick-clip` `stock-tracker` `share-together` `niconico-mylist-assistant` `codec-converter` | 各サービスの CloudFront。`tools` は nagiyu/nagiyu-tools の、`niconico-mylist-assistant` は nagiyu/nagiyu-niconico-mylist-assistant の、`share-together` は nagiyu/share-together の、`codec-converter` は nagiyu/codec-converter の、`quick-clip` は nagiyu/quick-clip のスタックの CloudFront を向く |
 | ALIAS (A) | apex (`nagiyu.com`) | ポータルの CloudFront (CNAME は apex に作れない) |
 | NS | `dev` | dev アカウントのゾーン (`dev.nagiyu.com`) への委任。4 つのネームサーバー |
 | CNAME | Google Search Console の所有確認用 | Google への向き先 |
