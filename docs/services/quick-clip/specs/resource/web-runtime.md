@@ -2,10 +2,9 @@
 sources:
   - infra/quick-clip/lib/lambda-stack.ts
   - infra/quick-clip/bin/quick-clip.ts
-  - .github/workflows/quick-clip-deploy.yml
   - services/quick-clip/web/Dockerfile
   - services/quick-clip/web/src/app/jobs/[jobId]/VideoAd.tsx
-sources_hash: 107a997fb5542124e81a8c292ab2b76c664c92580161a5f58f61902b73805568
+sources_hash: 4833be8dfd0da35c91b71cdea50075af34d866f15a3406c3612ac2150fa48df3
 ---
 
 # Web の実行環境
