@@ -4,7 +4,7 @@ sources:
   - services/admin/web/next.config.ts
   - services/portal/web/next.config.ts
   - .prettierrc
-sources_hash: 9182e6530e5c848b36b70ea389a507194f719960c597d4b248284d561ea78d3b
+sources_hash: 624b0468e08f5d1a710b223d55dd7c36656269fa9a19d669461caac0799730f6
 ---
 
 # 設定ファイルの規約
@@ -19,10 +19,10 @@ sources_hash: 9182e6530e5c848b36b70ea389a507194f719960c597d4b248284d561ea78d3b
 
 | 共通設定 | 継承するもの |
 |---|---|
-| `@nagiyu/tsconfig/base.json` | core、batch、`lambda/*`、`docs-site` の `tsconfig.json` |
+| `@nagiyu/tsconfig/base.json` | core、batch、`docs-site` の `tsconfig.json` |
 | `@nagiyu/tsconfig/web.json` | web の `tsconfig.json` (`base.json` を継承している) |
 | `@nagiyu/eslint-config/base` | infra、`docs-site` の `eslint.config.mjs` (core と web の設定も土台にしている) |
-| `@nagiyu/eslint-config/core` | core、batch、`lambda/*` の `eslint.config.mjs` ([アーキテクチャの規約](./architecture.md)) |
+| `@nagiyu/eslint-config/core` | core、batch の `eslint.config.mjs` ([アーキテクチャの規約](./architecture.md)) |
 | `@nagiyu/eslint-config-next` | web の `eslint.config.mjs`。`@nagiyu/eslint-config/base` の後ろに並べる。Next.js 向けの差分だけを持ち、base は含まない |
 | `@nagiyu/ui/eslint` | web の `eslint.config.mjs`。MUI の直接 import の禁止で、`@nagiyu/ui` が提供する ([UI コンポーネントの規約](./ui-components.md)) |
 | `@nagiyu/playwright-config` | web の `playwright.config.ts` ([E2E の規約](./e2e.md))。webServer は `playwright.config.ts` のあるディレクトリで `npm run dev` (CI では `npm run start`) を実行するので、web は自分のディレクトリにこの 2 つのスクリプトを持つ |
@@ -31,7 +31,6 @@ sources_hash: 9182e6530e5c848b36b70ea389a507194f719960c597d4b248284d561ea78d3b
 例外は次のとおり。
 
 - infra は `@nagiyu/tsconfig/base.json` ではなく `infra/tsconfig.json` を土台にする。CDK の実行に合わせた設定が要るためである。`infra/auth`・`infra/shared` は何も継承せず、同じ設定を自分で書いている。
-- quick-clip の web は、`.next/**` などの除外 (`globalIgnores`) を自分で足している。
 - `docs-site` は、ルートと同じ内容の `.prettierrc` を自分でも持つ。
 
 ### 共通設定で対応できないときだけ上書きし、理由をコメントに書く
@@ -46,7 +45,7 @@ const config = {
 };
 ```
 
-### core・batch・`lambda/*` は `base.json` の基本設定の値を変えない
+### core・batch は `base.json` の基本設定の値を変えない
 
 `target` や `moduleResolution` などの基本設定を変えたいときは、`@nagiyu/tsconfig` を変えて新しい版を公開する。パッケージごとに変えると、モノレポ全体の型チェックの前提がそろわない。同じ値を書き直しても効果はなく、基本設定の変更に追従しなくなる。上書きしてよいのは、`lib`・`declaration`・`outDir` などパッケージの形に固有のものである。
 
@@ -65,7 +64,7 @@ const config = {
 
 ### lint の glob は、クォートして ESLint に解釈させる
 
-`eslint` に glob を渡す core・batch・`lambda/*` は、`eslint 'src/**/*.ts' 'tests/**/*.ts'` のようにクォートする。`npm run` は `sh` でスクリプトを実行し、`sh` は `**` を 1 階層分にしか展開しない。クォートしないと、直下や深い階層のファイルが検査から漏れる。
+`eslint` に glob を渡す core・batch は、`eslint 'src/**/*.ts' 'tests/**/*.ts'` のようにクォートする。`npm run` は `sh` でスクリプトを実行し、`sh` は `**` を 1 階層分にしか展開しない。クォートしないと、直下や深い階層のファイルが検査から漏れる。
 
 ## Next.js
 
@@ -91,11 +90,11 @@ CI は、パッケージが持つスクリプトの名前で、かける検査�
 
 | スクリプト | 内容 | 持つパッケージ |
 |---|---|---|
-| `build` | ビルド | core、batch、`lambda/*`、web |
-| `lint` | ESLint | core、batch、`lambda/*`、web |
+| `build` | ビルド | core、batch、web |
+| `lint` | ESLint | core、batch、web |
 | `format` | `prettier --write .` | 同上 |
 | `format:check` | `prettier --check .` | 同上 |
-| `test` | Jest | core、batch、`lambda/*`、web |
+| `test` | Jest | core、batch、web |
 | `test:coverage` | カバレッジつきの Jest | 同上 |
 | `test:contract` | 契約テスト | 契約テストを持つ core |
 | `dev`・`start` | Next.js の起動 | web |

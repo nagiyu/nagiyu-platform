@@ -9,7 +9,6 @@
     "services/*/web-*",
     "services/*/batch",
     "services/*/batch-*",
-    "services/*/lambda/*",
     "services/*/api",
     "infra",
     "infra/*",

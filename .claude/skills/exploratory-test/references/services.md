@@ -15,7 +15,6 @@
 |---|---|---|
 | A | stock-tracker / portal | `.env.test` のまま動く。core のビルドだけ (portal は core も無い) |
 | B | auth / livetalk / admin | `.env.test` に環境変数を足す。admin はさらに偽の DynamoDB が要る |
-| C | quick-clip | インメモリ DB の仕組みが無い。偽の AWS サーバーに向ける |
 
 | サービス | web ディレクトリ | 事前にビルドするパッケージ |
 |---|---|---|
@@ -24,7 +23,6 @@
 | auth | `services/auth/web` | `@nagiyu/auth-core` |
 | livetalk | `services/livetalk/web` | `@nagiyu/livetalk-core` |
 | admin | `services/admin/web` | `@nagiyu/admin-core` |
-| quick-clip | `services/quick-clip/web` | `@nagiyu/quick-clip-core` |
 
 `next dev` は web ディレクトリの `next-env.d.ts` を書き換えることがある。コミットしない。
 
@@ -106,30 +104,3 @@
 - Push は headless の chromium では使えない。`PushManager.prototype.subscribe` を `addInitScript` でモックする。
 - 一覧 API が 500 を返すと、同じ errors テーブルへ `serviceId=admin` の事象が書かれ、一覧の件数が変わる。比較の前に `POST /__reset` で消して、seed を入れ直す。
 - 偽の DynamoDB の `/__log` で、GetItem と Query のキーを見られる。
-
-## quick-clip (段階 C、偽の AWS)
-
-- 偽の AWS を起動する: `FAKE_PORT=<F> node <SCRIPTS>/fake-aws/quick-clip-fake-aws.js`。DynamoDB / S3 (マルチパートを含む) / Batch / Lambda を 1 ポートで動かす。
-- `.env.test` が無いので、`DOTENV_CONFIG_PATH` と `NODE_OPTIONS` の指定は外し、環境変数を直接渡す。
-- web は次の環境変数を渡して起動する。ETag を CORS で expose する必要があるが、偽のサーバーは既定で expose する。
-
-    ```
-    AWS_ENDPOINT_URL_DYNAMODB / _S3 / _BATCH / _LAMBDA=http://127.0.0.1:<F>
-    AWS_ACCESS_KEY_ID=fakekey
-    AWS_SECRET_ACCESS_KEY=fakesecret
-    AWS_REGION=us-east-1
-    DYNAMODB_TABLE_NAME / S3_BUCKET=qc-bucket / BATCH_JOB_QUEUE_ARN / BATCH_JOB_DEFINITION_PREFIX
-    CLIP_REGENERATE_FUNCTION_NAME / ZIP_GENERATOR_FUNCTION_NAME=ダミー
-    ```
-
-- seed (`POST /__admin/...`): `seedJob {jobId,batchStatus,batchStage,analysisProgress,errorMessage}`、`seedHighlight {jobId,highlightId,order,startSec,endSec,status,clipStatus,dominantEmotion}`。引数は camelCase で、偽のサーバーが実データと同じ PascalCase (`BatchJobID` / `ClipStatus` など) に直して保存する。API が作ったジョブにも `setBatch` が効く。
-- `dominantEmotion` は `laugh` / `excite` / `touch` / `tension` のどれか。範囲外の値が 1 件でもあると、見どころの一覧 API 全体が 500 になる。
-- 文字起こしは `putObject {key,body}`。状態の遷移は `setBatch`、障害注入は `behavior {ddbFail,lambdaFail,s3PutFail,noEtagExpose,clipDelayMs,zipDelayMs}`。
-- ジョブの状態は DynamoDB の `BatchJobID` と Batch の DescribeJobs で決まる。ポーリング間隔は、処理中画面が 5 秒、見どころが 3 秒、ZIP が 3 秒。
-- `tests/fixtures/sample.mp4` は 14 バイトのダミー。マルチパートを試すなら、100MB 以上のファイルを作業ディレクトリに作り、使い終わったら消す。
-- 広告は `NEXT_PUBLIC_VAST_TAG_URL` を付けて再起動する (コンパイル時に埋め込まれる)。`page.route('https://imasdk.googleapis.com/**')` で abort や hang を制御する。
-- 見どころ画面は PC のみの仕様。採否のラジオは楽観更新ではないので、`check()` ではなく `click()`。
-- `AUTH_SECRET` にダミーの値を渡す。無いと `/api/auth/session` が毎回 500 になり、コンソールがエラーで埋まる (匿名での利用は動く)。
-- `putObject` の `key` は、先頭にバケット名を付ける (`qc-bucket/outputs/<jobId>/transcript.json`)。付けないと NoSuchKey になり、文字起こしは空で返る。
-- 偽のサーバーは UpdateItem の `ADD` に対応していない。利用回数が増えないので、利用上限の画面は `page.route` で `/api/usage` と `/api/jobs` をモックして見る。
-- `s3PutFail` は単一の PUT にだけ効き、マルチパートの UploadPart には効かない。

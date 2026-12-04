@@ -26,7 +26,6 @@ services/          # アプリケーション
 ├── dev-sync/                 # prod → dev データ同期（batch）
 ├── livetalk/                 # リブトーク: AI コンパニオン（core + web + batch）
 ├── portal/                   # 技術メディアサイト（web）
-├── quick-clip/               # クイッククリップ（core + web + batch + lambda）
 └── stock-tracker/            # 株価トラッカー（core + web + batch）
 ```
 
