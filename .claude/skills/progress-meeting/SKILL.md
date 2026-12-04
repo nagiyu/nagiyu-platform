@@ -41,6 +41,7 @@ description: nagiyu-platform の外へ出したリポジトリの進捗会議を
 - livetalk
 - nagiyu-portal
 - nagiyu-admin
+- nagiyu-auth
 
 ## 2. 担当を起動する
 
