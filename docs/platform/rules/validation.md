@@ -14,8 +14,6 @@ sources_hash: c1d3245ab6220e37f7fd6fb078688a2a9c2b9f619d2c683ec6279b34dcb7cfd6
 
 バリデーションはビジネスロジックなので、フレームワークに依存させない。`core` は ESLint で UI と Next.js の import を止めているため、置けば自然に守られる。
 
-置き方は、サービスごとにそろっていない。stock-tracker の core は `src/validation/` に関数を置き、汎用の判定の補助を `helpers.ts`、値域を `presets.ts` に集める。
-
 例外として、auth の `lib/manual-roles.ts` は core ではなく web の `lib/` に置いている。
 
 ### 戻り値は `ValidationResult` にする
@@ -30,7 +28,7 @@ sources_hash: c1d3245ab6220e37f7fd6fb078688a2a9c2b9f619d2c683ec6279b34dcb7cfd6
 
 ### 数値の値域の判定は `isValidNumber` に委ね、値域の数字は preset にまとめる
 
-数値の判定は `@nagiyu/common` の `isValidNumber(value, min, max)` に任せ、値域の数字は `as const` の preset にまとめる (stock-tracker の core は `validation/presets.ts`)。値域の重複した定義を防ぎ、`NaN` と `Infinity` の扱いを、サービスをまたいで揃えられる。現状この組み合わせを使うのは stock-tracker の core だけである。
+数値の判定は `@nagiyu/common` の `isValidNumber(value, min, max)` に任せ、値域の数字は `as const` の preset にまとめる。値域の重複した定義を防ぎ、`NaN` と `Infinity` の扱いを、サービスをまたいで揃えられる。
 
 ## 実装の流れ
 

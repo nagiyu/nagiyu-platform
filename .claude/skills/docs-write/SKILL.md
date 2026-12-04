@@ -81,9 +81,9 @@ description: docs/ 配下の文書を作成・更新する。docs を書く・�
 画面 (screen) の仕様の「画面の見た目」に載せる画像は、手で撮らず撮影スクリプトで撮る。画面の仕様を作り直すときは、画像も撮り直して同じ PR に含める。
 
 ```bash
-npm run build -w @nagiyu/stock-tracker-core               # サービスの core が無いとき
-npm run capture:specs -w @nagiyu/docs-site -- stock-tracker                 # 全画面
-npm run capture:specs -w @nagiyu/docs-site -- stock-tracker --screen tickers  # 1 画面だけ
+npm run build -w @nagiyu/admin-core                       # サービスの core が無いとき
+npm run capture:specs -w @nagiyu/docs-site -- admin                 # 全画面
+npm run capture:specs -w @nagiyu/docs-site -- admin --screen errors  # 1 画面だけ
 ```
 
 - サービスは E2E と同じ設定 (`.env.test` のインメモリ DB、認証スキップ) で起動される。外部への通信 (チャートの価格など) と API のエラーは、撮影の中で通信を差し替えて再現する
