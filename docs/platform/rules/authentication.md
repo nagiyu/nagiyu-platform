@@ -26,7 +26,7 @@ Consumer は DynamoDB を参照せず、共有 Cookie の JWT に入っている
 
 ### `AUTH_SECRET` は全サービスで同じ値にする
 
-共有 Cookie の JWT を、発行する Auth と検証する Consumer が同じ鍵で扱うため。値は Auth サービスの Secrets Manager のシークレット (`nagiyu-auth-nextauth-secret-{環境}`) である。Lambda のサービスは、デプロイのワークフローが読んで CDK の Context で渡す ([ワークフローを書くときの規約](workflows.md))。ECS の livetalk は、タスク定義の `secrets:` でコンテナが Secrets Manager から直接受け取る。
+共有 Cookie の JWT を、発行する Auth と検証する Consumer が同じ鍵で扱うため。値は Auth サービスの Secrets Manager のシークレット (`nagiyu-auth-nextauth-secret-{環境}`) である。Lambda のサービスは、デプロイのワークフローが読んで CDK の Context で渡す ([ワークフローを書くときの規約](workflows.md))。
 
 ## NextAuth のルートハンドラー
 

@@ -44,7 +44,7 @@ DNS レコードの作り方は 3 通りある。サービスの文書は、ど�
 |---|---|---|
 | 基底スタック + shared の CNAME | dev は基底スタック自身が、dev のゾーンに CloudFront 向けの ALIAS (A) を作る。prod は、shared の `NagiyuSharedRoute53Records` が CNAME を持つ (サービスのスタックは prod のレコードを作らない) | CloudFront の基底スタックに乗るサービス (admin、auth) |
 | 基底スタック + shared の apex の ALIAS | dev は基底スタックが ALIAS を作る。prod は、shared の `NagiyuSharedRoute53Records` が apex に ALIAS を持つ (apex には CNAME を作れない) | ポータル |
-| 自分のスタックで ALIAS | 環境によらず、自分のスタックが ALIAS を作る | livetalk、shared の E2E レポート |
+| 自分のスタックで ALIAS | 環境によらず、自分のスタックが ALIAS を作る | shared の E2E レポート |
 
 ALIAS の作り方 (ゾーンを SSM から引くこと) は [CloudFront の ALIAS レコード](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/cloudfront.md#alias-レコード)に、基底スタックが dev に作るレコードの名前の決め方は [dev の ALIAS レコード](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/cloudfront.md#dev-の-alias-レコード)にある。ゾーンの ID と名前の SSM パラメータは、shared の Route53 スタックが書く。
 
@@ -74,7 +74,7 @@ prod のレコードは、サービスの CloudFront を作り直してドメイ
 
 出力は `environment` (`dev` / `prod`) と `stack-suffix` (`Dev` / `Prod`)。スタック名は、おおむね `Nagiyu<サービス名><役割><stack-suffix>` の形になる。例外は、suffix のない shared のスタック、`NagiyuE2eReportsHosting`、サービス名が `Root` になるポータルの `NagiyuRoot*` である。
 
-ワークフローのジョブは、同じ規則で選んだ GitHub Environment (dev / prod。dev-sync は常に dev) の変数 `AWS_ROLE_ARN` のロールで AWS に入る。dev と prod は別の AWS アカウントで、ロールがどちらのアカウントに入るかを決める。CDK のアプリは、環境を context の `env` で受け取る。livetalk (`infra/livetalk/bin/livetalk.ts`) とポータル (`infra/bin/nagiyu-platform.ts`) だけは、環境変数 `ENVIRONMENT` で受け取る。
+ワークフローのジョブは、同じ規則で選んだ GitHub Environment (dev / prod。dev-sync は常に dev) の変数 `AWS_ROLE_ARN` のロールで AWS に入る。dev と prod は別の AWS アカウントで、ロールがどちらのアカウントに入るかを決める。CDK のアプリは、環境を context の `env` で受け取る。ポータル (`infra/bin/nagiyu-platform.ts`) だけは、環境変数 `ENVIRONMENT` で受け取る。
 
 ### Function URL の配信 (OAC)
 
