@@ -1,0 +1,24 @@
+{
+  "name": "@nagiyu/toolchain",
+  "version": "0.1.0",
+  "description": "開発の道具 (TypeScript・ESLint・Prettier・Jest など) の版を束ねるパッケージ",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nagiyu/nagiyu-platform.git",
+    "directory": "packages/toolchain"
+  },
+  "files": [
+    "package.json"
+  ],
+  "peerDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.6",
+    "eslint": "^10.15.0",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.1",
+    "ts-jest": "^29.4.15",
+    "ts-node": "^10.9.2",
+    "typescript": "~6.0.3"
+  }
+}
