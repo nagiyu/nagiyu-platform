@@ -13,13 +13,12 @@
 
 | 段階 | サービス | 必要なこと |
 |---|---|---|
-| A | stock-tracker / portal | `.env.test` のまま動く。core のビルドだけ (portal は core も無い) |
+| A | portal | `.env.test` のまま動く。ビルドも要らない (core が無い) |
 | B | auth / livetalk / admin | `.env.test` に環境変数を足す。admin はさらに偽の DynamoDB が要る |
 
 | サービス | web ディレクトリ | 事前にビルドするパッケージ |
 |---|---|---|
 | portal | `services/portal/web` | なし |
-| stock-tracker | `services/stock-tracker/web` | `@nagiyu/stock-tracker-core` |
 | auth | `services/auth/web` | `@nagiyu/auth-core` |
 | livetalk | `services/livetalk/web` | `@nagiyu/livetalk-core` |
 | admin | `services/admin/web` | `@nagiyu/admin-core` |
@@ -41,20 +40,6 @@
 - 記事の描画の不具合は CSS (MarkdownContent の sx) に集中している。はみ出しを `document.documentElement.scrollWidth` で見られる (`html` や `body` に `overflow-x: hidden` は無い)。併せて要素ごとの右端 (`getBoundingClientRect().right`) も測ると、はみ出している要素まで特定できる。閉じたドロワーの Paper は画面の外に置かれているので、測定から除く。
 - dev (https://dev.nagiyu.com) は認証不要で、ローカルと見比べられる。
 - 390px で問題が出なくても、320px で出ることがある。はみ出しは 320px でも測る。
-
-## stock-tracker (段階 A)
-
-- ロールは `x-test-user-roles` ヘッダ (stock-viewer / stock-user / stock-admin)。
-- `/api/test/reset` で初期化できる。seed は exchanges / tickers / holdings / alerts で、各リポジトリの `create` の入力をそのまま渡す。
-    - alerts は `conditions` ではなく `conditionList` (配列) と `subscription` を渡す。`userId` は `test-user-id`。
-    - holdings も `userId: "test-user-id"` が要る。
-    - exchanges に `market: "JP" | "US"` を付ける。付けないと、保有株式の登録フォームの通貨の初期値が空になる。
-- DailySummary は seed できないので、サマリーの詳細と確度の表示は探索できない。
-- アラートの作成には Web Push の購読のモックが要る (`tests/e2e/alert-management.spec.ts` の `mockPushSubscription`)。
-- チャート (TradingView) は TSE (例: `TSE:7203`) なら取得できる。NASDAQ は API キーを `NASDAQ` にする (`NSDQ` は無効)。
-- 「サマリー更新」は、実在する dev の Lambda を呼びにいく。ローカルでは権限が無く 500 になるが、押さないか、route でモックする。
-- seed の tickers には `tickerId` を自分で渡す (`{取引所の API キー}:{シンボル}` にそろえる)。exchanges の取引時間は、`start` と `end` をトップレベルに置く。
-- 権限なしのロールは、`x-test-user-roles` に関係の無い文字列を入れれば作れる。
 
 ## auth (段階 B)
 

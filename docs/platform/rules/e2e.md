@@ -63,7 +63,7 @@ seed はリポジトリの `create` の経路で入れる。not found や空の�
 
 ### リセットはストアの広い範囲に及ぶので、使うファイルは直列にし、必要なデータは自分で seed する
 
-リセットは、InMemory の共有ストアを広く空にする (stock-tracker はサービス全体)。ファイル間も並列に流れる (`fullyParallel: true`) ので、あるファイルのリセットが、別のファイルが用意したデータを消す。
+リセットは、InMemory の共有ストアを広く空にする。ファイル間も並列に流れる (`fullyParallel: true`) ので、あるファイルのリセットが、別のファイルが用意したデータを消す。
 
 - リセットを使うファイルは `test.describe.configure({ mode: 'serial' })` で直列にする。防げるのはファイル内の競合だけで、ファイル間は防げない
 - ファイル間の安全は、CI がワーカー 1 本で流すことに依存している (`@nagiyu/playwright-config`)。ローカルで流すときは `--workers=1` を付ける。付けないと、リセットを使わない別のファイルが巻き添えで落ちる
@@ -83,7 +83,7 @@ seed はリポジトリの `create` の経路で入れる。not found や空の�
 
 ### Service Worker を使うアプリでは、モックや API 応答に依存するテストで Service Worker を無効化する
 
-Service Worker を経由したリクエストは、Playwright から捕まえられない。モックしたつもりの応答が素通りして実サービスへ向かったり、Service Worker がキャッシュした古い応答が画面に出たり、画面遷移が妨げられたりする。症状が多様で、Chromium では起きないことがあるため、原因に辿り着きにくい。`@nagiyu/react` の `ServiceWorkerRegistration` が Service Worker を登録する。これを layout に置いているサービス (livetalk、stock-tracker) が対象になる。
+Service Worker を経由したリクエストは、Playwright から捕まえられない。モックしたつもりの応答が素通りして実サービスへ向かったり、Service Worker がキャッシュした古い応答が画面に出たり、画面遷移が妨げられたりする。症状が多様で、Chromium では起きないことがあるため、原因に辿り着きにくい。`@nagiyu/react` の `ServiceWorkerRegistration` が Service Worker を登録する。これを layout に置いているサービス (livetalk) が対象になる。
 
 共通の設定で Service Worker をブロックしているのは `chromium-mobile` だけである。そのためテストファイルで `test.use({ serviceWorkers: 'block' })` と明示する。
 
@@ -105,6 +105,6 @@ Service Worker を経由したリクエストは、Playwright から捕まえら
 
 Playwright 同梱の Linux 版の WebKit には、`window.Notification` と `window.PushManager` がない。アプリが「ブラウザ非対応」として処理を中断するため、保存ボタンを押しても何も起きない、という失敗になる。
 
-Web Push の購読を通すテストは、`addInitScript` で、存在しない場合に限って両方を最小限のスタブにし (`services/stock-tracker/web/tests/e2e/alert-management.spec.ts`)、`page.goto` の前に仕込む。Chromium は両方持つので、既存のグローバルは上書きしない。`context.grantPermissions` による本物の許可の状態を壊さないためである。
+Web Push の購読を通すテストは、`addInitScript` で、存在しない場合に限って両方を最小限のスタブにし、`page.goto` の前に仕込む。Chromium は両方持つので、既存のグローバルは上書きしない。`context.grantPermissions` による本物の許可の状態を壊さないためである。
 
 Web Push の購読そのものは E2E で担保せず、`@nagiyu/browser` と `@nagiyu/react` のユニットテストが担保する。

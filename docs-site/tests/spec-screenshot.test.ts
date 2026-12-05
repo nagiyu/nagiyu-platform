@@ -22,19 +22,19 @@ describe('imageFileName', () => {
 
 describe('imageRepoPath / cardImageLink', () => {
   it('docs/images/specs 配下のパスを返す', () => {
-    expect(imageRepoPath('stock-tracker', 'screen', 'a-b-mobile.png')).toBe(
-      'docs/images/specs/stock-tracker/screen/a-b-mobile.png'
+    expect(imageRepoPath('admin', 'screen', 'a-b-mobile.png')).toBe(
+      'docs/images/specs/admin/screen/a-b-mobile.png'
     );
   });
 
   it('カードからは docs 内の相対リンクになる', () => {
-    expect(cardImageLink('stock-tracker', 'screen', 'a-b-mobile.png')).toBe(
-      '../../../../images/specs/stock-tracker/screen/a-b-mobile.png'
+    expect(cardImageLink('admin', 'screen', 'a-b-mobile.png')).toBe(
+      '../../../../images/specs/admin/screen/a-b-mobile.png'
     );
   });
 
   it('不正なサービス名は受け付けない', () => {
-    expect(() => imageRepoPath('Stock Tracker', 'screen', 'a.png')).toThrow('サービス名');
+    expect(() => imageRepoPath('Admin Page', 'screen', 'a.png')).toThrow('サービス名');
   });
 });
 

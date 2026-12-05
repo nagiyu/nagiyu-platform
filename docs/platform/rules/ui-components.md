@@ -20,7 +20,7 @@ sources: []
 
 ### `ServiceLayout` か `AppThemeProvider` を使い、`AppRouterCacheProvider` と `ThemeProvider` と `CssBaseline` の定型を自前で書かない
 
-`ServiceLayout` を採用するサービスは、ルートレイアウトで `ServiceLayout` をそのまま使う。採用しないサービスは `AppThemeProvider` を使う。定型を各サービスが持つと、テーマの当て方が食い違う。例外として、stock-tracker の web は `ThemeRegistry` (`components/ThemeRegistry.tsx`) を経由して `ServiceLayout` を使う。
+`ServiceLayout` を採用するサービスは、ルートレイアウトで `ServiceLayout` をそのまま使う。採用しないサービスは `AppThemeProvider` を使う。定型を各サービスが持つと、テーマの当て方が食い違う。
 
 ### ナビゲーション、アカウント周り、利用規約は共通の部品に任せる
 
