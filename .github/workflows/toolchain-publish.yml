@@ -1,0 +1,96 @@
+name: Publish - @nagiyu/toolchain
+
+# @nagiyu/toolchain は develop に入った時点で npm に出す (master と release ブランチを通らない)。
+# nagiyu-workflows の npm-publish.yml (再利用ワークフロー) と同じ手順だが、これはリポジトリのルートにある
+# パッケージしか出せず、packages/toolchain を指定できないため、手順を写して手組みしている。
+# サブディレクトリに対応されたら、再利用ワークフローの呼び出しに切り替える。
+# trusted publishing (OIDC) は npm 側に、このワークフローのファイル名で Trusted Publisher を登録して照合される。
+
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - 'packages/toolchain/package.json'
+      - '.node-version'
+      - '.github/workflows/toolchain-publish.yml'
+  # 初回や失敗時の再実行用
+  workflow_dispatch:
+
+# 同じ ref の publish が重なると、同じ版を同時に出そうとして一方が失敗するため、直列にする。
+# 途中で打ち切ると publish が中途半端に終わりうるので、cancel はしない。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: npm publish
+    runs-on: ubuntu-latest
+    # develop 以外から手動実行されても、出さずに止める
+    if: github.ref == 'refs/heads/develop'
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          registry-url: https://registry.npmjs.org
+          # id-token: write を持つ job なので、自動キャッシュを使わない。
+          # キャッシュは他の run と共有されるため、publish する中身に外から手を入れる経路を作らない
+          package-manager-cache: false
+
+      # trusted publishing は npm CLI 11.5.1 以上が要る
+      - name: Ensure npm for trusted publishing
+        run: |
+          npm install -g npm@11
+          npm --version
+
+      # 同じ版の再 publish はレジストリが拒むので、先に有無を確かめる。
+      # 未公開の版や初回のパッケージは E404 になるので、それだけを未公開とみなす。
+      # ネットワークなどの別のエラーを未公開と取り違えると、不要な publish や見逃しになるため失敗させる
+      #
+      # secret は step の env に NODE_AUTH_TOKEN として直接書かず、NPM_TOKEN で受けて空でないときだけ NODE_AUTH_TOKEN にする。
+      # secret が無いと空の NODE_AUTH_TOKEN が置かれ、setup-node が置いた値を上書きして OIDC の publish を壊す恐れがあるため。
+      # 空のときは何も設定せず、トークンなしの動きと変えない
+      - name: Publish if version is not published
+        working-directory: packages/toolchain
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          err_file=$(mktemp)
+
+          if published=$(npm view "${name}@${version}" version 2>"$err_file"); then
+            if [ -n "$published" ]; then
+              echo "skip: ${name}@${version} は publish 済み"
+              exit 0
+            fi
+            echo "::error::npm view が成功したが版を取得できなかった: ${name}@${version}"
+            exit 1
+          fi
+
+          if grep -qE 'E404|404 Not Found' "$err_file"; then
+            if [ -n "$NPM_TOKEN" ]; then
+              export NODE_AUTH_TOKEN="$NPM_TOKEN"
+              echo "NPM_TOKEN あり (npm CLI はまず OIDC を試し、使えなければトークンを使う)"
+            else
+              echo "NPM_TOKEN なし (OIDC で publish する)"
+            fi
+            # プレリリースの版 (0.2.0-next.0 など) は latest を動かさず next に出す。
+            # npm 11 は、プレリリースの版を --tag なしで publish しようとすると止まる
+            case "$version" in
+              *-*) dist_tag=next ;;
+              *) dist_tag=latest ;;
+            esac
+            echo "publish: ${name}@${version} (dist-tag: ${dist_tag})"
+            npm publish --access public --tag "$dist_tag"
+          else
+            echo "::error::npm view が失敗した (未公開ではなく別のエラー): ${name}@${version}"
+            cat "$err_file"
+            exit 1
+          fi

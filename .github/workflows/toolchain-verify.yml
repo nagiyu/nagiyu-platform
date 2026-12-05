@@ -15,6 +15,8 @@ on:
       - '.node-version'
       - '.github/workflows/scripts/toolchain-peer-min.mjs'
       - '.github/workflows/scripts/tests/toolchain-peer-min.test.mjs'
+      - '.github/workflows/scripts/check-toolchain-version.mjs'
+      - '.github/workflows/scripts/tests/check-toolchain-version.test.mjs'
       - '.github/workflows/toolchain-verify.yml'
 
 env:
@@ -38,6 +40,28 @@ jobs:
 
       - name: スクリプトのテスト
         run: node --test .github/workflows/scripts/tests/toolchain-peer-min.test.mjs
+
+  version-check:
+    name: 版の上げ忘れの検査
+    runs-on: ubuntu-latest
+    steps:
+      # 向き先の package.json と比べるため、向き先のコミットが取れる深さで取る
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: 検査スクリプトのテスト
+        run: node --test .github/workflows/scripts/tests/check-toolchain-version.test.mjs
+
+      # develop に入った時点で npm に出すため、中身を変える PR では version も上げる必要がある
+      - name: version を上げ忘れていないか
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+        run: node .github/workflows/scripts/check-toolchain-version.mjs
 
   verify:
     name: 道具の組み合わせ (${{ matrix.range }})
@@ -103,7 +127,7 @@ jobs:
     name: Report Results to PR
     runs-on: ubuntu-latest
     if: always()
-    needs: [script-test, verify]
+    needs: [script-test, version-check, verify]
     permissions:
       contents: read
       pull-requests: write
@@ -115,6 +139,7 @@ jobs:
           script: |
             const results = {
               '下限を求めるスクリプトのテスト': '${{ needs.script-test.result }}',
+              '版の上げ忘れの検査': '${{ needs.version-check.result }}',
               '道具の組み合わせ (latest / min)': '${{ needs.verify.result }}',
             };
             const statusEmoji = { 'success': '✅', 'failure': '❌', 'cancelled': '⚠️', 'skipped': '⏭️' };
