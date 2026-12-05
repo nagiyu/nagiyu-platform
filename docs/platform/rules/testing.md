@@ -69,7 +69,7 @@ CI のカバレッジの検査は `test:coverage` を持つパッケージにだ
 
 E2E は決定性と速度のために InMemory のリポジトリで動く。InMemory は DynamoDB の近似であり、GSI の射影、ソート順、条件式などで乖離しうる。乖離はコードの構造では防げないため、実装に依存しない振る舞いの仕様を InMemory と DynamoDB Local の両方で流し、片方でしか通らない差分を検知する。本番に載る DynamoDB の実装自体も DynamoDB Local に対して検証する。DynamoDB Local はトランザクションの競合例外など一部の挙動を再現しないので、そこはモックで補う。
 
-契約テストを持つのは `admin`、`auth`、`livetalk` の core である。新しくデータアクセス層を足す core は、契約テストを置く。
+契約テストを持つのは `admin`、`auth` の core である。新しくデータアクセス層を足す core は、契約テストを置く。
 
 InMemory を使う設計は [データアクセス層の規約](./data-access.md) にある。
 

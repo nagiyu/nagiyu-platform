@@ -87,7 +87,7 @@ function calculateTargetPrice(price: number): number {
 
 ### エラーの報告は、例外を最後に受け止める層だけが行う
 
-- Web API は、ルートの入口のラッパー (`createApiErrorReporting`) が報告する。Lambda と Batch は `withErrorReporting` が報告する。EventBridge の定期実行のハンドラー (livetalk・dev-sync の batch) は、`createScheduledHandler` が報告する (nagiyu/nagiyu-aws の `docs/scheduled-handler.md`)。core とリポジトリは報告せず、そのまま投げる。
+- Web API は、ルートの入口のラッパー (`createApiErrorReporting`) が報告する。Lambda と Batch は `withErrorReporting` が報告する。EventBridge の定期実行のハンドラー (dev-sync の batch) は、`createScheduledHandler` が報告する (nagiyu/nagiyu-aws の `docs/scheduled-handler.md`)。core とリポジトリは報告せず、そのまま投げる。
 - 例外を握りつぶして処理を続ける箇所は、上に届かないため、その場で報告する。報告には `createErrorReporter` を使い、報告の context の例外の項目を手書きしない。どの報告も同じ項目で調べられるようにするためである。
 
 ```ts
