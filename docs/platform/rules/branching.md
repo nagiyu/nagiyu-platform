@@ -53,6 +53,8 @@ integration での検証が済み、完結した単位だけを載せる。リ�
 
 ## リリース
 
+いつ、何を、どの版で出すかと、リリースの進め方は [リリースの規約](./release.md) にある。この節には、ブランチの扱いだけを置く。
+
 ### master と develop の資材をずらしたままにしない
 
 master に入れた変更は develop にも入れる。リリースは `develop` から `release/vX.Y.Z` を切って行うため、master にだけ入った変更は、次のリリースで本番から消える。
@@ -66,13 +68,12 @@ master に入れた変更は develop にも入れる。リリースは `develop`
 | 状況 | 起点 |
 |---|---|
 | 通常 | `develop` |
-| develop に、まだ本番に出せない資材が載っている | `master` (必要な修正だけを入れる) |
+| develop に、まだ本番に出せない資材が載っている ([リリースの規約](./release.md) に従って止まり、master から出すと決まったとき) | `master` (必要な修正だけを入れる) |
 
 `@nagiyu/toolchain` (`packages/toolchain/`) は、この手順を通らず、develop に入った時点で npm に出す。理由は [npm パッケージの管理の規約](packages.md) にある。
 
 本番の不具合修正も、急ぎかどうかにかかわらずリリースとして扱い、「hotfix」という別の手順は設けない。起点の選び方は上の表で足りる。急ぎの事情があっても、「master と develop の資材をずらしたままにしない」の範囲で都度判断する。
 
-手順は release スキル (`.claude/skills/release/SKILL.md`) にある。
 
 ## dev 環境
 
