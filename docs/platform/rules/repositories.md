@@ -14,9 +14,11 @@ sources: []
 |---|---|---|---|
 | 統括 | nagiyu-platform | 全部 | なし |
 | 基盤 | サービスが乗る共通の資材 (VPC、Route53 のゾーン、証明書、共通の ECS のクラスター、OIDC のプロバイダ、アカウントの CDK の bootstrap など)。今は nagiyu-platform の `infra/shared` にある | 使う部品の、公開された版 | サービス |
-| 部品 | 共通のパッケージ (`@nagiyu/*` の各リポジトリ)、nagiyu-workflows | ほかの部品の、公開された版 | サービスと nagiyu-platform |
+| 部品 | 共通のパッケージ (`@nagiyu/*` の各リポジトリ)、nagiyu-workflows | ほかの部品の、公開された版、nagiyu-platform の決まり (道具の版を決める `@nagiyu/toolchain` を含む) | サービスと、nagiyu-platform の決まり以外のもの |
 | サービス | 各サービスのリポジトリ | 使う部品の版、nagiyu-platform の決まり、基盤との約束 (資材の名前、SSM のパラメータ、アカウントが bootstrap 済みであることなど) | ほかのサービスの中身 |
 | テンプレート | nagiyu-template、nagiyu-package-template、nagiyu-service-template | コピーされる中身と、コピーした先 | なし |
+
+部品も、サービスと同じく nagiyu-platform の決まりに従う。道具の版を部品ごとに選ぶと、部品が先に進んだあいだ、古い道具のままのサービスがその部品を使えなくなるためである。決まりのうち、部品が使うのは npm で配られた `@nagiyu/toolchain` で、部品が nagiyu-platform のリポジトリの中を読みに行くことは要らない。
 
 置き場所を、技術が同じかどうかではなく、この表で決める。技術で寄せると、サービスに依るものが部品に入る。
 

@@ -20,6 +20,8 @@ npm workspaces によるモノレポの、ディレクトリ・パッケージ�
 | `infra`、`infra/*` | CDK |
 | `docs-site` | docs の公開サイト |
 
+npm に出す `@nagiyu/toolchain` (`packages/toolchain/`) は、ワークスペースにしない。理由は [npm パッケージの管理の規約](packages.md) にある。
+
 `workspaces` には、実在しない場所のパターン (`web-*`、`batch-*`、`api`) も並んでいるが、使っているサービスはない。
 
 ## ディレクトリ名
