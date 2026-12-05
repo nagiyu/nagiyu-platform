@@ -351,6 +351,7 @@ PR 作成時は `.github/pull_request_template.md` の構造に従い、以下�
 - コーディング規約: [`docs/platform/rules/coding.md`](docs/platform/rules/coding.md)
 - 表記規約: [`docs/platform/rules/writing-style.md`](docs/platform/rules/writing-style.md)
 - アーキテクチャ: [`docs/platform/rules/architecture.md`](docs/platform/rules/architecture.md)
+- リポジトリの種類と知ってよい範囲: [`docs/platform/rules/repositories.md`](docs/platform/rules/repositories.md)
 - テスト戦略: [`docs/platform/rules/testing.md`](docs/platform/rules/testing.md)
 - docs の書き方: [`docs/platform/rules/docs.md`](docs/platform/rules/docs.md)
 - Issue の分類: [`docs/platform/rules/issues-and-prs.md`](docs/platform/rules/issues-and-prs.md)
