@@ -2,8 +2,7 @@
 sources:
   - infra/livetalk/bin/livetalk.ts
   - infra/livetalk/lib/cloudfront-stack.ts
-  - .github/workflows/livetalk-deploy.yml
-sources_hash: e1aa70edb528da9a44fa41521064b875ff67393dda82f987d96ea25679fedf17
+sources_hash: 1ca28f0554da8516c9e94410f8933ea7daad842a9247a48a2b7a1a86f1212f71
 ---
 
 # LiveTalk のデプロイ先
@@ -39,38 +38,7 @@ DNS レコードは、環境によらず `NagiyuLiveTalkCloudFront{Env}` が自�
 
 ## デプロイの流れ
 
-`.github/workflows/livetalk-deploy.yml` が行う。
-
-| 項目 | 内容 |
-|---|---|
-| トリガー | develop・`integration/**`・master への push (サービス・infra・共有 action などのパスが変わったとき)。手動実行 (dev / prod を選ぶ) |
-| デプロイ先の環境 | [dev と prod の切り替え](../../../platform/specs/deploy.md#dev-と-prod-の切り替え) の規則 |
-| 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
-| イメージのタグ | コミットの SHA |
-
-```mermaid
-flowchart TD
-    A[infrastructure-ecr<br/>Ecr / BatchEcr / Secrets] --> B[build<br/>Web のイメージを push]
-    A --> C[build-batch<br/>バッチのイメージを push]
-    B --> D[infrastructure-app<br/>DynamoDB / Alb / Service / Alarms]
-    D --> E[ECS の再デプロイと安定待ち]
-    E --> F[ALB の DNS でヘルスチェック]
-    F --> G[infrastructure-cloudfront<br/>CloudFront]
-    A --> H[infrastructure-batch<br/>Batch]
-    C --> H
-    G --> I[summary]
-    H --> I
-```
-
-| ジョブ | 内容 |
-|---|---|
-| `infrastructure-ecr` | ECR 2 つと Secrets のスタックをデプロイする |
-| `build` | Web のイメージをビルドして ECR に push する |
-| `build-batch` | バッチのイメージをビルドして ECR に push する (`build` と並行) |
-| `infrastructure-app` | DynamoDB・ALB・Service・Alarms をデプロイし、ECS サービスを強制的に再デプロイして安定するまで待つ。そのあと、ALB の DNS 名に対してヘルスチェックを行う ([ヘルスチェック](../../../platform/specs/deploy.md#ヘルスチェック)) |
-| `infrastructure-batch` | Secrets Manager の値を取り出し、Batch をデプロイする (`infrastructure-ecr` と `build-batch` の後) |
-| `infrastructure-cloudfront` | `infrastructure-app` の後に CloudFront をデプロイする。CloudFront 経由のヘルスチェックはしない |
-| `summary` | 結果を要約に出す (`always`) |
+デプロイは nagiyu/livetalk のワークフローが行う。nagiyu-platform にはデプロイのワークフローを持たない。
 
 ## 理由
 
