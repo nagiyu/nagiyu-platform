@@ -42,7 +42,7 @@ jobs:
         run: node --test .github/workflows/scripts/tests/toolchain-peer-min.test.mjs
 
   version-check:
-    name: 版の上げ忘れの検査
+    name: 版の上げ忘れと lock の検査
     runs-on: ubuntu-latest
     steps:
       # 向き先の package.json と比べるため、向き先のコミットが取れる深さで取る
@@ -62,6 +62,12 @@ jobs:
         env:
           BASE_REF: ${{ github.event.pull_request.base.sha }}
         run: node .github/workflows/scripts/check-toolchain-version.mjs
+
+      # publish は lock を使う npm ci で入れてから出すため、lock の作り直し忘れはマージ後の publish で初めて落ちる。
+      # npm ci は lock と package.json が食い違うと止まるので、同じことを PR で先に起こす
+      - name: lock と package.json の一致
+        working-directory: packages/toolchain
+        run: npm ci --ignore-scripts
 
   verify:
     name: 道具の組み合わせ (${{ matrix.range }})
@@ -139,7 +145,7 @@ jobs:
           script: |
             const results = {
               '下限を求めるスクリプトのテスト': '${{ needs.script-test.result }}',
-              '版の上げ忘れの検査': '${{ needs.version-check.result }}',
+              '版の上げ忘れと lock の検査': '${{ needs.version-check.result }}',
               '道具の組み合わせ (latest / min)': '${{ needs.verify.result }}',
             };
             const statusEmoji = { 'success': '✅', 'failure': '❌', 'cancelled': '⚠️', 'skipped': '⏭️' };
