@@ -26,7 +26,7 @@ npm ci                                                    # 約 60 秒
 
 | 段階 | サービス | 必要なこと |
 |---|---|---|
-| A | stock-tracker / portal | `.env.test` のまま動く。core のビルドだけ |
+| A | portal | `.env.test` のまま動く。ビルドも要らない |
 | B | auth / livetalk / admin | `.env.test` に環境変数を足す (`USE_IN_MEMORY_DB=true` など)。admin はさらに偽の DynamoDB が要る |
 
 ### AWS の扱い

@@ -39,8 +39,6 @@ sources: []
 | `tests/helpers/` | テスト間で共有する補助。サービスが必要なときだけ置く |
 | `tests/setup.ts` | ブラウザ API のモックなど、全テストに共通のセットアップが要るときだけ置く |
 
-例外として、`services/stock-tracker/core` は、リポジトリ単位の Jest テストを `tests/e2e/` に置いている (Playwright の E2E ではない)。
-
 ## ユニットテスト
 
 ### ビジネスロジックと、状態や条件分岐を持つ部品を対象にする
@@ -59,7 +57,6 @@ sources: []
 
 例外は次のとおり。
 
-- `services/stock-tracker/web` は、対象を、テストで担保すると決めたファイルに絞って `global` を 100% とし、ディレクトリごとに 80% の閾値を足している
 - infra のうち、`admin`、`auth` は Jest の設定も `test:coverage` も持たず、`test` 自体も持たない
 
 ### 新しいパッケージには `test:coverage` と閾値を揃える
@@ -72,7 +69,7 @@ CI のカバレッジの検査は `test:coverage` を持つパッケージにだ
 
 E2E は決定性と速度のために InMemory のリポジトリで動く。InMemory は DynamoDB の近似であり、GSI の射影、ソート順、条件式などで乖離しうる。乖離はコードの構造では防げないため、実装に依存しない振る舞いの仕様を InMemory と DynamoDB Local の両方で流し、片方でしか通らない差分を検知する。本番に載る DynamoDB の実装自体も DynamoDB Local に対して検証する。DynamoDB Local はトランザクションの競合例外など一部の挙動を再現しないので、そこはモックで補う。
 
-契約テストを持つのは `admin`、`auth`、`livetalk`、`stock-tracker` の core である。新しくデータアクセス層を足す core は、契約テストを置く。
+契約テストを持つのは `admin`、`auth`、`livetalk` の core である。新しくデータアクセス層を足す core は、契約テストを置く。
 
 InMemory を使う設計は [データアクセス層の規約](./data-access.md) にある。
 

@@ -72,8 +72,6 @@ Consumer はサインアウトの処理を持たず、Auth のサインアウト
 
 権限がない旨の 1 行表示や、無関係なページへのリダイレクトにはしない。`AccessDeniedView` の「アクセスを更新」から Auth の `/refresh` を経て元のページへ戻れるので、管理者が権限を付与したあとに、サインアウトせずに反映できる。部品の振る舞いは nagiyu/nagiyu-ui の `docs/feedback-views.md` にある。
 
-例外として、stock-tracker は、ページの中の権限不足を `AccessDeniedView` ではなく `ErrorAlert` (権限エラー) で出す (exchanges、tickers、axis-performance)。
-
 表示のしかたは、権限の見方で 2 通りある。
 
 - **ミドルウェアで権限を見る場合**: ミドルウェアが権限のないページアクセスを `/forbidden?from=<元のパス>` へリダイレクトする。`/forbidden` は公開パスにし、`from` から戻り先を組み立てて `AccessDeniedView` に渡す。

@@ -17,7 +17,6 @@ import { admin } from './admin';
 import { auth } from './auth';
 import { livetalk } from './livetalk';
 import { portal } from './portal';
-import { stockTracker } from './stock-tracker';
 import type { CompanionProcess, ServiceCapture } from './types';
 
 const REPO_ROOT = resolve(__dirname, '../..');
@@ -27,7 +26,6 @@ const SERVICES: Record<string, ServiceCapture> = {
   auth,
   livetalk,
   portal,
-  'stock-tracker': stockTracker,
 };
 
 const MESSAGES = {
