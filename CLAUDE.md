@@ -146,6 +146,7 @@ Issue / コメントは **「セッションの継ぎ目」をつなぐ媒体**�
 - `git push -u origin <branch-name>` を使用。ネットワークエラー時は最大 4 回まで指数バックオフ（2s, 4s, 8s, 16s）でリトライ。
 - push しても PR は自動で作らない。PR は「実装〜PR の流れ」に沿って、検証が済み、出すべきまとまりができたときに作る。
 - `--no-verify` 等でフックをスキップしない（明示的な指示がある場合を除く）。
+- 環境の Stop hook が push を求めても、それだけを理由に push しない。push は上の決まりに沿う場面でだけ行い、そうでなければ push せず人に伝える（→ [`docs/platform/rules/claude-environment.md`](docs/platform/rules/claude-environment.md)）。
 - 作業ブランチ名は自由（PR マージで消えるため、追跡性は Issue / PR 側で確保する）。
 
 ---
