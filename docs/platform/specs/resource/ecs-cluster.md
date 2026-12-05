@@ -33,7 +33,7 @@ ECS で動くサービスが載る、環境ごとに 1 つの ECS クラスタ�
 
 ## 使っているサービス
 
-このリポジトリのサービスで、共有クラスターを取り込むものは無い。
+このリポジトリのサービスで、共有クラスターを取り込むものは無い。nagiyu/livetalk の Web が、このクラスターの上で動いている。
 
 Portal の prod は、共有ではなく専用のクラスター `nagiyu-root-cluster-{env}` を持つ (スタック `NagiyuRootCluster{Env}`、SSM は `/nagiyu/root/{env}/ecs/...`)。設定値は共有クラスターと同じ。Portal の dev は ECS を使わず、クラスターを持たない。
 
