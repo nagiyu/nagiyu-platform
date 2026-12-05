@@ -1,0 +1,136 @@
+name: Verify - toolchain の道具の組み合わせ
+
+# @nagiyu/toolchain は道具の版を peerDependencies で束ねるだけで、組み合わせて動くかは保証しない。
+# 範囲の下限と範囲内の最新の両方で、道具が実際に組み合わさって動くことをマージ前に確かめる。
+# 範囲を広げて上限側が壊れる、下限側が壊れる、のどちらも利用側のリポジトリで初めて気づくのを避けるため。
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - master
+      - 'integration/**'
+    paths:
+      - 'packages/toolchain/**'
+      - '.node-version'
+      - '.github/workflows/scripts/toolchain-peer-min.mjs'
+      - '.github/workflows/scripts/tests/toolchain-peer-min.test.mjs'
+      - '.github/workflows/toolchain-verify.yml'
+
+env:
+  SERVICE_DISPLAY_NAME: Toolchain
+
+# 同じ PR の古いコミットに対する検証は不要なため、新しい run が来たら打ち切る。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  script-test:
+    name: 下限を求めるスクリプトのテスト
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: スクリプトのテスト
+        run: node --test .github/workflows/scripts/tests/toolchain-peer-min.test.mjs
+
+  verify:
+    name: 道具の組み合わせ (${{ matrix.range }})
+    runs-on: ubuntu-latest
+    strategy:
+      # 下限だけ壊れる、最新だけ壊れるを別々に見分けるため、片方が落ちても続ける
+      fail-fast: false
+      matrix:
+        # latest: 範囲内の最新 / min: 範囲の下限
+        range: [latest, min]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: パッケージを tgz にする
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          npm pack ./packages/toolchain --pack-destination "$RUNNER_TEMP/pack"
+
+      # リポジトリ直下の node_modules に解決が逃げると、利用側の状況を再現できないため、外にコピーして入れる
+      - name: fixture を作業場所へコピー
+        run: cp -r packages/toolchain/tests/fixture "$RUNNER_TEMP/fixture"
+
+      - name: tgz を install
+        working-directory: ${{ runner.temp }}/fixture
+        run: |
+          if [ "${{ matrix.range }}" = "min" ]; then
+            # peer の自動インストールは範囲内の最新を選ぶため、下限は明示して入れる
+            SPECS=$(node "$GITHUB_WORKSPACE/.github/workflows/scripts/toolchain-peer-min.mjs")
+            npm install "$RUNNER_TEMP"/pack/nagiyu-toolchain-*.tgz $SPECS
+          else
+            npm install "$RUNNER_TEMP"/pack/nagiyu-toolchain-*.tgz
+          fi
+
+      - name: 入った版を表示
+        working-directory: ${{ runner.temp }}/fixture
+        run: npm ls --depth=1
+
+      - name: tsc
+        working-directory: ${{ runner.temp }}/fixture
+        run: npx tsc --noEmit
+
+      - name: eslint
+        working-directory: ${{ runner.temp }}/fixture
+        run: npx eslint .
+
+      - name: prettier
+        working-directory: ${{ runner.temp }}/fixture
+        run: npx prettier --check .
+
+      - name: jest
+        working-directory: ${{ runner.temp }}/fixture
+        run: npx jest
+
+      - name: ts-node
+        working-directory: ${{ runner.temp }}/fixture
+        run: npx ts-node scripts/run.ts
+
+  report:
+    name: Report Results to PR
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [script-test, verify]
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Create PR Comment
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const results = {
+              '下限を求めるスクリプトのテスト': '${{ needs.script-test.result }}',
+              '道具の組み合わせ (latest / min)': '${{ needs.verify.result }}',
+            };
+            const statusEmoji = { 'success': '✅', 'failure': '❌', 'cancelled': '⚠️', 'skipped': '⏭️' };
+            const allSuccess = Object.values(results).every(r => r === 'success');
+            const header = allSuccess
+              ? '## ✅ [${{ env.SERVICE_DISPLAY_NAME }}] Verification Passed'
+              : '## ❌ [${{ env.SERVICE_DISPLAY_NAME }}] Verification Failed';
+            let body = `${header}\n\n`;
+            body += '| Job | Status |\n';
+            body += '|-----|--------|\n';
+            for (const [job, result] of Object.entries(results)) {
+              const emoji = statusEmoji[result] || '❓';
+              body += `| ${job} | ${emoji} ${result} |\n`;
+            }
+            if (!allSuccess) {
+              body += '\n> 範囲の下限か最新のどちらで落ちたかは、matrix の各ジョブで確認してください。道具の範囲は packages/toolchain/package.json の peerDependencies です。\n';
+            }
+            body += `\n[View workflow run](${context.payload.repository.html_url}/actions/runs/${context.runId})`;
+            github.rest.issues.createComment({ issue_number: context.issue.number, owner: context.repo.owner, repo: context.repo.repo, body: body });
