@@ -75,7 +75,7 @@ description: nagiyu-platform の外へ出したリポジトリの進捗会議を
 ```
 ## 背景 (WHY)
 
-マイルストーン vX.Y.Z の Issue がすべて閉じ、リリースしてよい条件 (nagiyu-platform の docs/platform/rules/branching.md の「リリース」) を満たした。
+マイルストーン vX.Y.Z の Issue がすべて閉じ、リリースしてよい条件 (nagiyu-platform の docs/platform/rules/release.md) を満たした。
 
 ## 出すもの
 

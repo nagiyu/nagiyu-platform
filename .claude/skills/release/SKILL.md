@@ -5,7 +5,7 @@ description: 本番リリース（develop → master）を進める。マイル�
 
 # リリース作業
 
-`develop` を `master` へ取り込み、本番へデプロイし、リリースノートの案を渡すまでの手順。決まり (出してよい条件、版の決め方、止まるとき) は [ブランチの規約](../../../docs/platform/rules/branching.md) の「リリース」にある。**最初に読む。** このスキルには手順だけを置き、規約と食い違ったら規約に従う。
+`develop` を `master` へ取り込み、本番へデプロイし、リリースノートの案を渡すまでの手順。決まり (出してよい条件、版の決め方、止まるとき) は [リリースの規約](../../../docs/platform/rules/release.md) にあり、ブランチの扱いは [ブランチの規約](../../../docs/platform/rules/branching.md) の「リリース」にある。**最初に両方を読む。** このスキルには手順だけを置き、規約と食い違ったら規約に従う。
 
 nagiyu-platform のリリースにも、外へ出したリポジトリのリリースにも使う。リポジトリごとに違う点 (版をどこに持つか、デプロイのワークフロー) は、そのリポジトリの README の「ブランチとリリース」に従う。このスキルの「nagiyu-platform では」と書いた箇所は、nagiyu-platform のときだけ当てはまる。
 
@@ -118,6 +118,7 @@ master 向けの PR がマージされたら、頼まれるのを待たずに確
 
 ## 関連
 
+- [`docs/platform/rules/release.md`](../../../docs/platform/rules/release.md)
 - [`docs/platform/rules/branching.md`](../../../docs/platform/rules/branching.md)
 - [`.claude/skills/pr-create/SKILL.md`](../pr-create/SKILL.md)
 - [`.github/pull_request_template.md`](../../../.github/pull_request_template.md)
