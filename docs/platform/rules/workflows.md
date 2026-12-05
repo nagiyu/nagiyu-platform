@@ -116,7 +116,6 @@ paths から漏れた変更では、検証が走らないだけで CI は赤く�
 | ワークフロー | 持たないもの |
 |---|---|
 | `dev-sync-deploy.yml` | `build-web-app`、`get-stack-output`、`health-check` (Web アプリを持たない) |
-| `livetalk-deploy.yml` | `get-stack-output` (ヘルスチェックの宛先の ALB の DNS 名を SSM から取る) |
 | `shared-deploy.yml` | `setup-cdk`、`setup-environment`、`setup-node` 以外の composite action (infra だけをデプロイする) |
 | `docs-pages-deploy.yml` | `package.json`、`package-lock.json`、`.github/actions` 配下すべて (`docs/**` と `docs-site/**` を持つ) |
 
