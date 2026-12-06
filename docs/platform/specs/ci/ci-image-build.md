@@ -75,7 +75,7 @@ push と手動実行で、まだ無い種類が 1 つ以上あるときだけ動
 - タグは `<種類>-v<VERSION>` (例: `base-v3`)。`VERSION` は `.github/ci-image/VERSION` の整数。
 - 同じタグは上書きしない。Dockerfile を変えたら `VERSION` を上げる。
 - ブラウザは `/ms-playwright` に置き (`PLAYWRIGHT_BROWSERS_PATH`)、実行時のユーザーやホームが変わっても同じ場所から見つかるようにする。
-- Playwright の版は Dockerfile の `ARG PLAYWRIGHT_VERSION` で決める。ルートの `package.json` の `@playwright/test` と同じにする。イメージのブラウザは Playwright の版ごとに置き場所が決まり、ずれるとテストがブラウザを見つけられない。E2E のジョブは、ずれを先に確かめる ([E2E](./e2e.md) の「Playwright の版の確認」)。
+- Playwright の版は Dockerfile の `ARG PLAYWRIGHT_VERSION` で決める。`@nagiyu/toolchain` の `@playwright/test` と、ルートの `package.json` の `@playwright/test` と同じにする。`@nagiyu/toolchain` とのずれは [道具の版のパッケージの検証と公開](./toolchain.md) の `ci-image-check` が止める。イメージのブラウザは Playwright の版ごとに置き場所が決まり、ずれるとテストがブラウザを見つけられない。E2E のジョブは、ずれを先に確かめる ([E2E](./e2e.md) の「Playwright の版の確認」)。
 
 ## 失敗したとき
 
@@ -104,6 +104,7 @@ push と手動実行で、まだ無い種類が 1 つ以上あるときだけ動
 
 1. 1 本目で、イメージを作る。
     - `.github/ci-image/Dockerfile` の版 (Playwright なら `ARG PLAYWRIGHT_VERSION`、Node ならベースイメージのメジャー) と `.github/ci-image/VERSION` を上げる。
+    - `packages/toolchain/package.json` の版 (Playwright なら `@playwright/test`、Node なら `engines.node`) と、このパッケージの `version` も上げる。イメージとの一致の検査が、片方だけの変更で落ちるため。
     - Node のときは、`.node-version` と全 Dockerfile のメジャーも一緒に上げる。[Node のメジャー版の一致の検査](./node-version-verify.md)が、これらの食い違いで落ちるため。サービスの Dockerfile が替わるので、この PR は dev へのデプロイも伴う。
     - Node のときは、`smoke-test.sh` の `^v26\.` (Node のメジャーの直書き) も直す。直さないと、上げた版のイメージがスモークテストで落ちる。
 2. 2 本目で、イメージを使う側を替える。

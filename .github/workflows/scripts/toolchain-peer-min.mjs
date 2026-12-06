@@ -22,7 +22,7 @@ const PACKAGE_JSON = 'packages/toolchain/package.json';
 
 const ERROR_MESSAGES = {
   UNSUPPORTED_RANGE: (name, range) =>
-    `${name} の範囲 "${range}" を読めません。対応する書き方は ^x.y.z / ~x.y.z / ^N だけです。` +
+    `${name} の範囲 "${range}" を読めません。対応する書き方は ^x.y.z / ~x.y.z / ^N / x.y.z (完全一致) だけです。` +
     '新しい書き方を使うなら、下限の求め方を toolchain-peer-min.mjs に足してください',
   NO_PEERS: 'peerDependencies が空です (確かめる対象がありません)',
 };
@@ -30,10 +30,15 @@ const ERROR_MESSAGES = {
 /**
  * 範囲の下限の版を返す。
  * @param {string} name 道具の名前 (エラーメッセージ用)
- * @param {string} range `^x.y.z` / `~x.y.z` / `^N` のいずれか
+ * @param {string} range `^x.y.z` / `~x.y.z` / `^N` / `x.y.z` (完全一致) のいずれか
  * @returns {string}
  */
 export function minVersion(name, range) {
+  // 完全一致は、その版が下限かつ上限になる
+  const exact = range.match(/^(\d+)\.(\d+)\.(\d+)$/);
+  if (exact) {
+    return range;
+  }
   const match = range.match(/^[\^~](\d+)(?:\.(\d+)\.(\d+))?$/);
   if (!match) {
     throw new Error(ERROR_MESSAGES.UNSUPPORTED_RANGE(name, range));
