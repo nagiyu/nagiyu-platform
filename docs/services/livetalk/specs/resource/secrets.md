@@ -4,8 +4,7 @@ sources:
   - infra/livetalk/lib/ecs-service-stack.ts
   - infra/livetalk/lib/batch-stack.ts
   - infra/livetalk/bin/livetalk.ts
-  - .github/workflows/livetalk-deploy.yml
-sources_hash: 57cf290751475d7aa50ee0da2ba15eae06f92c46c525a080aace0f72f2af2950
+sources_hash: a34eab6d5819b99ce764d2db85d37cb2138e3d7d448c2b96ed94c05ba456236d
 ---
 
 # シークレット
@@ -40,7 +39,7 @@ OpenAI の API キーと、Web Push の VAPID 鍵を持つ Secrets Manager の�
 | 読み手 | 読み方 | 環境変数 |
 |---|---|---|
 | Web (ECS のタスク) | コンテナの `secrets` (`valueFrom`)。タスクの起動のときに、タスク実行ロールが取り出す。タスク定義には ARN の参照だけが残る | `AUTH_SECRET`、`OPENAI_API_KEY`、`VAPID_PUBLIC_KEY`、`VAPID_PRIVATE_KEY` ([Web の実行環境](./web-runtime.md)) |
-| バッチ (Lambda) | デプロイのワークフロー (`.github/workflows/livetalk-deploy.yml`) が Secrets Manager から読み、CDK の context で渡す。実行中の Lambda は Secrets Manager を読まない | `OPENAI_API_KEY` (通知・集約・取得)、`VAPID_PUBLIC_KEY`、`VAPID_PRIVATE_KEY` (通知) ([バッチの実行環境](./batch-runtime.md)) |
+| バッチ (Lambda) | デプロイのワークフロー (nagiyu/livetalk にある) が Secrets Manager から読み、CDK の context で渡す。実行中の Lambda は Secrets Manager を読まない | `OPENAI_API_KEY` (通知・集約・取得)、`VAPID_PUBLIC_KEY`、`VAPID_PRIVATE_KEY` (通知) ([バッチの実行環境](./batch-runtime.md)) |
 
 バッチへ渡す値の対応。
 
@@ -67,25 +66,7 @@ AWS CLI は、環境ごとに `--profile nagiyu-dev` か `--profile nagiyu-prod`
 
 ### LiveTalk を再デプロイする
 
-バッチへ値を反映するために、`.github/workflows/livetalk-deploy.yml` を手動実行する。入力は `environment` (`dev` か `prod`)。手動実行は、`--ref` で指したブランチのコードをそのままデプロイするので、ブランチを必ず指定する。
-
-| 環境 | `--ref` | 理由 |
-|---|---|---|
-| prod | `master` | 既定の `develop` から流すと、`develop` のまだリリースしていない資材が本番に出るため |
-| dev | 今 dev に載っている資材のブランチ (dev へ最後にデプロイした run のブランチ。調べ方は下) | 既定の `develop` から流すと、`integration/**` の版が載っているときに、その版を上書きするため |
-
-```bash
-gh workflow run livetalk-deploy.yml --ref master -f environment=prod
-gh workflow run livetalk-deploy.yml --ref <dev に載っているブランチ> -f environment=dev
-```
-
-dev に載っているブランチは、このワークフローの直近の run から調べる。`headBranch` が、最後にデプロイした run のブランチである。
-
-```bash
-gh run list --workflow livetalk-deploy.yml --limit 5 --json headBranch,event,conclusion,createdAt
-```
-
-このワークフローは、デプロイのたびに ECS のサービスも強制的に再デプロイする ([デプロイ先](../deploy.md))。そのため、再デプロイは Web とバッチの両方に値を届ける。
+再デプロイは、nagiyu/livetalk のデプロイのワークフローで行う。nagiyu-platform にはデプロイのワークフローを持たない。
 
 ### 値を入れる・変える
 
