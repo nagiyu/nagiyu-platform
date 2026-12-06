@@ -3,8 +3,7 @@ sources:
   - infra/bin/nagiyu-platform.ts
   - infra/root/cloudfront-lambda-stack.ts
   - infra/root/cloudfront-stack.ts
-  - .github/workflows/root-deploy.yml
-sources_hash: f001e81be8fe80aa9486e5990550e70d510aba54c240763b2f7fd8507aab0b4e
+sources_hash: 2c628072da5e751201b2a5fdff8f853d2f1d583e52e541e4f51b6a8d590a376f
 ---
 
 # Portal のデプロイ先
@@ -40,32 +39,7 @@ dev の CloudFront スタックは、共通の CloudFront の基底スタック�
 
 ## デプロイの流れ
 
-`.github/workflows/root-deploy.yml` が行う。
-
-| 項目 | 内容 |
-|---|---|
-| トリガー | develop・`integration/**`・master への push (Portal・`infra/root/`・`infra/bin/`・共有 action などのパスが変わったとき)。手動実行 (dev / prod を選ぶ) |
-| デプロイ先の環境 | [dev と prod の切り替え](../../../platform/specs/deploy.md#dev-と-prod-の切り替え) の規則 |
-| 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
-| イメージのタグ | コミットの SHA |
-
-```mermaid
-flowchart TD
-    A[infrastructure-ecr<br/>ECR スタック] --> B[build<br/>イメージを push]
-    B --> C{環境}
-    C -->|dev| D[Lambda と CloudFront をデプロイ]
-    C -->|prod| E[Cluster / Alb / Service / CloudFront をデプロイ]
-    E --> F[ECS サービスの安定待ち]
-    D --> G[verify<br/>CloudFront のヘルスチェック]
-    F --> G
-```
-
-| ジョブ | 内容 |
-|---|---|
-| `infrastructure-ecr` | ECR のスタックをデプロイする |
-| `build` | イメージをビルドして ECR に push する |
-| `infrastructure-app` | dev は Lambda と CloudFront のスタックをデプロイする。prod は Cluster・ALB・Service・CloudFront のスタックをデプロイし、ECS サービスが安定するまで待つ |
-| `verify` | CloudFront のスタックの出力からディストリビューションのドメイン名を取り出し、ヘルスチェックを行う ([ヘルスチェック](../../../platform/specs/deploy.md#ヘルスチェック))。環境の独自ドメインではなく CloudFront のドメインを叩く |
+デプロイは nagiyu/nagiyu-portal のワークフローが行う。nagiyu-platform にはデプロイのワークフローを持たない。
 
 ## 理由
 
