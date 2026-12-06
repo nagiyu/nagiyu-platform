@@ -8,8 +8,8 @@
 
 ## 前提 (準備済み)
 
-- リポジトリは `<リポジトリルート>`、担当サービスの web は `<web ディレクトリ>`。`npm ci` と、補足にある事前のビルドは済んでいる。
-- Playwright は `require('<リポジトリルート>/node_modules/@playwright/test')` で `chromium` を取れる。Node スクリプトで headless 実行する。ブラウザはコンテナに入っているものを使い、導入しない。版が合わず起動できないときは、`chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })` で起動する。
+- リポジトリは `<リポジトリルート>`、担当サービスの web は `<web ディレクトリ>`。`npm ci`、補足にある事前のビルド、Playwright の chromium の導入は済んでいる。
+- Playwright は `require('<リポジトリルート>/node_modules/@playwright/test')` で `chromium` を取れる。Node スクリプトで headless 実行する。
 - 作業ディレクトリは `<作業ディレクトリ>` (セッションの一時ディレクトリ。なければ作る)。スクリプト、スクリーンショット、サーバーのログ、巨大なテストファイルはここに置く。
 - あなたの担当は `<サービス名>`、使ってよいポートは `<ポート>` (偽の AWS サーバーが要るサービスには `<偽 AWS のポート>` も)。
 

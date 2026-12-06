@@ -32,7 +32,7 @@ nagiyu-platform の `services/` にまだあるサービスは、サービスの
 
 リポジトリルートで依存を入れ (`npm ci`)、サービスのスキルの起動の手順にある事前のビルドをする。ビルドしないと API が `Module not found` で 500 になる。
 
-ブラウザは導入せず、Claude Code on the web のコンテナに入っている chromium を、リポジトリの `@playwright/test` から使う。プロジェクトの版のブラウザが無く起動できないときは、`chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })` で起動する。
+ブラウザ (chromium) は、リポジトリの `@playwright/test` と同じ版の Playwright で入れる (`npx playwright@<版> install --with-deps chromium`)。コンテナにはじめから入っている chromium は、ベースイメージの Playwright の版に合わせたもので、リポジトリの `@playwright/test` が要求する版とは限らない。素の `npx playwright install` は、ベースイメージの Playwright を呼ぶので使わない。nagiyu-platform では `playwright-setup` スキルがこれを行う。
 
 ## 2. AWS の扱い
 
