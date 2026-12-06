@@ -2,28 +2,49 @@
 sources:
   - package.json
   - .node-version
-sources_hash: ae87ef00303873321bc770d3a56a204a10f53ba9babfac3885872de7c24ef9fd
+  - packages/toolchain/package.json
+sources_hash: a764fde41f3de2036d4292ed4fbc6b15c976a3beb081421917d91ecd07d051a2
 ---
 
 # npm パッケージの管理の規約
 
-npm パッケージの更新・置き場所・上書き (`overrides`) と、Node の版の規則。ルートの `package.json` と `.node-version` が実物である。
+npm パッケージの更新・置き場所・上書き (`overrides`) と、開発の道具の版と、Node の版の規則。ルートの `package.json`、`packages/toolchain/package.json`、`.node-version` が実物である。
 
 ## 更新
 
 ### 定期の更新は、マイナーとパッチだけを対象にする
 
-メジャー更新は破壊的変更を伴うため、独立した対応として行う。カテゴリ (フレームワーク、ライブラリ、型定義など) ごとに更新し、各段階でビルドとテストを確かめてから次へ進む。ベータ版などの理由で意図して固定したパッケージは、更新の対象にしない。
+メジャー更新は破壊的変更を伴うため、独立した対応として行う。開発の道具のメジャー更新は、下の「開発の道具の版」に従う。カテゴリ (フレームワーク、ライブラリ、型定義など) ごとに更新し、各段階でビルドとテストを確かめてから次へ進む。ベータ版などの理由で意図して固定したパッケージは、更新の対象にしない。
 
 ### `package-lock.json` は npm で作り直し、手で編集しない
 
 整合性のハッシュなど、npm が計算する値が入っているためである。
 
+## 開発の道具の版
+
+### 開発の道具の版は、nagiyu-platform の `@nagiyu/toolchain` が決める
+
+全体で使う開発の道具 (TypeScript、ESLint、Prettier、Jest など) の版の範囲は、`@nagiyu/toolchain` (`packages/toolchain/`) の `peerDependencies` に置く。nagiyu-platform の外のリポジトリ (共通のパッケージとサービス) は、道具を自分の `devDependencies` に直接持たず、`@nagiyu/toolchain` を入れる。範囲の外の版を自分で持つと、`npm install` が `ERESOLVE` で止まる。束ね方と検証は [道具の版のパッケージの検証と公開](../specs/ci/toolchain.md) にある。
+
+リポジトリごとに道具を持つと、道具の更新を各リポジトリが別々に見つけ、別々に判断する。共通のパッケージが先に道具を上げると、古い道具のままのサービスが、そのパッケージの修正を使えなくなる。全員がどの版の上に立つかを、1 か所で決める。
+
+### 道具の新しい版が要るときは、nagiyu-platform に起票する
+
+道具のメジャー (TypeScript はマイナーも) を上げるかどうかは、nagiyu-platform で決め、`@nagiyu/toolchain` の範囲を変える。各リポジトリは、範囲の外の版が要るとき、自分で道具を上げず、nagiyu-platform に起票する。
+
+### `@nagiyu/toolchain` は develop に入った時点で出し、範囲を変える PR で版も上げる
+
+`@nagiyu/toolchain` は、[ブランチの規約](branching.md) の「リリース」の release ブランチと master を通さず、develop に入った時点で npm に出す。そのため、`packages/toolchain/package.json` を変える PR の中で、このパッケージの `version` も上げる。上げ忘れは PR の検証が止める。
+
+develop と master を分けるのは、dev 環境で確かめてから本番へ出すためで、このパッケージには dev 環境で確かめるものが無い (確かめは PR の CI で終わる)。規約は develop に入った時点で読まれるので、パッケージだけ master を待つと、規約とパッケージの中身が食い違う期間ができる。
+
+`@nagiyu/toolchain` は、ルートの `workspaces` に入れない。nagiyu-platform 自身の道具は、下の「devDependencies の置き場所」のとおりルートに直接持ち、ルートの `package-lock.json` と `@nagiyu/toolchain` の範囲を結び付けない。
+
 ## devDependencies の置き場所
 
 ### 全体で使う開発ツールは、ルートの `devDependencies` に置く
 
-lint・テスト・型・ビルドなど、複数のワークスペースが使うツール (TypeScript、ESLint、Prettier、Jest、Playwright など) は、ルートの `devDependencies` に置く。版の食い違いを防ぎ、更新を 1 か所に集められる。
+nagiyu-platform の中では、lint・テスト・型・ビルドなど、複数のワークスペースが使うツール (TypeScript、ESLint、Prettier、Jest、Playwright など) は、ルートの `devDependencies` に置く。版の食い違いを防ぎ、更新を 1 か所に集められる。
 
 特定のワークスペースだけが使うパッケージは、そのワークスペースの `package.json` に置く。
 

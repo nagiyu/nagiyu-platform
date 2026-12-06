@@ -1,0 +1,33 @@
+name: Publish - @nagiyu/toolchain
+
+# @nagiyu/toolchain は develop に入った時点で npm に出す (master と release ブランチを通らない)。
+# trusted publishing (OIDC) は npm 側に、このワークフローのファイル名で Trusted Publisher を登録して照合される。
+# ファイル名を変えると publish できなくなるので、変えるときは npm 側の登録も直す。
+
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - 'packages/toolchain/package.json'
+      - 'packages/toolchain/package-lock.json'
+      - '.github/workflows/toolchain-publish.yml'
+  # 失敗時の再実行用
+  workflow_dispatch:
+
+# 同じ ref の publish が重なると、同じ版を同時に出そうとして一方が失敗するため、直列にする。
+# 途中で打ち切ると publish が中途半端に終わりうるので、cancel はしない。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # develop 以外から手動実行されても、出さずに止める
+    if: github.ref == 'refs/heads/develop'
+    permissions:
+      contents: read
+      id-token: write
+    uses: nagiyu/nagiyu-workflows/.github/workflows/npm-publish.yml@v0.7.1
+    with:
+      working-directory: packages/toolchain
