@@ -13,7 +13,7 @@ prod が正のデータ ([dev 環境のデータ](../../../../platform/rules/dev
 - prod の削除を dev に映せる。削除を反映する対象では、コピー元の対象範囲を全件写し、prod に無い dev のアイテムを消す ([同期戦略](../../specs/term/sync-strategy.md))
 - 何回・いつ流しても同じ結果になる。定期の実行と手動の実行のどちらも同じである
 - dev で同期の対象を書き換えても、次の同期で prod の内容に戻る (後勝ち)
-- 同期が失敗したときは、Admin に通知される ([エラーの収集](../../../admin/requirements/functional/error-collection.md))
+- 同期が失敗したときは、Admin に通知される ([エラーの収集](https://github.com/nagiyu/nagiyu-admin/blob/develop/docs/requirements/functional/error-collection.md))
 - サービスのデータを足すときは、マニフェストへの追加で済む ([同期の対象を足す](../use-cases/add-sync-target.md))
 
 ## やらないこと
