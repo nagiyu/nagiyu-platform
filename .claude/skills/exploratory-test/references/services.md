@@ -1,6 +1,6 @@
-# サービスごとの起動と勘所
+# nagiyu-platform にあるサービスの起動と勘所
 
-探索担当に渡す補足の元ネタ。担当するサービスの節だけを、`explorer-instructions.md` と一緒にプロンプトへ貼る。記号の意味は次のとおり。
+nagiyu-platform の `services/` にあるサービスについて、サービスのスキルの代わりに使う補足。担当するサービスの節だけを、`explorer-instructions.md` と一緒にプロンプトへ貼る。記号の意味は次のとおり。
 
 - `<W>`: そのサービスの web に割り当てたポート
 - `<F>`: 偽の AWS サーバーに割り当てたポート
@@ -9,18 +9,15 @@
 
 起動の形は `explorer-instructions.md` の手順 3 を基本にし、ここでは「`.env.test` に足す環境変数」と「事前のビルド」だけを書く。足した環境変数は `.env.test` の値より優先される。
 
-## 起動の段階の一覧
+## 探索担当に渡すパスと事前のビルド
 
-| 段階 | サービス | 必要なこと |
-|---|---|---|
-| A | portal | `.env.test` のまま動く。ビルドも要らない (core が無い) |
-| B | auth / admin | `.env.test` に環境変数を足す。admin はさらに偽の DynamoDB が要る |
+| サービス | `<web ディレクトリ>` | `<docs ディレクトリ>` | `<CI ワークフロー>` | 事前にビルドするパッケージ |
+|---|---|---|---|---|
+| portal | `<ROOT>/services/portal/web` | `<ROOT>/docs/services/portal` | `.github/workflows/portal-verify.yml` | なし |
+| auth | `<ROOT>/services/auth/web` | `<ROOT>/docs/services/auth` | `.github/workflows/auth-verify-app.yml` | `@nagiyu/auth-core` |
+| admin | `<ROOT>/services/admin/web` | `<ROOT>/docs/services/admin` | `.github/workflows/admin-verify.yml` | `@nagiyu/admin-core` |
 
-| サービス | web ディレクトリ | 事前にビルドするパッケージ |
-|---|---|---|
-| portal | `services/portal/web` | なし |
-| auth | `services/auth/web` | `@nagiyu/auth-core` |
-| admin | `services/admin/web` | `@nagiyu/admin-core` |
+事前のビルドは `npm run build --workspace <パッケージ名>` で行う。portal は `.env.test` のまま動く。auth は `.env.test` に環境変数を足し、admin はさらに偽の DynamoDB が要る。
 
 `next dev` は web ディレクトリの `next-env.d.ts` を書き換えることがある。コミットしない。
 
@@ -33,14 +30,14 @@
 - `ERROR_EVENTS_TABLE_NAME` が無いサービスでは、500 のたびにサーバーログへ `ERROR_EVENTS_TABLE_NAME が設定されていません` が出る。害はない。
 - `next dev` だけで起きる挙動がある。たとえば admin の一覧 API は、不正な cursor に `next dev` では 500 を返すが、本番ビルドでは 400 を返す。API のステータスが怪しいときは、本番ビルドでも確かめてもらうよう報告に書く。
 
-## portal (段階 A)
+## portal
 
 - 環境変数も seed もモックも不要。`.env.test` が無いので、起動の形から `DOTENV_CONFIG_PATH` と `NODE_OPTIONS` の指定を外す。
 - 記事の描画の不具合は CSS (MarkdownContent の sx) に集中している。はみ出しを `document.documentElement.scrollWidth` で見られる (`html` や `body` に `overflow-x: hidden` は無い)。併せて要素ごとの右端 (`getBoundingClientRect().right`) も測ると、はみ出している要素まで特定できる。閉じたドロワーの Paper は画面の外に置かれているので、測定から除く。
 - dev (https://dev.nagiyu.com) は認証不要で、ローカルと見比べられる。
 - 390px で問題が出なくても、320px で出ることがある。はみ出しは 320px でも測る。
 
-## auth (段階 B)
+## auth
 
 - `.env.test` に足す: `USE_IN_MEMORY_DB=true`、`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (ダミー)、`NEXTAUTH_URL` と `AUTH_URL` (どちらも `http://localhost:<W>`)。
 - ユーザーを seed する手段が無い (OAuth の signIn コールバックでしか作られない)。一覧と編集の UI は `page.route('**/api/users?*')` などでモックし、実 API は権限、検証、404 の確認に使う。
@@ -49,7 +46,7 @@
 - 課金 (Stripe) は環境変数が無いと無効で、`/plans` は「準備中です」だけになる。プランの各状態はローカルでは探索できない。
 - サインアウトの実行と `/refresh` の更新は、`next dev` では CSRF の Cookie が保存されず、MissingCSRF で失敗する。ローカルでは確かめられない。
 
-## admin (段階 B、偽の DynamoDB)
+## admin (偽の DynamoDB)
 
 `.env.test` に `USE_IN_MEMORY_DB` が無く、足してもエラー履歴の seed 手段が無い。偽の DynamoDB に向けて履歴を投入する。
 
