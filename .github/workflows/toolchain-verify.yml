@@ -17,6 +17,9 @@ on:
       - '.github/workflows/scripts/tests/toolchain-peer-min.test.mjs'
       - '.github/workflows/scripts/check-toolchain-version.mjs'
       - '.github/workflows/scripts/tests/check-toolchain-version.test.mjs'
+      - '.github/workflows/scripts/check-ci-image-toolchain.mjs'
+      - '.github/workflows/scripts/tests/check-ci-image-toolchain.test.mjs'
+      - '.github/ci-image/Dockerfile'
       - '.github/workflows/toolchain-verify.yml'
 
 env:
@@ -68,6 +71,23 @@ jobs:
       - name: lock と package.json の一致
         working-directory: packages/toolchain
         run: npm ci --ignore-scripts
+
+  ci-image-check:
+    name: CI の共通のイメージとの一致
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: 検査スクリプトのテスト
+        run: node --test .github/workflows/scripts/tests/check-ci-image-toolchain.test.mjs
+
+      # E2E はイメージに焼いたブラウザで動くため、Node と Playwright の版が toolchain とずれると利用側の CI が落ちる
+      - name: イメージの Node・Playwright が toolchain とそろっているか
+        run: node .github/workflows/scripts/check-ci-image-toolchain.mjs
 
   verify:
     name: 道具の組み合わせ (${{ matrix.range }})
@@ -133,7 +153,7 @@ jobs:
     name: Report Results to PR
     runs-on: ubuntu-latest
     if: always()
-    needs: [script-test, version-check, verify]
+    needs: [script-test, version-check, ci-image-check, verify]
     permissions:
       contents: read
       pull-requests: write
@@ -146,6 +166,7 @@ jobs:
             const results = {
               '下限を求めるスクリプトのテスト': '${{ needs.script-test.result }}',
               '版の上げ忘れと lock の検査': '${{ needs.version-check.result }}',
+              'CI の共通のイメージとの一致': '${{ needs.ci-image-check.result }}',
               '道具の組み合わせ (latest / min)': '${{ needs.verify.result }}',
             };
             const statusEmoji = { 'success': '✅', 'failure': '❌', 'cancelled': '⚠️', 'skipped': '⏭️' };
