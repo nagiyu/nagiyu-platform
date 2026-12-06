@@ -2,7 +2,7 @@
 sources:
   - .github/workflows/reusable-e2e.yml
   - .github/actions/build-web-app/action.yml
-sources_hash: 0f4b557cf6bbb50cd8e3c3deb5a62326297aef0a2f75596b5e7300cfb1618987
+sources_hash: b2f4e1378be57860dcc33ce202587de09c33d37b8e2f70b1d34a67a1214b61fe
 ---
 
 # E2E

@@ -6,7 +6,7 @@ inputs:
     description: push 先の ECR リポジトリ URI (<registry>/<repository> の形。タグは含めない)
     required: true
   dockerfile:
-    description: Dockerfile path (e.g. services/admin/web/Dockerfile)
+    description: Dockerfile path (e.g. services/auth/web/Dockerfile)
     required: true
   tags:
     description: push するタグ。改行区切りで複数指定でき、空行は無視する。1 つ目のタグでビルドし、残りは同じイメージへ付け替えて push する

@@ -30,16 +30,16 @@ test('splitList は空白・改行区切りを配列にし、空要素を除く'
 });
 
 test('normalizeDir は ./ と末尾のスラッシュを取り除く', () => {
-  assert.equal(normalizeDir('./services/admin/'), 'services/admin');
-  assert.equal(normalizeDir('services\\admin'), 'services/admin');
+  assert.equal(normalizeDir('./services/auth/'), 'services/auth');
+  assert.equal(normalizeDir('services\\auth'), 'services/auth');
 });
 
 test('isTargetLocation は一致と配下だけを対象にし、前方一致だけの別ディレクトリは対象にしない', () => {
-  const dirs = ['services/admin'];
-  assert.equal(isTargetLocation('services/admin', dirs), true);
-  assert.equal(isTargetLocation('services/admin/core', dirs), true);
-  assert.equal(isTargetLocation('services/admin-tools/core', dirs), false);
-  assert.equal(isTargetLocation('infra/admin', dirs), false);
+  const dirs = ['services/auth'];
+  assert.equal(isTargetLocation('services/auth', dirs), true);
+  assert.equal(isTargetLocation('services/auth/core', dirs), true);
+  assert.equal(isTargetLocation('services/auth-tools/core', dirs), false);
+  assert.equal(isTargetLocation('infra/auth', dirs), false);
 });
 
 test('buildWorkspaceEntry はスクリプトの有無だけで各検査の要否を決める', () => {
@@ -170,8 +170,8 @@ test('deriveOutputs は検査できるワークスペースが 0 件ならエラ
 const NESTED_CANDIDATES = [
   { name: '@nagiyu/infra', location: 'infra', scripts: { build: 'tsc', synth: 'cdk synth' } },
   { name: '@nagiyu/infra-nested', location: 'infra/nested', scripts: ALL_SCRIPTS },
-  { name: '@nagiyu/admin', location: 'services/admin', scripts: ALL_SCRIPTS },
-  { name: '@nagiyu/admin-extra', location: 'services/admin/extra', scripts: ALL_SCRIPTS },
+  { name: '@nagiyu/portal', location: 'services/portal', scripts: ALL_SCRIPTS },
+  { name: '@nagiyu/portal-extra', location: 'services/portal/extra', scripts: ALL_SCRIPTS },
   { name: '@nagiyu/auth-core', location: 'services/auth/core', scripts: ALL_SCRIPTS },
   { name: '@nagiyu/auth-web', location: 'services/auth/web', scripts: ALL_SCRIPTS },
 ];
@@ -180,7 +180,7 @@ test('isTargetLocation はワークスペースそのものを指したディレ
   const locations = new Set(NESTED_CANDIDATES.map((candidate) => candidate.location));
   assert.equal(isTargetLocation('infra', ['infra'], locations), true);
   assert.equal(isTargetLocation('infra/nested', ['infra'], locations), false);
-  assert.equal(isTargetLocation('services/admin/extra', ['services/admin'], locations), false);
+  assert.equal(isTargetLocation('services/portal/extra', ['services/portal'], locations), false);
 });
 
 test('isTargetLocation はワークスペースではないディレクトリの配下を拾う', () => {
@@ -195,7 +195,7 @@ test('deriveOutputs はワークスペースを指した dirs でそのワーク
     JSON.parse(deriveOutputs({ candidates: NESTED_CANDIDATES, dirs }).workspaces).map(
       (workspace) => workspace.name
     );
-  assert.deepEqual(names('services/admin'), ['@nagiyu/admin']);
+  assert.deepEqual(names('services/portal'), ['@nagiyu/portal']);
   assert.deepEqual(names('infra/nested'), ['@nagiyu/infra-nested']);
   assert.deepEqual(names('services/auth'), ['@nagiyu/auth-core', '@nagiyu/auth-web']);
 });

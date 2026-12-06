@@ -3,7 +3,7 @@ description: Setup Node.js, install dependencies, build shared workspaces and ta
 
 inputs:
   workspace:
-    description: NPM workspace name to build (e.g. @nagiyu/admin)
+    description: NPM workspace name to build (e.g. @nagiyu/auth-web)
     required: true
   shared-workspaces:
     description: Comma-separated non-lib workspaces (e.g. core packages) to build before target workspace

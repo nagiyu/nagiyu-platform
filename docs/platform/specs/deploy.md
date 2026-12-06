@@ -13,7 +13,7 @@ sources:
   - infra/shared/lib/route53-stack.ts
   - infra/shared/lib/reports-hosting-stack.ts
   - .github/workflows/shared-deploy.yml
-sources_hash: 587ad2f171ba8609f63a4a26a5136cfb3cc2d82cb17ecdeb877967b67ac6c51c
+sources_hash: 369386dd9f531bc46438c0f00c9dded5b524638a926c719c8029a824a4516995
 ---
 
 # shared のデプロイ先
@@ -42,7 +42,7 @@ DNS レコードの作り方は 3 通りある。サービスの文書は、ど�
 
 | 通り | 内容 | 当たるもの |
 |---|---|---|
-| 基底スタック + shared の CNAME | dev は基底スタック自身が、dev のゾーンに CloudFront 向けの ALIAS (A) を作る。prod は、shared の `NagiyuSharedRoute53Records` が CNAME を持つ (サービスのスタックは prod のレコードを作らない) | CloudFront の基底スタックに乗るサービス (admin、auth) |
+| 基底スタック + shared の CNAME | dev は基底スタック自身が、dev のゾーンに CloudFront 向けの ALIAS (A) を作る。prod は、shared の `NagiyuSharedRoute53Records` が CNAME を持つ (サービスのスタックは prod のレコードを作らない) | CloudFront の基底スタックに乗るサービス (auth) |
 | 基底スタック + shared の apex の ALIAS | dev は基底スタックが ALIAS を作る。prod は、shared の `NagiyuSharedRoute53Records` が apex に ALIAS を持つ (apex には CNAME を作れない) | ポータル |
 | 自分のスタックで ALIAS | 環境によらず、自分のスタックが ALIAS を作る | shared の E2E レポート |
 

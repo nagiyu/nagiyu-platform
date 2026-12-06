@@ -28,7 +28,7 @@ npm に出す `@nagiyu/toolchain` (`packages/toolchain/`) は、ワークスペ�
 
 ### ディレクトリ名は小文字のケバブケースにする
 
-例: `dev-sync`、`admin`。ディレクトリ名からパッケージ名を導くため、npm のパッケージ名に使える小文字にそろえる。サービスの下の役割は、`core`・`web`・`batch` の名前にする。
+例: `dev-sync`、`auth`。ディレクトリ名からパッケージ名を導くため、npm のパッケージ名に使える小文字にそろえる。サービスの下の役割は、`core`・`web`・`batch` の名前にする。
 
 ## パッケージ名
 
@@ -40,8 +40,6 @@ npm に出す `@nagiyu/toolchain` (`packages/toolchain/`) は、ワークスペ�
 | `infra` | `@nagiyu/infra` |
 | `infra/<name>` | `@nagiyu/infra-<name>` |
 | `docs-site` | `@nagiyu/docs-site` |
-
-例外として、admin の web は `@nagiyu/admin` である。
 
 名前をディレクトリから導ける形にそろえると、CI や `--workspace` での指定が推測できる。ワークフローではパス (`services/hoge`) ではなく、このパッケージ名で指定する ([ワークフローの規約](./workflows.md))。
 
