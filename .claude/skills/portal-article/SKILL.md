@@ -1,11 +1,11 @@
 ---
 name: portal-article
-description: Portal の技術記事を書く／既存記事を厚くするときに使う。バグ対応で沼った直後に、その温度感のまま記事化するときにも使う。インタビューで書き手の一次体験を掘り、濃度が出なければ破棄する。トピックの新規製造はしない。記事は integration 経由で描画確認してから develop へ Draft PR にする。
+description: Portal の技術記事を書く／既存記事を厚くするときに使う。どのリポジトリのセッションからでも使え、バグ対応で沼った直後に、その温度感のまま記事化するときにも使う。インタビューで書き手の一次体験を掘り、濃度が出なければ破棄する。トピックの新規製造はしない。記事は nagiyu/nagiyu-portal の integration に push して dev の描画を確かめ、develop へ Draft PR にする。
 ---
 
 # Portal 記事の書き方（インタビュー方式）
 
-Portal（`services/portal/web/src/content/tech/`）の技術記事は、**AI にトピックを製造させて量産しない**。書き手の一次体験を素材にし、それを引き出して記事にする。本スキルはその手順を固定するためのもの。
+Portal（nagiyu/nagiyu-portal の `src/content/tech/`）の技術記事は、**AI にトピックを製造させて量産しない**。書き手の一次体験を素材にし、それを引き出して記事にする。本スキルはその手順を固定するためのもの。
 
 ## なぜこの方式か
 
@@ -15,8 +15,8 @@ Portal（`services/portal/web/src/content/tech/`）の技術記事は、**AI に
 
 - **オーケストレーター（Opus）本体で回す**。対話・判断・品質評価が中心のため、**実装サブエージェントには渡さない**。
 - 2 つの入口:
-  1. 記事執筆 Issue（`weekly-blog-article` 由来など）から題材を起こす。
-  2. バグ対応セッションの末尾から地続きで、沼った経緯をそのまま記事化する（記憶が最もホットな瞬間）。
+  1. 作業のセッションの末尾から地続きで、沼った経緯をそのまま記事化する（記憶が最もホットな瞬間）。どのリポジトリのセッションでもよい。
+  2. 書き手が題材を持ち込んだときに、そこから起こす。
 - **記事は書き手（人間）が同席している前提**。純粋な自動生成タスクではない。
 
 ## 手順
@@ -71,15 +71,22 @@ Portal（`services/portal/web/src/content/tech/`）の技術記事は、**AI に
 
 記事の良し悪しは Markdown の差分では分からない。表示された姿を見て初めて分かる。
 
-1. `integration/{issue-number}-{slug}` ブランチへ**直接コミット**する（`services/portal/**` 変更で dev へ自動デプロイ）。
-2. push したら、描画の確認を待たずに `develop` へ **Draft PR** を作る (→ [`pr-create`](../pr-create/SKILL.md)。作る前に人へ確かめるのは変わらない)。
+記事は nagiyu/nagiyu-portal にあり、どのリポジトリのセッションからでも書いてよい。書いてよい範囲と操作は [外へ出したリポジトリの判断軸](../../../docs/platform/rules/decision-criteria.md) の「責務」に従う。素材を持っているのは作業をしたセッションなので、起票して nagiyu-portal の側に書かせることはしない。
+
+1. nagiyu-portal を `add_repo` で足す (push まで要るので `access: "push"`)。
+2. nagiyu-portal に記事の Issue を立てる。ラベル `claude` は付けない。付けると nagiyu-portal の窓口が立ち、書いているセッションと受け持ちがぶつかる。
+3. nagiyu-portal の `integration/{issue-number}-{slug}` ブランチ (分岐元は `develop`) へ**直接コミット**して push する。`integration/**` への push で、`.github/workflows/deploy.yml` が dev へデプロイする。
+4. push したら、描画の確認を待たずに nagiyu-portal の `develop` へ **Draft PR** を作る (→ [`pr-create`](../pr-create/SKILL.md)。作る前に人へ確かめるのは変わらない)。
    - 描画への指摘を、人が PR の差分に行単位でコメントできるようにするため。チャットで「何段落目の、どの文」と伝えるのはやりにくい。
-3. 人は `https://dev.nagiyu.com/tech/{slug}` で**レンダリング結果を確認**し、指摘を PR にコメントする。薄いと感じたら ② に戻るか ④ の破棄へ。
-4. 指摘を直して integration へ push する。PR の差分と dev の描画が一緒に更新される。スレッドには返信までにとどめ、閉じるのは指摘した人に任せる。
+5. 人は `https://dev.nagiyu.com/tech/{slug}` で**レンダリング結果を確認**し、指摘を PR にコメントする。薄いと感じたら ② に戻るか ④ の破棄へ。
+6. 指摘を直して integration へ push する。PR の差分と dev の描画が一緒に更新される。スレッドには返信までにとどめ、閉じるのは指摘した人に任せる。
+
+- 変えてよいのは、記事のファイル (`src/content/tech/{slug}.md`) と図 (`public/images/tech/{slug}/`) だけ。Portal のコードや設定は変えない。書いている途中で見つけた不具合は、nagiyu-portal に起票する。
+- 自動の権限の判定に止められたら、判断待ちと同じ扱いにする。回り道をせず、何を許可してほしいかを書いて、人の許可を待つ。
 
 ### 図を入れるとき
 
-Portal の記事は mermaid を描画しない。図は SVG のファイルを `services/portal/web/public/images/tech/{slug}/` に置き、`![説明](/images/tech/{slug}/{name}.svg)` で貼る。
+Portal の記事は mermaid を描画しない。図は SVG のファイルを nagiyu-portal の `public/images/tech/{slug}/` に置き、`![説明](/images/tech/{slug}/{name}.svg)` で貼る。
 
 - SVG のルート要素に `width` と `height` を持たせる。`viewBox` だけだと PC 幅で本文の幅いっぱいに引き伸ばされる。
 - スマホ幅 (360px 前後) に縮んでも読めるよう、縦長に組み、横幅は 400〜480 程度に収める。
@@ -88,7 +95,7 @@ Portal の記事は mermaid を描画しない。図は SVG のファイルを `
 
 太字の `**` が閉じず、そのまま表示されることがある。原因と書き方は [表記規約](../../../docs/platform/rules/writing-style.md) の「Markdown の強調」に従う。記事は約物で括った語を強調する書き方が多く、特に踏みやすい。
 
-- 描画で「本文に生の `**` が出ていないか」を必ず目視する。CI でも担保している (`services/portal/web/tests/unit/lib/article-rendering.test.ts` が全記事を変換し、コード表現を除いた本文に生の `**` が残らないかを検査する)。
+- 描画で「本文に生の `**` が出ていないか」を必ず目視する。CI でも担保している (nagiyu-portal の `tests/unit/lib/article-rendering.test.ts` が全記事を変換し、コード表現を除いた本文に生の `**` が残らないかを検査する)。
 
 ## やらないこと
 
@@ -98,7 +105,9 @@ Portal の記事は mermaid を描画しない。図は SVG のファイルを `
 
 ## 参考
 
-- 記事の frontmatter 型: `services/portal/web/src/types/content.ts`
-- 記事読み込みロジック: `services/portal/web/src/lib/content.ts`
-- カテゴリラベル: `services/portal/web/src/lib/content.ts` の `CATEGORY_LABEL_MAP`
+パスは nagiyu-portal のリポジトリのルートから。
+
+- 記事の frontmatter 型: `src/types/content.ts`
+- 記事読み込みロジック: `src/lib/content.ts`
+- カテゴリラベル: `src/lib/content.ts` の `CATEGORY_LABEL_MAP`
 - PR 作成: [`pr-create`](../pr-create/SKILL.md)
