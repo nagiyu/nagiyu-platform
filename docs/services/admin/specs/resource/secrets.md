@@ -3,11 +3,10 @@ sources:
   - infra/admin/lib/secrets-stack.ts
   - infra/admin/lib/lambda-stack.ts
   - infra/admin/lib/batch-lambda-stack.ts
-  - .github/workflows/admin-deploy.yml
   - services/admin/web/src/app/api/notify/vapid-key/route.ts
   - services/admin/core/src/notify/web-push-sender.ts
   - services/admin/web/src/components/notify/NotifyButton.tsx
-sources_hash: 7ebf338c600ef4d5164d68b9b704b507560ed0ed5461f1abb9726d09c1340a32
+sources_hash: 8f2a2f5403152a477b38f24f686756e6bf808965b993107f30bfefd35d7d0666
 ---
 
 # シークレット
@@ -36,7 +35,7 @@ Web Push の VAPID 鍵を持つ Secrets Manager のシークレット。値は�
 
 ## 環境変数
 
-シークレットの値は、デプロイのワークフロー (`.github/workflows/admin-deploy.yml`) が Secrets Manager から読み、CDK の context で渡す。実行中の Lambda は Secrets Manager を読まない。
+シークレットの値は、デプロイのワークフロー (nagiyu/nagiyu-admin にある) が Secrets Manager から読み、CDK の context で渡す。実行中の Lambda は Secrets Manager を読まない。
 
 | シークレットの値 | CDK の context | 環境変数 |
 |---|---|---|
@@ -50,7 +49,7 @@ Web Push の VAPID 鍵を持つ Secrets Manager のシークレット。値は�
 ## 理由
 
 - VAPID 鍵をシークレットに置くのは、秘密鍵をコードやリポジトリに置かないため。公開鍵はブラウザに渡すので隠す必要はないが、対になる鍵として同じシークレットで持つ。秘密鍵を持つのはサーバー (Web と stream-handler) だけで、ブラウザには出さない
-- デプロイのワークフローは、`infrastructure` ジョブで先に Infra スタック (シークレットを含む) を作り、`deploy` ジョブがシークレットを読む。`deploy` ジョブが読む前にシークレットがあることを保証し、初回のデプロイで読み取りが失敗しないようにするため
+- デプロイのワークフロー (nagiyu/nagiyu-admin にある) は、`infrastructure` ジョブで先に Infra スタック (シークレットを含む) を作り、`deploy` ジョブがシークレットを読む。`deploy` ジョブが読む前にシークレットがあることを保証し、初回のデプロイで読み取りが失敗しないようにするため
 
 ## 手順
 
@@ -58,17 +57,7 @@ AWS CLI は、環境ごとに `--profile nagiyu-dev` か `--profile nagiyu-prod`
 
 ### Admin を再デプロイする
 
-値を環境変数へ反映するために、`.github/workflows/admin-deploy.yml` を手動実行する。入力は `environment` (`dev` か `prod`)。手動実行は、`--ref` で指したブランチのコードをそのままデプロイするので、ブランチを必ず指定する。
-
-| 環境 | `--ref` | 理由 |
-|---|---|---|
-| prod | `master` | 既定の `develop` から流すと、`develop` のまだリリースしていない資材が本番に出るため |
-| dev | 今 dev に載っている資材のブランチ (dev へ最後にデプロイした run のブランチ) | 既定の `develop` から流すと、`integration/**` の版が載っているときに、その版を上書きするため |
-
-```bash
-gh workflow run admin-deploy.yml --ref master -f environment=prod
-gh workflow run admin-deploy.yml --ref <dev に載っているブランチ> -f environment=dev
-```
+再デプロイは、nagiyu/nagiyu-admin のデプロイのワークフローで行う。nagiyu-platform にはデプロイのワークフローを持たない。
 
 ### VAPID 鍵を入れる・作り直す
 

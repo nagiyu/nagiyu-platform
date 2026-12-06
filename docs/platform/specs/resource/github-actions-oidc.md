@@ -4,8 +4,8 @@ sources:
   - infra/shared/lib/stack-plan.ts
   - infra/shared/bin/shared.ts
   - .github/workflows/shared-deploy.yml
-  - .github/workflows/admin-verify.yml
-sources_hash: 98b89f3033e7ef511763822e585d0400d19a17c778c66c854245a922e5df8f90
+  - .github/workflows/reusable-e2e.yml
+sources_hash: 6c99d40ffeae86c15f6be5faeb6ea74e3e27fc1e05d5d9a7d55c1a46c91ccf08
 ---
 
 # GitHub Actions のロール
