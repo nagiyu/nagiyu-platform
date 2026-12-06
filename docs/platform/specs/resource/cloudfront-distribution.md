@@ -3,8 +3,7 @@ sources:
   - infra/shared/lib/reports-hosting-stack.ts
   - infra/root/cloudfront-stack.ts
   - infra/root/cloudfront-lambda-stack.ts
-  - infra/livetalk/lib/cloudfront-stack.ts
-sources_hash: 0227581b308cd15a85eaa273e9138ff6370f396f5b64215d36f09a3903a73845
+sources_hash: 276a708dbde13d5c2b8686b6a4af645b1373fab297bcfaf1fa63e472f646a292
 ---
 
 # CloudFront の共通部品の使い方
@@ -15,7 +14,7 @@ Lambda の Function URL をオリジンにする CloudFront ディストリビ�
 
 ## レスポンスヘッダーポリシーの使い方
 
-`CloudFrontStackBase` を使わず、`createResponseHeadersPolicy` を直接呼ぶスタックもある (Portal の prod の `infra/root/cloudfront-stack.ts`、LiveTalk、E2E レポート)。
+`CloudFrontStackBase` を使わず、`createResponseHeadersPolicy` を直接呼ぶスタックもある (Portal の prod の `infra/root/cloudfront-stack.ts`、E2E レポート)。
 
 X-Frame-Options を `SAMEORIGIN` にするのは、E2E レポート (shared) だけ。自身のフレームを表示するため、`DENY` では表示できない。`CloudFrontStackBase` は指定を渡さず常に `DENY` なので、`SAMEORIGIN` にするには `createResponseHeadersPolicy` を直接呼ぶ。
 

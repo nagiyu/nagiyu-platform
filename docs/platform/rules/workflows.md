@@ -176,9 +176,7 @@ concurrency:
 
 `--context nextAuthSecret="$SECRET_VALUE"` のように Context を渡すスタックは、`cdk deploy` を 1 回だけ実行し、そのコマンドの中に、Context を使うスタックに依存するスタックも含めて渡す。Secrets Manager から値を取り出す前に要る ECR や Secrets のスタック (サービスによっては DynamoDB や S3 も) は、`--context env` だけを渡す別のコマンドで、事前にデプロイしておく。まとめ方は、`--all` で全スタックを対象にして事前にデプロイしたものを `--exclude` で外す形と、スタック名を並べる形があり、サービスごとに違う。
 
-CDK は、デプロイ対象のスタックと、それが依存するスタックをまとめてデプロイする。Context を使うスタック A に依存するスタック B を、Context を渡さずにデプロイすると、依存先の A も Context なしで評価される。すると `AUTH_SECRET` などが既定値 (大半は `PLACEHOLDER`。auth と livetalk は `PLACEHOLDER_...` の形) で評価され、Lambda の環境変数がその値に上書きされる。そのため、Context を使うスタックの依存先は、Context つきのコマンドにまとめて渡す。
-
-livetalk は、Web の秘密情報を ECS の `secrets:` で Secrets Manager から注入するため、Context を使わない。Context を渡すのは、ほかのスタックに依存されない Batch のスタックだけで、これは名前を指定して単独でデプロイする。
+CDK は、デプロイ対象のスタックと、それが依存するスタックをまとめてデプロイする。Context を使うスタック A に依存するスタック B を、Context を渡さずにデプロイすると、依存先の A も Context なしで評価される。すると `AUTH_SECRET` などが既定値 (大半は `PLACEHOLDER`。auth は `PLACEHOLDER_...` の形) で評価され、Lambda の環境変数がその値に上書きされる。そのため、Context を使うスタックの依存先は、Context つきのコマンドにまとめて渡す。
 
 ### PR のターゲットブランチは文脈に合わせて参照する
 

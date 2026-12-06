@@ -15,7 +15,6 @@ import { assertUniqueImages, resolveDevices } from '../src/spec-screenshot';
 import { createScenarioContext } from './context';
 import { admin } from './admin';
 import { auth } from './auth';
-import { livetalk } from './livetalk';
 import { portal } from './portal';
 import type { CompanionProcess, ServiceCapture } from './types';
 
@@ -24,7 +23,6 @@ const REPO_ROOT = resolve(__dirname, '../..');
 const SERVICES: Record<string, ServiceCapture> = {
   admin,
   auth,
-  livetalk,
   portal,
 };
 
