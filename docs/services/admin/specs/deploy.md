@@ -2,8 +2,7 @@
 sources:
   - infra/admin/bin/admin.ts
   - infra/admin/lib/cloudfront-stack.ts
-  - .github/workflows/admin-deploy.yml
-sources_hash: 52d0efdea43d35439ef328a8d28609ef08abe494fda997c24ef147791baefe36
+sources_hash: 7b64943f70abdd238e9dbe95b0531334da4044c3de6421b1e71401ac8ece24fb
 ---
 
 # Admin のデプロイ先
@@ -37,30 +36,4 @@ DNS レコードは、dev は CloudFront の基底スタックが、prod は sha
 
 ## デプロイの流れ
 
-`.github/workflows/admin-deploy.yml` が行う。
-
-| 項目 | 内容 |
-|---|---|
-| トリガー | develop・`integration/**`・master への push (`services/admin/**`、`infra/admin/**`、`infra/tsconfig.json`、`package.json`、`package-lock.json`、`.node-version`、このワークフローと、使う composite action・それが呼ぶスクリプトが変わったとき)。手動実行 (dev か prod を選ぶ) |
-| デプロイ先の環境 | [dev と prod の切り替え](../../../platform/specs/deploy.md#dev-と-prod-の切り替え) の規則 |
-| 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
-| イメージのタグ | コミットの SHA |
-
-```mermaid
-flowchart TD
-    A[infrastructure<br/>ECR 2 つ + Infra] --> B[build<br/>Web のイメージ]
-    A --> C[build-batch<br/>バッチのイメージ]
-    B --> D[deploy<br/>全スタック + ヘルスチェック]
-    C --> D
-    D --> E[cloudfront-invalidation]
-    E --> F[summary]
-```
-
-| ジョブ | 内容 |
-|---|---|
-| `infrastructure` | CDK の Bootstrap の後、`NagiyuAdminECR{Env}`、`NagiyuAdminBatchECR{Env}`、`NagiyuAdminInfra{Env}` の順にデプロイする |
-| `build` | Web アプリをビルドし、イメージを ECR に push する |
-| `build-batch` | バッチのイメージを ECR に push する (`infrastructure` の後、`build` と並行) |
-| `deploy` | Secrets Manager の値を取り出し、CDK で全スタックをデプロイする (`--all`)。そのあと、CloudFront のスタックの出力からディストリビューションのドメイン名を取り出し、そのドメインでヘルスチェックを行う ([ヘルスチェック](../../../platform/specs/deploy.md#ヘルスチェック)) |
-| `cloudfront-invalidation` | CloudFront のキャッシュを全パス (`/*`) 削除し、完了を待つ。ディストリビューションの ID が取れなければ、削除を飛ばす |
-| `summary` | 各ジョブの結果を要約に出す (`always`) |
+デプロイは nagiyu/nagiyu-admin のワークフローが行う。nagiyu-platform にはデプロイのワークフローを持たない。
