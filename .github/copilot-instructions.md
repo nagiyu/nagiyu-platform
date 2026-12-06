@@ -21,7 +21,6 @@
 
 ```
 services/          # アプリケーション
-├── admin/                    # 管理画面（core + web + batch）
 ├── auth/                     # 認証サービス（core + web）
 ├── dev-sync/                 # prod → dev データ同期（batch）
 ├── portal/                   # 技術メディアサイト（web）

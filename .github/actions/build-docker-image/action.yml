@@ -3,7 +3,7 @@ description: public ECR へ認証したうえで Docker イメージをビルド
 
 inputs:
   dockerfile:
-    description: Dockerfile path (e.g. services/admin/web/Dockerfile)
+    description: Dockerfile path (e.g. services/auth/web/Dockerfile)
     required: true
   image-tag:
     description: Docker image tag to build

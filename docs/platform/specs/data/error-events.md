@@ -1,10 +1,7 @@
 ---
 sources:
   - infra/shared/lib/error-events-table-stack.ts
-  - services/admin/core/src/errors/dynamodb-reader.ts
-  - infra/admin/lib/lambda-stack.ts
-  - infra/admin/lib/batch-lambda-stack.ts
-sources_hash: 4270e3ef00abf3b48400eaf94a0f64896cf62b31cf84199a52f6f844bf0654a7
+sources_hash: d3d1e5feb6d579f74f8779717c19b797efc3694e109283d90ec7c67621b7de72
 ---
 
 # エラーイベントのテーブル

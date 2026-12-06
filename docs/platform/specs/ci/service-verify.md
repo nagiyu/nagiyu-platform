@@ -6,7 +6,7 @@ sources:
   - .github/actions/report-verify-results/action.yml
   - .github/actions/report-verify-results/report.js
   - .github/actions/build-web-app/action.yml
-sources_hash: 918751cb67898682d6139ac9b8fbae49151e25f4951c4928455b590dbe31da25
+sources_hash: f600f5442fb98d01a54a98f73e720ec48a99b7279612f0d09a2a759d4933f62c
 ---
 
 # サービスの PR 検証
@@ -53,7 +53,7 @@ flowchart LR
 | 手順 | 内容 |
 |---|---|
 | 1 | ルートの `package.json` の `workspaces` を展開し、各ワークスペースの `package.json` を読む。`npm ci` の前でも動くよう、npm ではなくファイルから導く |
-| 2 | `dirs` のいずれかと一致するか、その配下にある location のワークスペースを対象にする。区切りまで含めて比べるので、`services/admin` は `services/admin-tools` を拾わない。`dirs` がワークスペースそのものを指すときは、そのワークスペースだけを対象にし、配下は拾わない |
+| 2 | `dirs` のいずれかと一致するか、その配下にある location のワークスペースを対象にする。区切りまで含めて比べるので、`services/auth` は `services/auth-tools` を拾わない。`dirs` がワークスペースそのものを指すときは、そのワークスペースだけを対象にし、配下は拾わない |
 | 3 | npm scripts の有無で、検査の要否を決める |
 | 4 | 検査を 1 つも持たないワークスペースを除き、location 順に並べる |
 | 5 | テストの前にビルドが要るワークスペース (`prebuild`) を決める |
