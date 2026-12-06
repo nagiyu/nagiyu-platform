@@ -15,10 +15,9 @@ nagiyu-platform の `services/` にあるサービスについて、サービス
 |---|---|---|---|---|
 | portal | `<ROOT>/services/portal/web` | `<ROOT>/docs/services/portal` | `.github/workflows/portal-verify.yml` | なし |
 | auth | `<ROOT>/services/auth/web` | `<ROOT>/docs/services/auth` | `.github/workflows/auth-verify-app.yml` | `@nagiyu/auth-core` |
-| livetalk | `<ROOT>/services/livetalk/web` | `<ROOT>/docs/services/livetalk` | なし | `@nagiyu/livetalk-core` |
 | admin | `<ROOT>/services/admin/web` | `<ROOT>/docs/services/admin` | `.github/workflows/admin-verify.yml` | `@nagiyu/admin-core` |
 
-事前のビルドは `npm run build --workspace <パッケージ名>` で行う。portal は `.env.test` のまま動く。auth・livetalk は `.env.test` に環境変数を足し、admin はさらに偽の DynamoDB が要る。
+事前のビルドは `npm run build --workspace <パッケージ名>` で行う。portal は `.env.test` のまま動く。auth は `.env.test` に環境変数を足し、admin はさらに偽の DynamoDB が要る。
 
 `next dev` は web ディレクトリの `next-env.d.ts` を書き換えることがある。コミットしない。
 
@@ -46,18 +45,6 @@ nagiyu-platform の `services/` にあるサービスについて、サービス
 - 編集画面のチェックボックスの name は `exact: true` で指定する (`admin` が `stock-admin` にも部分一致する)。
 - 課金 (Stripe) は環境変数が無いと無効で、`/plans` は「準備中です」だけになる。プランの各状態はローカルでは探索できない。
 - サインアウトの実行と `/refresh` の更新は、`next dev` では CSRF の Cookie が保存されず、MissingCSRF で失敗する。ローカルでは確かめられない。
-
-## livetalk
-
-- 起動時の環境変数に `TZ=Asia/Tokyo` を足す。本番の ECS は `TZ=Asia/Tokyo` で動いていて、ローカルは UTC のままだと、生活サイクルの時間帯が UTC で判定される。
-- `.env.test` に足す: `USE_IN_MEMORY_DB=true`、`VOICEVOX_URL=http://127.0.0.1:59999` (実在しない宛先にして外に出ないようにする)。OpenAI のキーは無いので、チャットの実 API は常にエラーになる。
-- Live2D と sprite の画像は、本番では CloudFront 経由の S3 なので、ローカルでは 404 になる (ひよりは描画されない)。
-- 同意は一度 POST すると保持される。リセットはサーバーの再起動か、`/api/consent` の GET のモック。
-- チャットは `page.route('**/api/chat')` で NDJSON を返せば、text / sentence (base64 の WAV) / safety / lifecycle / error / done を再現できる。音声つきはアゲハ (`?character=ageha`) で見る。
-- 記憶とノートは `/api/memory` と `/api/notes` の GET / DELETE をモックする。admin は `x-test-user-roles: livetalk-admin` で `/status` が開く。
-- 失敗した chat も、レートリミット (1 分 10 回) を消費する。画面の確認はモックで行う。
-- `DELETE /api/memory/:id` は、OpenAI のキーが無いと 500 になる。削除の画面は `**/api/memory/*` のモックで確かめる。
-- 同意モーダルのチェックボックスは `data-testid` が効かない。`getByRole('checkbox').nth(i)` で取る。
 
 ## admin (偽の DynamoDB)
 

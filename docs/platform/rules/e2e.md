@@ -83,7 +83,7 @@ seed はリポジトリの `create` の経路で入れる。not found や空の�
 
 ### Service Worker を使うアプリでは、モックや API 応答に依存するテストで Service Worker を無効化する
 
-Service Worker を経由したリクエストは、Playwright から捕まえられない。モックしたつもりの応答が素通りして実サービスへ向かったり、Service Worker がキャッシュした古い応答が画面に出たり、画面遷移が妨げられたりする。症状が多様で、Chromium では起きないことがあるため、原因に辿り着きにくい。`@nagiyu/react` の `ServiceWorkerRegistration` が Service Worker を登録する。これを layout に置いているサービス (livetalk) が対象になる。
+Service Worker を経由したリクエストは、Playwright から捕まえられない。モックしたつもりの応答が素通りして実サービスへ向かったり、Service Worker がキャッシュした古い応答が画面に出たり、画面遷移が妨げられたりする。症状が多様で、Chromium では起きないことがあるため、原因に辿り着きにくい。`@nagiyu/react` の `ServiceWorkerRegistration` が Service Worker を登録する。これを layout に置いているサービスが対象になる。
 
 共通の設定で Service Worker をブロックしているのは `chromium-mobile` だけである。そのためテストファイルで `test.use({ serviceWorkers: 'block' })` と明示する。
 

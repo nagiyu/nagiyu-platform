@@ -10,7 +10,7 @@ sources_hash: f92bd38d06c7cdfdcd817af32f0094d8a139082735b14852d3171d83ab9c1e9d
 
 # ユーザーテーブル
 
-Auth が持つユーザーを保存する DynamoDB のテーブル。ユーザー 1 人が 1 項目で、Google アカウントとの対応、手動で付けたロール、[課金の権利](../term/role-grant.md)、Stripe の顧客 ID を持つ。書くのは Auth だけである。ほかのサービスでは、LiveTalk の勉強バッチが、勉強の区分を決めるためにロールの属性 (手動のロールと課金の権利) だけを `GetItem` で読む ([LiveTalk の勉強バッチ](../../../livetalk/specs/batch/acquire.md))。項目と `User` の変換 (mapper) は `@nagiyu/aws` に置き (nagiyu/nagiyu-aws の `docs/auth-users.md`)、Auth のリポジトリはそれを使う。
+Auth が持つユーザーを保存する DynamoDB のテーブル。ユーザー 1 人が 1 項目で、Google アカウントとの対応、手動で付けたロール、[課金の権利](../term/role-grant.md)、Stripe の顧客 ID を持つ。書くのは Auth だけである。ほかのサービスでは、LiveTalk の勉強バッチが、勉強の区分を決めるためにロールの属性 (手動のロールと課金の権利) だけを `GetItem` で読む (勉強バッチの文書は nagiyu/livetalk にある)。項目と `User` の変換 (mapper) は `@nagiyu/aws` に置き (nagiyu/nagiyu-aws の `docs/auth-users.md`)、Auth のリポジトリはそれを使う。
 
 ## テーブル
 
