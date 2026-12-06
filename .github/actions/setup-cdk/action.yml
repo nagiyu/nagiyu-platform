@@ -3,7 +3,7 @@ description: CDK を動かすジョブの前段として、依存のインスト
 
 inputs:
   infra-workspace:
-    description: ビルドするサービスの infra の workspace 名 (例 @nagiyu/infra-admin)。空ならサービスの infra のビルドを飛ばす
+    description: ビルドするサービスの infra の workspace 名 (例 @nagiyu/infra-auth)。空ならサービスの infra のビルドを飛ばす
     required: false
     default: ''
   role-to-assume:

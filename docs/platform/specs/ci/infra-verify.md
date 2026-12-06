@@ -4,7 +4,7 @@ sources:
   - .github/actions/list-service-workspaces/action.yml
   - .github/actions/list-service-workspaces/list.js
   - .github/workflows/infra-shared-verify.yml
-sources_hash: 1f8fd4e36d70d29c1aeebdd311b1ccf193fe24b94e473f23166df7fcd41b1c60
+sources_hash: 6eef3827d1e7d8927d264d1410ea2b6f457135d08ec2bb07594378799cb998c7
 ---
 
 # infra の検証

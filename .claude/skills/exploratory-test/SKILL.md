@@ -96,4 +96,3 @@ nagiyu-platform の `services/` にまだあるサービスは、サービスの
 |---|---|
 | `references/explorer-instructions.md` | 探索担当に渡す共通の指示 |
 | `references/services.md` | nagiyu-platform の `services/` にあるサービスの、起動の手順と勘所、渡すパス |
-| `scripts/fake-aws/` | nagiyu-platform の `services/` にあるサービスの偽の AWS サーバー (admin) |

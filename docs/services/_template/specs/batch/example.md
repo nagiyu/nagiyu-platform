@@ -33,7 +33,7 @@ sources_hash: <sha256>        # `node .github/workflows/scripts/docs-structure.m
 
 ## つながり
 
-必須。起点・読み書きするデータ・ほかのバッチや Admin との関係を図 (mermaid) で描く。処理の中身は描かない。
+必須。起点・読み書きするデータ・ほかのバッチやほかのサービスとの関係を図 (mermaid) で描く。処理の中身は描かない。
 
 ## 理由
 

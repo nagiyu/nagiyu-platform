@@ -71,9 +71,9 @@ body:
       label: 対象ファイル・モジュール
       description: 変更または新規作成する主要なファイル・モジュール（パスを記載）
       placeholder: |
-        - services/admin/web/src/lib/XXX.ts（新規）
-        - services/admin/web/src/app/page.tsx（修正）
-        - services/admin/web/src/components/YYY.tsx（新規）
+        - services/auth/web/src/lib/XXX.ts（新規）
+        - services/auth/web/src/app/page.tsx（修正）
+        - services/auth/web/src/components/YYY.tsx（新規）
     validations:
       required: false
 
