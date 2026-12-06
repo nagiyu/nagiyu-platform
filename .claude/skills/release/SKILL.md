@@ -1,6 +1,6 @@
 ---
 name: release
-description: 本番リリース（develop → master）を進める。マイルストーンの完了確認、release/vX.Y.Z ブランチの作成、版の更新、AWS 資材の事前点検、master / develop への Draft PR 作成、マージ後の本番デプロイ確認、リリースノートの案の作成を行うとき。nagiyu-platform のリリースにも、外へ出したリポジトリのリリースの Issue を受けた窓口にも使う。Draft PR まで止まらずに進め、怪しいときだけ止まる。
+description: 本番リリース（develop → master）を進める。マイルストーンの完了確認、release/vX.Y.Z ブランチの作成、版の更新、AWS 資材の事前点検、master / develop への Draft PR 作成、マージ後の本番デプロイ確認、マイルストーンの更新、リリースノートの案の作成を行うとき。nagiyu-platform のリリースにも、外へ出したリポジトリのリリースの Issue を受けた窓口にも使う。Draft PR まで止まらずに進め、怪しいときだけ止まる。
 ---
 
 # リリース作業
@@ -11,7 +11,7 @@ nagiyu-platform のリリースにも、外へ出したリポジトリのリリ�
 
 ## 鉄則
 
-- master 向けと develop 向けの Draft PR を出すまで、ステップごとに人の指示を待たない。マージのあとも、本番の確認とリリースノートの案まで続ける。
+- master 向けと develop 向けの Draft PR を出すまで、ステップごとに人の指示を待たない。マージのあとも、本番の確認、マイルストーンの更新、リリースノートの案まで続ける。
 - 規約の「怪しいときだけ止まる」に当たったら、PR を出さずに止まり、確認を頼む。窓口なら「【判断待ち】」を書く ([Issue の窓口の規約](../../../docs/platform/rules/issue-desk.md))。
 - PR は Draft で作成する。Ready 化・マージは人手。
 - 本番 AWS は読み取り専用で確認する（Claude の AWS 権限は read-only）。書き込み操作（Lambda 起動・アイテム削除など）は、Claude が内容を用意して**人が実行**する。
@@ -19,9 +19,13 @@ nagiyu-platform のリリースにも、外へ出したリポジトリのリリ�
 
 ## 1. マイルストーンの完了確認
 
-- 開いているマイルストーンを `gh api repos/{owner}/{repo}/milestones?state=open` で取り、版の形の名前のうち、いちばん小さいものを選ぶ。リリースの Issue に版が書かれていれば、それと一致するかを確かめる。
-- そのマイルストーンの Issue を検索し、1 件以上あり、すべてクローズ済みか確認する。
-    - マイルストーンの `closed_issues` は **PR も数える**。Issue 検索の件数と合わないときは `milestone:vX.Y.Z` の PR 検索で差分を説明する。
+規約の「リリースしてよいか」の条件を、上から順に確かめる。
+
+- マイルストーンの無い、開いている Issue を `gh api -X GET search/issues -f q='repo:{owner}/{repo} is:issue is:open no:milestone'` で探す。リリースを進める Issue そのもののほかに 1 件でもあれば、止まって確認を頼む。
+- 開いているマイルストーンを `gh api repos/{owner}/{repo}/milestones?state=open` で取り、版の形の名前のものを、版の番号の順に並べる。
+- 各マイルストーンの Issue を `milestone:vX.Y.Z is:issue` の検索で数え、完了しているもの (1 件以上あり、すべてクローズ済み) のうち、版がいちばん小さいものを選ぶ。リリースの Issue に版が書かれていれば、それと一致するかを確かめる。
+    - マイルストーンの `open_issues` と `closed_issues` は **PR も数える**。Issue 検索の件数と合わないときは `milestone:vX.Y.Z is:pr` の検索で差分を説明する。
+- 選んだ版より小さい版のマイルストーンに、開いた Issue が無いことを確かめる。空のものは止める理由にしない。
 - master の版が、その版より前であることを確かめる。nagiyu-platform では、リリースの版をパッケージに持たないので、最新の GitHub Release のタグと比べる。
 - 条件を満たさなければ、止まって確認を頼む。
 
@@ -84,7 +88,16 @@ master 向けの PR がマージされたら、頼まれるのを待たずに確
 - 変更したリソースを AWS CLI で確認する（スタックが UPDATE_COMPLETE、ECS の rollout が COMPLETED、Lambda の更新が Successful など）。
 - 待ちが発生する場合は `run_in_background` のポーリングで待つ。定期チェック（`send_later`）は人に頼まれた場合のみ使う。
 
-## 7. リリースノートの案の作成
+## 7. マイルストーンの更新
+
+master 向けの PR がマージされたら、規約の「リリースのあとに、マイルストーンを新しい並びに更新する」に沿って、マイルストーンを新しい今の版の並びに合わせる。本番の確認を待たずに行ってよい。
+
+- 出した版を閉じる: `gh api -X PATCH repos/{owner}/{repo}/milestones/{number} -f state=closed`
+- 出した版より小さい、開いているものを消す: `gh api -X DELETE repos/{owner}/{repo}/milestones/{number}`。消す前に、Issue が付いていないことを `milestone:vX.Y.Z is:issue` の検索で確かめる。付いていれば消さずに残し、人に知らせる (窓口なら、リリースの Issue にコメントで書く)。
+- 足りないものを作る: `gh api repos/{owner}/{repo}/milestones -f title=vX.Y.Z`
+- した操作 (閉じた・消した・作った版) を、リリースノートの案と一緒に人に渡す。
+
+## 8. リリースノートの案の作成
 
 本番確認が終わったら、GitHub Release に載せる本文の案を作って人に渡す。窓口なら、リリースの Issue にコメントで書く。タグと Release は人が作る。
 
@@ -112,7 +125,7 @@ master 向けの PR がマージされたら、頼まれるのを待たずに確
 
 - Draft → Ready の切替、マージ
 - `master` / `develop` への直接 push
-- ラベル・マイルストーンの付与・変更
+- Issue・PR へのラベル・マイルストーンの付与・変更 (マイルストーンそのものの作成・クローズ・削除は手順 7 で行う)
 - 本番 AWS への書き込み操作
 - タグと GitHub Release の作成
 
