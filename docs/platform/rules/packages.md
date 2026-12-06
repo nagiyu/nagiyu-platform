@@ -3,12 +3,12 @@ sources:
   - package.json
   - .node-version
   - packages/toolchain/package.json
-sources_hash: a764fde41f3de2036d4292ed4fbc6b15c976a3beb081421917d91ecd07d051a2
+sources_hash: ec43e9765272cc814bd420d929ad9bf4952da072c7a561ce97b3590aaa15c9c2
 ---
 
 # npm パッケージの管理の規約
 
-npm パッケージの更新・置き場所・上書き (`overrides`) と、開発の道具の版と、Node の版の規則。ルートの `package.json`、`packages/toolchain/package.json`、`.node-version` が実物である。
+npm パッケージの更新・置き場所・上書き (`overrides`) と、開発の道具の版と、Node と Playwright の版と、CI の共通のイメージの持ち主の規則。ルートの `package.json`、`packages/toolchain/package.json`、`.node-version` が実物である。
 
 ## 更新
 
@@ -24,7 +24,7 @@ npm パッケージの更新・置き場所・上書き (`overrides`) と、開�
 
 ### 開発の道具の版は、nagiyu-platform の `@nagiyu/toolchain` が決める
 
-全体で使う開発の道具 (TypeScript、ESLint、Prettier、Jest など) の版の範囲は、`@nagiyu/toolchain` (`packages/toolchain/`) の `peerDependencies` に置く。nagiyu-platform の外のリポジトリ (共通のパッケージとサービス) は、道具を自分の `devDependencies` に直接持たず、`@nagiyu/toolchain` を入れる。範囲の外の版を自分で持つと、`npm install` が `ERESOLVE` で止まる。束ね方と検証は [道具の版のパッケージの検証と公開](../specs/ci/toolchain.md) にある。
+全体で使う開発の道具 (TypeScript、ESLint、Prettier、Jest、Playwright など) の版の範囲は、`@nagiyu/toolchain` (`packages/toolchain/`) の `peerDependencies` に置く。nagiyu-platform の外のリポジトリ (共通のパッケージとサービス) は、道具を自分の `devDependencies` に直接持たず、`@nagiyu/toolchain` を入れる。範囲の外の版を自分で持つと、`npm install` が `ERESOLVE` で止まる。束ね方と検証は [道具の版のパッケージの検証と公開](../specs/ci/toolchain.md) にある。
 
 リポジトリごとに道具を持つと、道具の更新を各リポジトリが別々に見つけ、別々に判断する。共通のパッケージが先に道具を上げると、古い道具のままのサービスが、そのパッケージの修正を使えなくなる。全員がどの版の上に立つかを、1 か所で決める。
 
@@ -87,13 +87,33 @@ npm が読むのはルートの `package.json` の `overrides` だけで、ワ�
 
 `vitepress` の配下の `vite` を、ルートの `overrides` の版に固定している。ルートの `devDependencies` の `vite` は別の版で、`vitepress` が要求する `vite` と `@vitejs/plugin-vue` の peerDependency が許す主版より新しい。
 
-## Node
+## Node と Playwright
 
-### Node は Active LTS を使い、版は `.node-version` を正にする
+### Node は Active LTS を使い、使う版の範囲は `@nagiyu/toolchain` の `engines.node` が決める
 
 Dockerfile・CI・DevContainer・`package.json` の `engines.node` を含む全環境で、Node.js の Active LTS を使う。奇数の主版は LTS の対象外で、偶数でも Current の段階 (Active LTS になる前) の版は避ける。Active LTS 以外はセキュリティ更新が保証されないためである。
 
-使う版は `.node-version` に書く。Dockerfile の Node の主版との一致は CI が検査する ([Node のメジャー版の一致の検査](../specs/ci/node-version-verify.md))。
+使う版の範囲は、`@nagiyu/toolchain` の `engines.node` に、主版 1 つの範囲 (`>=26 <27` の形) で書く。各リポジトリは、版のファイル (`.nvmrc` など)・`engines.node`・Dockerfile の Node を、この範囲の中に置く。主版を 1 つに絞るのは、CI の共通のイメージの Node が主版 1 つであり、全員がその上で動くためである。
+
+nagiyu-platform の中では、`.node-version` が自分の使う版で、Dockerfile の Node の主版との一致は CI が検査する ([Node のメジャー版の一致の検査](../specs/ci/node-version-verify.md))。
+
+### 各リポジトリは `.npmrc` に `engine-strict=true` を置く
+
+`engine-strict=true` が無いと、Node が `engines.node` の範囲の外でも、`npm install` は `EBADENGINE` の警告を出すだけで通る。警告は CI のログに埋もれて気づけないので、範囲の外では `npm install` を止める。
+
+### Playwright の版は `@nagiyu/toolchain` が 1 つの版に固定する
+
+`@playwright/test` は、`@nagiyu/toolchain` の任意の peer (`peerDependenciesMeta` の `optional`) として、範囲ではなく 1 つの版で書く。E2E を持たないリポジトリには入らず、持つリポジトリが別の版を持つと `npm install` が `ERESOLVE` で止まる。
+
+1 つの版に固定するのは、Playwright のブラウザが版ごとに違い、CI の共通のイメージに焼いたブラウザと同じ版でないと、テストがブラウザを見つけられないためである。
+
+### CI の共通のイメージは nagiyu-platform が持ち、`@nagiyu/toolchain` とそろえる
+
+CI の共通のイメージ (`.github/ci-image/`、`ghcr.io/nagiyu/nagiyu-platform/ci`) は nagiyu-platform が持つ。イメージの Node の主版は `engines.node` の範囲に入れ、Playwright の版は `@nagiyu/toolchain` の `@playwright/test` と同じにする。ずれは CI が検査する ([道具の版のパッケージの検証と公開](../specs/ci/toolchain.md))。
+
+イメージは、全員が立つ環境の標準を焼いたものである。`@nagiyu/toolchain` と同じリポジトリに置けば、両方を同じ PR で変えられ、ずれたまま出ることを CI で止められる。
+
+Node や Playwright を上げるときは、nagiyu-platform が、イメージと `@nagiyu/toolchain` の新しい版を先に出す。各リポジトリは、`@nagiyu/toolchain` を上げる PR の中で、自分の指定 (版のファイル、Dockerfile、イメージのタグ、`@playwright/test`) を直す。
 
 ### `@types/node` の主版は、Node のランタイムの主版に合わせる
 
