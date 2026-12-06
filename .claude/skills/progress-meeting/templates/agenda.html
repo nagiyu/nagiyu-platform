@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
-/* 上から順に読んで選べる 1 段組。区分 (論点 / リリース / その他) を色の帯で分け、議題は番号を大きく出す */
+/* 上から順に読んで選べる 1 段組。区分 (論点 / マイルストーン / その他) を色の帯で分け、議題は番号を大きく出す */
 :root {
   --bg: #f3f5f4; --surface: #ffffff; --fg: #1d2523; --muted: #5f6b68; --line: #d5dbd9;
   --issue: #1f6f78; --issue-bg: #e2f1f2; --release: #8a5a00; --release-bg: #fbf0dc; --other: #5f6b68; --other-bg: #e9eeec;
@@ -76,13 +76,14 @@ tr:last-child td { border-bottom: none; }
 </section>
 
 <section>
-  <h2 class="release">リリースの調整</h2>
+  <h2 class="release">マイルストーンの判断</h2>
   <div class="item">
     <div class="no">2</div>
-    <h3>REPO: まだリリースしていない変更</h3>
-    <p class="meta"><span class="since">YYYY-MM-DD</span> から (いちばん古い変更が入った日)</p>
-    <p>master に無く、develop にある変更の中身。出すと使う側で何が変わるか</p>
-    <p>勧め: 出す / 見送る。理由</p>
+    <h3>REPO: マイルストーンの無い Issue (N 件)</h3>
+    <p class="meta"><span class="since">YYYY-MM-DD</span> から (いちばん古い Issue の起票日)</p>
+    <ul>
+      <li><a href="https://github.com/nagiyu/REPO/issues/0">#0</a> 表題。勧め: vX.Y.Z / Backlogs / 閉じる。理由</li>
+    </ul>
   </div>
 </section>
 
@@ -104,11 +105,18 @@ tr:last-child td { border-bottom: none; }
 </section>
 
 <section>
+  <h2 class="other">立てたリリースの Issue</h2>
+  <ul>
+    <li><a href="https://github.com/nagiyu/REPO/issues/0">REPO#0</a> vX.Y.Z。マイルストーンの Issue N 件、ほかの変更 N 件</li>
+  </ul>
+</section>
+
+<section>
   <h2 class="other">リポジトリごとの状況</h2>
   <div class="table-scroll"><table>
-    <thead><tr><th>リポジトリ</th><th>開いている PR</th><th>判断待ち</th><th>着手可能タイミングが来た Issue</th><th>対応中</th><th>まだリリースしていない変更</th></tr></thead>
+    <thead><tr><th>リポジトリ</th><th>開いている PR</th><th>判断待ち</th><th>着手可能タイミングが来た Issue</th><th>対応中</th><th>いちばん小さい版 (閉じた / 開いている)</th><th>マイルストーンの無い Issue</th></tr></thead>
     <tbody>
-      <tr><td>REPO</td><td>なし</td><td>なし</td><td>なし</td><td>なし</td><td>なし</td></tr>
+      <tr><td>REPO</td><td>なし</td><td>なし</td><td>なし</td><td>なし</td><td>vX.Y.Z (N / N)</td><td>N 件</td></tr>
     </tbody>
   </table></div>
 </section>
