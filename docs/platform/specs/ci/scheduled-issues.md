@@ -2,7 +2,6 @@
 sources:
   - .github/workflows/weekly-exploratory-test.yml
   - .github/workflows/weekly-npm-check.yml
-  - .github/workflows/weekly-refactoring-check.yml
   - .github/actions/find-open-issue/action.yml
   - .github/actions/create-issue/action.yml
   - .github/workflows/scripts/prepare-issue-body.sh
@@ -12,12 +11,12 @@ sources:
   - .github/workflows/scripts/check-duplicates.sh
   - .github/workflows/scripts/check-version-inconsistency.sh
   - .github/workflows/templates/weekly-npm-body.md
-sources_hash: 12592f602e998b34a30dbe5327ee6d2d78f620d06b6e81019f07b794d3c31e7c
+sources_hash: 910a216ac52ff347f33d7b247b8fb035b2d6197c4b8c821b746b75489e41e7f8
 ---
 
 # 定期の Issue 起票
 
-決まった時刻に、調査や点検の作業を依頼する Issue を自動で起票する週次のワークフロー 3 本。探索的テスト、npm の管理、リファクタリングの調査がある。どれも同じ骨格 (重複の確認、本文の生成、起票) で、起票のラベルと本文の作り方だけが違う。
+決まった時刻に、調査や点検の作業を依頼する Issue を自動で起票する週次のワークフロー 2 本。探索的テストと、npm の管理がある。どれも同じ骨格 (重複の確認、本文の生成、起票) で、起票のラベルと本文の作り方だけが違う。
 
 ## 起点
 
@@ -25,7 +24,6 @@ sources_hash: 12592f602e998b34a30dbe5327ee6d2d78f620d06b6e81019f07b794d3c31e7c
 |---|---|---|
 | `weekly-exploratory-test.yml` | `17 18 * * 5` (毎週土曜 3:17 JST) | できる |
 | `weekly-npm-check.yml` | 同上 | できる |
-| `weekly-refactoring-check.yml` | 同上 | できる |
 
 権限は、どれも `issues: write` と `contents: read`。
 
@@ -49,14 +47,13 @@ flowchart TD
 | ワークフロー | 重複確認のラベル | 起票のラベル | タイトル | 本文の作り方 | ラベルの作成 |
 |---|---|---|---|---|---|
 | `weekly-exploratory-test.yml` | `exploratory-test` | `exploratory-test` | `[Exploratory] 探索的テスト (<日付>)` | テンプレートの置換 | する (色 `5319e7`) |
-| `weekly-refactoring-check.yml` | `code-consolidation` | `refactoring`、`code-consolidation` | `[Refactoring] コード共通化調査 (<日付>)` | テンプレートの置換 | しない |
 | `weekly-npm-check.yml` | `weekly-check` | `dependencies`、`weekly-check` | `[NPM管理] <年>年第<週>週 パッケージ管理レポート (<日付>)` | 検査の結果をテンプレートに埋める | しない |
 
 - `weekly-exploratory-test.yml` は、起票の前に `gh label create` でラベルを作る。すでにあってもエラーにしない (`|| true`)。説明は「週次の探索的テスト」。
-- ラベルを作らない 2 本は、ラベルがすでにある前提で動く。
+- `weekly-npm-check.yml` は、ラベルを作らず、ラベルがすでにある前提で動く。
 - 週のタイトルの `<週>` は `date +%U` (日曜始まりの週番号) の値。
 
-### テンプレートの置換 (exploratory、refactoring)
+### テンプレートの置換 (exploratory)
 
 `prepare-issue-body.sh <テンプレートのパス>` が、テンプレートの `{{NEXT_DATE}}` と `{{CREATE_TIME}}` を置換して標準出力に書く。
 
