@@ -41,7 +41,7 @@ integration の目的と、切るか否かの判断は `CLAUDE.md` の「integra
 
 ### dev 環境に資材が出る変更は、ファイルの種類によらず integration に載せる
 
-デプロイは変更したファイルのパスで決まり、拡張子では決まらない。`services/` の下の Markdown は、サービスのデプロイ対象に含まれるため dev 環境に出る。たとえば Portal の技術記事 (`services/portal/web/src/content/tech/`) は Markdown だが、`.github/workflows/root-deploy.yml` の paths に当たるため、dev 環境の描画を見て検証する対象である。
+デプロイは変更したファイルのパスで決まり、拡張子では決まらない。サービスのデプロイ対象に含まれる Markdown は dev 環境に出る。たとえば nagiyu-portal の技術記事 (`src/content/tech/`) は Markdown だが、アプリのイメージに入り、デプロイのワークフローの対象から外れないため、dev 環境の描画を見て検証する対象である。
 
 `CLAUDE.md` や `docs/` の更新、小さなワークフローの改修のように dev 環境に何も出ないものは、integration を切らずに `develop` へ直接 PR を出してよい。
 
