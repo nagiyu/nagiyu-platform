@@ -43,6 +43,7 @@ description: nagiyu-platform と、外へ出したリポジトリの進捗会議
 - nagiyu-portal
 - nagiyu-admin
 - nagiyu-auth
+- nagiyu-shared-infra
 
 ## 2. 担当を起動する
 
