@@ -83,8 +83,6 @@ dev 環境は複数の integration と develop で共有しており、最後に
 
 push で走るデプロイは、自分の差分ではなく、その push に含まれる変更の全体で決まる。develop を取り込んでから integration へ push すると、取り込んだ変更が `paths` に当たるデプロイも走る。develop と同じコミットで integration を作る push では、変更が無いためデプロイは走らない。
 
-進め方は milestone-conductor スキル (`.claude/skills/milestone-conductor/SKILL.md`) にある。
-
 ## デプロイと CI
 
 デプロイのトリガーと paths は [ワークフローを書くときの規約](./workflows.md)、デプロイ先は [shared のデプロイ先](../specs/deploy.md) にある。PR の検証は、向き先で Fast CI (`integration/**` 向け) と Full CI (`develop` 向け) に分かれ、その内容は [サービスの PR 検証](../specs/ci/service-verify.md) にある。
