@@ -11,10 +11,9 @@ nagiyu-platform の `services/` にあるサービスについて、サービス
 
 | サービス | `<web ディレクトリ>` | `<docs ディレクトリ>` | `<CI ワークフロー>` | 事前にビルドするパッケージ |
 |---|---|---|---|---|
-| portal | `<ROOT>/services/portal/web` | `<ROOT>/docs/services/portal` | `.github/workflows/portal-verify.yml` | なし |
 | auth | `<ROOT>/services/auth/web` | `<ROOT>/docs/services/auth` | `.github/workflows/auth-verify-app.yml` | `@nagiyu/auth-core` |
 
-事前のビルドは `npm run build --workspace <パッケージ名>` で行う。portal は `.env.test` のまま動く。auth は `.env.test` に環境変数を足す。
+事前のビルドは `npm run build --workspace <パッケージ名>` で行う。auth は `.env.test` に環境変数を足す。
 
 `next dev` は web ディレクトリの `next-env.d.ts` を書き換えることがある。コミットしない。
 
@@ -26,13 +25,6 @@ nagiyu-platform の `services/` にあるサービスについて、サービス
 - ロールは `x-test-user-roles` ヘッダで差し替える (対応しているサービスのみ)。
 - `ERROR_EVENTS_TABLE_NAME` が無いサービスでは、500 のたびにサーバーログへ `ERROR_EVENTS_TABLE_NAME が設定されていません` が出る。害はない。
 - `next dev` だけで起きる挙動がある。たとえば不正な cursor を受ける一覧 API が、`next dev` では 500 を返すが、本番ビルドでは 400 を返すことがある。API のステータスが怪しいときは、本番ビルドでも確かめてもらうよう報告に書く。
-
-## portal
-
-- 環境変数も seed もモックも不要。`.env.test` が無いので、起動の形から `DOTENV_CONFIG_PATH` と `NODE_OPTIONS` の指定を外す。
-- 記事の描画の不具合は CSS (MarkdownContent の sx) に集中している。はみ出しを `document.documentElement.scrollWidth` で見られる (`html` や `body` に `overflow-x: hidden` は無い)。併せて要素ごとの右端 (`getBoundingClientRect().right`) も測ると、はみ出している要素まで特定できる。閉じたドロワーの Paper は画面の外に置かれているので、測定から除く。
-- dev (https://dev.nagiyu.com) は認証不要で、ローカルと見比べられる。
-- 390px で問題が出なくても、320px で出ることがある。はみ出しは 320px でも測る。
 
 ## auth
 

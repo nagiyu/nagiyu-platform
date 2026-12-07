@@ -72,7 +72,7 @@ paths から漏れた変更では、検証が走らないだけで CI は赤く�
 | paths | 理由 |
 |---|---|
 | `services/<service>/**` | 対象そのもの |
-| `infra/<service>/**` | infra がある場合。ポータルは infra の置き場がサービス名と違うため、代わりに `infra/bin/**`、`infra/root/**` などを持つ |
+| `infra/<service>/**` | infra がある場合 |
 | `infra/tsconfig.json` | `infra/<service>` が継承している場合 |
 | `.github/actions/**` | 共有 composite action。変更が全ワークフローに効く |
 | `.github/scripts/**` | composite action が呼ぶスクリプト |

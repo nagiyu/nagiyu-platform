@@ -23,7 +23,6 @@
 services/          # アプリケーション
 ├── auth/                     # 認証サービス（core + web）
 ├── dev-sync/                 # prod → dev データ同期（batch）
-├── portal/                   # 技術メディアサイト（web）
 ```
 
 共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) と CDK の共通部品 (`@nagiyu/infra-common`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか、nagiyu/nagiyu-infra-common) にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版を使う。

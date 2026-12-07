@@ -34,8 +34,6 @@ DNS レコードは、自分のスタックが ALIAS で作る (環境によら�
 
 ホスト名の規則 (`getCloudFrontDomainName`) と、CloudFront の基底スタックが `cloudfrontConfig.domainName` を省略したときにこれで決めることは、[命名](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/naming.md)と [CloudFront](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/cloudfront.md)にある。
 
-このリポジトリで規則から外れるのは、`domainName` にルートドメインそのものを指定するポータルだけである。
-
 ### DNS レコードの作り方
 
 DNS レコードの作り方は 3 通りある。サービスの文書は、どれに当たるかだけを書く。
