@@ -3,7 +3,7 @@
 週次npm管理レポート Issue の本文を生成するスクリプト
 
 各チェックスクリプト（check-npm-audit.sh / check-npm-outdated.sh /
-check-duplicates.sh / check-version-inconsistency.sh）は「再実行で得られる
+check-duplicates.sh / check-version-inconsistency.sh / check-toolchain-range.mjs）は「再実行で得られる
 情報は載せない」方針のもと、markdown ではなく単一行JSON（事実のみ）を出力する。
 本スクリプトはそれらをBase64デコード・JSONパースしたうえでテンプレートに
 埋め込み、本文レイアウトを一元管理する。
@@ -13,6 +13,7 @@ check-duplicates.sh / check-version-inconsistency.sh）は「再実行で得ら�
   AUDIT - check-npm-audit.sh の出力（Base64エンコード済みJSON）
   DUPLICATES - check-duplicates.sh の出力（Base64エンコード済みJSON）
   INCONSISTENCY - check-version-inconsistency.sh の出力（Base64エンコード済みJSON）
+  TOOLCHAIN_RANGE - check-toolchain-range.mjs の出力（Base64エンコード済みJSON）
   NEXT_DATE - 次回チェック予定日
   CREATE_TIME - 作成日時
 """
@@ -108,12 +109,41 @@ def build_nagiyu_section(packages: list, failed: bool) -> str:
     return '\n## @nagiyu/* の更新\n\n' + '\n'.join(lines) + '\n'
 
 
+def build_toolchain_range_section(out_of_range: list, errors: list) -> str:
+    """`@nagiyu/toolchain` の範囲の外の新しい版の節を組み立てる。
+
+    該当も失敗も無ければセクションごと省略する。取得に失敗した道具があるときは、
+    見つかった分だけを出したうえで、失敗の内容を添える（件数の不完全さを隠さないため）。
+    """
+    if not out_of_range and not errors:
+        return ''
+
+    lines = []
+    for item in out_of_range:
+        lines.append(
+            f"- `{item.get('name')}`: 範囲 `{item.get('range')}` → latest {item.get('latest')}"
+        )
+    for message in errors:
+        lines.append(f'- {FAILED_CELL}: {message}')
+
+    return '\n## @nagiyu/toolchain の範囲の外の新しい版\n\n' + '\n'.join(lines) + '\n'
+
+
+def build_toolchain_range_summary(count: int, failed: bool) -> str:
+    return FAILED_CELL if failed else str(count)
+
+
 def count_cell(value: int, failed: bool) -> str:
     """取得に失敗したチェックの件数セルは 0 と区別できる表記にする。"""
     return FAILED_CELL if failed else str(value)
 
 
-def build_policy_line(critical: int, high: int, failed_sources: list) -> str:
+def build_policy_line(
+    critical: int,
+    high: int,
+    failed_sources: list,
+    toolchain_range_count: int = 0,
+) -> str:
     """対応方針の行を組み立てる。
 
     チェックが失敗しているときに「✅ 検出されていません」と出すと、取得失敗が
@@ -130,6 +160,13 @@ def build_policy_line(critical: int, high: int, failed_sources: list) -> str:
         lines.append('⚠️ Critical / High の脆弱性が検出されています。対応を推奨します。')
     elif not failed_sources:
         lines.append('✅ Critical / High の脆弱性は検出されていません。')
+    if toolchain_range_count > 0:
+        # 範囲を上げるかは人が決める。ここでは Issue を立てるところまでにする
+        lines.append(
+            '📌 `@nagiyu/toolchain` の範囲の外に新しい版が出ています。'
+            '範囲を上げる Issue を、ラベルを付けずに nagiyu-platform に起票してください。'
+            '同じ道具の Issue がもう開いていれば、立てません。'
+        )
     return '\n'.join(lines)
 
 
@@ -138,6 +175,7 @@ def main():
     outdated = decode_json_env('OUTDATED', {})
     duplicates = decode_json_env('DUPLICATES', {})
     inconsistency = decode_json_env('INCONSISTENCY', {})
+    toolchain_range = decode_json_env('TOOLCHAIN_RANGE', {})
 
     audit_failed = bool(audit.get('error', False))
     outdated_failed = bool(outdated.get('error', False))
@@ -146,6 +184,10 @@ def main():
         failed_sources.append('npm audit')
     if outdated_failed:
         failed_sources.append('npm outdated')
+    toolchain_range_failed = bool(toolchain_range.get('error', False))
+    if toolchain_range_failed:
+        failed_sources.append('@nagiyu/toolchain の範囲')
+    toolchain_out_of_range = toolchain_range.get('outOfRange', [])
 
     critical = audit.get('critical', 0)
     high = audit.get('high', 0)
@@ -199,7 +241,18 @@ def main():
         '{{NAGIYU_SECTION}}',
         build_nagiyu_section(outdated.get('nagiyuPackages', []), outdated_failed),
     )
-    result = result.replace('{{POLICY_LINE}}', build_policy_line(critical, high, failed_sources))
+    result = result.replace(
+        '{{TOOLCHAIN_RANGE_COUNT}}',
+        build_toolchain_range_summary(len(toolchain_out_of_range), toolchain_range_failed),
+    )
+    result = result.replace(
+        '{{TOOLCHAIN_RANGE_SECTION}}',
+        build_toolchain_range_section(toolchain_out_of_range, toolchain_range.get('errors', [])),
+    )
+    result = result.replace(
+        '{{POLICY_LINE}}',
+        build_policy_line(critical, high, failed_sources, len(toolchain_out_of_range)),
+    )
 
     # テンプレート自身の末尾の改行をそのまま保つ
     print(result, end='')
