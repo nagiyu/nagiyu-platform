@@ -61,11 +61,11 @@ tr:last-child td { border-bottom: none; }
 
 <section>
   <h2 class="issue">溜まった論点の解消</h2>
-  <!-- 議題 1 つの型。判断待ち、着手可能タイミングが来た Issue、ほかに頼んで待っているもの、閉じ損ねた Issue、窓口が立ち損ねている Issue を、この型で並べる -->
+  <!-- 議題 1 つの型。判断待ち、ほかに頼んで待っているもの、閉じ損ねた Issue、窓口が立ち損ねている Issue を、この型で並べる -->
   <div class="item">
     <div class="no">1</div>
     <h3><a href="https://github.com/nagiyu/REPO/issues/0">REPO#0</a> 何の話か</h3>
-    <p class="meta">種類 (判断待ち / 着手可能タイミングが来た / 頼んで待ち / 閉じ損ね / 窓口の立ち損ね) · <span class="since">YYYY-MM-DD</span> から</p>
+    <p class="meta">種類 (判断待ち / 頼んで待ち / 閉じ損ね / 窓口の立ち損ね) · <span class="since">YYYY-MM-DD</span> から</p>
     <ul>
       <li>A: 選択肢</li>
       <li>B: 選択肢</li>
@@ -119,9 +119,16 @@ tr:last-child td { border-bottom: none; }
 </section>
 
 <section>
+  <h2 class="other">流した Issue</h2>
+  <ul>
+    <li><a href="https://github.com/nagiyu/REPO/issues/0">REPO#0</a> vX.Y.Z。dev に資材が出る / 出ない / 分からない</li>
+  </ul>
+</section>
+
+<section>
   <h2 class="other">リポジトリごとの状況</h2>
   <div class="table-scroll"><table>
-    <thead><tr><th>リポジトリ</th><th>開いている PR</th><th>判断待ち</th><th>着手可能タイミングが来た Issue</th><th>対応中</th><th>リリースの条件</th><th>マイルストーンの無い Issue</th></tr></thead>
+    <thead><tr><th>リポジトリ</th><th>開いている PR</th><th>判断待ち</th><th>流した Issue</th><th>対応中</th><th>リリースの条件</th><th>マイルストーンの無い Issue</th></tr></thead>
     <tbody>
       <tr><td>REPO</td><td>なし</td><td>なし</td><td>なし</td><td>なし</td><td>vX.Y.Z を出せる / 止めているもの</td><td>N 件</td></tr>
     </tbody>
