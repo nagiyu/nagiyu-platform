@@ -13,7 +13,7 @@ nagiyu-platform の文書にも、外へ出したリポジトリの文書にも�
 
 1. **何を書くか**: 要件 (目的・ドメインモデル・ユースケース・機能要件・非機能要件)、仕様、規約のどれか
 2. **どこに置くか**: そのリポジトリの `docs/layout.json` の配置のどれか。nagiyu-platform では、`services/<service>/` にあるコードの文書は `docs/services/<service>/`、それ以外は `docs/platform/`
-3. **本文の型**: サービスの種別は雛形の同じ位置のファイルを写して使う。雛形は、サービスのリポジトリなら nagiyu-service-template の `docs/`、nagiyu-platform なら `docs/services/_template/`。platform にしかない種別は下の「雛形にない種別の型」
+3. **本文の型**: サービスの種別は雛形の同じ位置のファイルを写して使う。雛形は、サービスのリポジトリと基盤のリポジトリなら nagiyu-service-template の `docs/`、nagiyu-platform なら `docs/services/_template/`。platform にしかない種別は下の「雛形にない種別の型」
 
 一緒に変わるものを 1 つの文書にする。同じ内容をほかの文書に書かず、リンクする。
 
