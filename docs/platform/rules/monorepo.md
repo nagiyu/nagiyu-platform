@@ -1,7 +1,7 @@
 ---
 sources:
   - package.json
-sources_hash: c1d3245ab6220e37f7fd6fb078688a2a9c2b9f619d2c683ec6279b34dcb7cfd6
+sources_hash: 2e66df5ca0e73fe0cb80151c7358a0610928dd3fd4f1b996b9a0ee081dca9f9d
 ---
 
 # モノレポの構成の規約
@@ -17,7 +17,7 @@ npm workspaces によるモノレポの、ディレクトリ・パッケージ�
 | 場所 | 置くもの |
 |---|---|
 | `services/<service>/core`、`web`、`batch` | サービスのパッケージ |
-| `infra`、`infra/*` | CDK |
+| `infra/*` | CDK |
 | `docs-site` | docs の公開サイト |
 
 npm に出す `@nagiyu/toolchain` (`packages/toolchain/`) は、ワークスペースにしない。理由は [npm パッケージの管理の規約](packages.md) にある。
@@ -37,7 +37,6 @@ npm に出す `@nagiyu/toolchain` (`packages/toolchain/`) は、ワークスペ�
 | 場所 | パッケージ名 |
 |---|---|
 | `services/<service>/core`、`web`、`batch` | `@nagiyu/<service>-core`、`@nagiyu/<service>-web`、`@nagiyu/<service>-batch` |
-| `infra` | `@nagiyu/infra` |
 | `infra/<name>` | `@nagiyu/infra-<name>` |
 | `docs-site` | `@nagiyu/docs-site` |
 

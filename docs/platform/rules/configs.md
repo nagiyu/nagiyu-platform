@@ -1,9 +1,9 @@
 ---
 sources:
   - package.json
-  - services/portal/web/next.config.ts
+  - services/auth/web/next.config.ts
   - .prettierrc
-sources_hash: 3615d60bc72242584d907c32ec2f2d3b03edeba893ca11addadaae24334ac812
+sources_hash: a5ac742a2fa69794c623a60ce949cbd9dd04281f6a736f796624c61a8e20b15d
 ---
 
 # 設定ファイルの規約

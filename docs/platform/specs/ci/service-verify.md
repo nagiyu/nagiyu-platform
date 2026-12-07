@@ -6,7 +6,7 @@ sources:
   - .github/actions/report-verify-results/action.yml
   - .github/actions/report-verify-results/report.js
   - .github/actions/build-web-app/action.yml
-sources_hash: f600f5442fb98d01a54a98f73e720ec48a99b7279612f0d09a2a759d4933f62c
+sources_hash: 46d645159c5e05d110eb60b2dd8606caf7a39e2c1a0e784426ab1c269a076542
 ---
 
 # サービスの PR 検証

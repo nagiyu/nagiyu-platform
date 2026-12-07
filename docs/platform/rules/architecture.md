@@ -1,7 +1,7 @@
 ---
 sources:
   - package.json
-sources_hash: c1d3245ab6220e37f7fd6fb078688a2a9c2b9f619d2c683ec6279b34dcb7cfd6
+sources_hash: 2e66df5ca0e73fe0cb80151c7358a0610928dd3fd4f1b996b9a0ee081dca9f9d
 ---
 
 # アーキテクチャの規約
@@ -20,7 +20,7 @@ sources_hash: c1d3245ab6220e37f7fd6fb078688a2a9c2b9f619d2c683ec6279b34dcb7cfd6
 
 web と batch は同じ core を使う。core を分けておくと、画面と非同期の処理が同じロジックを共有でき、ロジックを UI なしでテストできる。
 
-web だけのサービス (portal) や batch だけのサービス (dev-sync) は、core を作らない。core を作るのは、web と batch が共有するもの、または UI から切り離してテストしたいロジックがあるときである。
+batch だけのサービスや web だけのサービスは、core を作らない。core を作るのは、web と batch が共有するもの、または UI から切り離してテストしたいロジックがあるときである。
 
 ### web の UI (`components/`、`app/`) とビジネスロジック (`lib/`) を分ける
 

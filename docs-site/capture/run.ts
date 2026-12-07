@@ -14,14 +14,12 @@ import { chromium } from '@playwright/test';
 import { assertUniqueImages, resolveDevices } from '../src/spec-screenshot';
 import { createScenarioContext } from './context';
 import { auth } from './auth';
-import { portal } from './portal';
 import type { CompanionProcess, ServiceCapture } from './types';
 
 const REPO_ROOT = resolve(__dirname, '../..');
 
 const SERVICES: Record<string, ServiceCapture> = {
   auth,
-  portal,
 };
 
 const MESSAGES = {

@@ -10,7 +10,6 @@
     "services/*/batch",
     "services/*/batch-*",
     "services/*/api",
-    "infra",
     "infra/*",
     "docs-site"
   ],

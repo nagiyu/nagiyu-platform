@@ -2,9 +2,7 @@
 sources:
   - infra/shared/lib/ecs-cluster-stack.ts
   - infra/shared/bin/shared.ts
-  - infra/root/ecs-cluster-stack.ts
-  - infra/bin/nagiyu-platform.ts
-sources_hash: cb3859a3f5e8eef54b882dd96661dd079f1f70e6eb7087f0273eaaab5db4344a
+sources_hash: 6922c03514368263805e2093217d8dc2f122718cdfb48208cae89f78414e3ce3
 ---
 
 # 共有 ECS クラスター
@@ -34,8 +32,6 @@ ECS で動くサービスが載る、環境ごとに 1 つの ECS クラスタ�
 ## 使っているサービス
 
 このリポジトリのサービスで、共有クラスターを取り込むものは無い。nagiyu/livetalk の Web が、このクラスターの上で動いている。
-
-Portal の prod は、共有ではなく専用のクラスター `nagiyu-root-cluster-{env}` を持つ (スタック `NagiyuRootCluster{Env}`、SSM は `/nagiyu/root/{env}/ecs/...`)。設定値は共有クラスターと同じ。Portal の dev は ECS を使わず、クラスターを持たない。
 
 ## 理由
 
