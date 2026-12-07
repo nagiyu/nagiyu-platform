@@ -5,9 +5,8 @@ sources:
   - infra/root/alb-stack.ts
   - infra/root/ecs-service-stack.ts
   - services/portal/web/Dockerfile
-  - .github/workflows/root-deploy.yml
   - services/portal/web/src/app/layout.tsx
-sources_hash: eb2f042d1589638a3497ae69858aff5b656a073b9f692c98611ad3c48857174f
+sources_hash: ba2a6cb4bcc84cfa34992efc7f6165dde63319b2ea3640b07561fe4b183e4fca
 ---
 
 # Web の実行環境
@@ -115,7 +114,7 @@ ALB とクラスターのスタックが書き、ECS サービスのスタック
 |---|---|---|
 | `NODE_ENV` | Node.js の実行モード | dev (Lambda): 環境名そのもの (`dev`)。prod (ECS): `production`。ECS のスタックは、環境が prod 以外なら `development` を入れる。イメージ自体は `production` を設定しており、Lambda と ECS の指定がそれを上書きする |
 | `PORT` | アプリが待ち受けるポート | イメージが `3000` を設定する。ECS は同じ値を明示する |
-| `NAGIYU_ENV` | デプロイ先の環境名 (`dev` / `prod`)。広告の出し分けに使う | ビルド時の Docker の build-arg。値は `.github/workflows/root-deploy.yml` が、デプロイ先の環境名を渡す。イメージの実行時の環境変数にも同じ値が残る |
+| `NAGIYU_ENV` | デプロイ先の環境名 (`dev` / `prod`)。広告の出し分けに使う | ビルド時の Docker の build-arg。値は nagiyu/nagiyu-portal のデプロイのワークフローが、デプロイ先の環境名を渡す。イメージの実行時の環境変数にも同じ値が残る |
 | `APP_VERSION` | フッターに出すバージョン | ビルド時の Docker の build-arg。値は `services/portal/web/package.json` の `version`。なければ `1.0.0` |
 | `NEXT_TELEMETRY_DISABLED` | Next.js のテレメトリの無効化 | イメージが `1` を設定する |
 

@@ -8,8 +8,7 @@ sources:
   - services/portal/web/src/app/sitemap.ts
   - services/portal/web/scripts/check-internal-links.mjs
   - services/portal/web/src/lib/linkChecker.ts
-  - .github/workflows/portal-verify.yml
-sources_hash: 561234a54bda919547bd2eb2570bf7a08166ca72c21c1e038b501fcfbd332160
+sources_hash: 9b427e2102f472033bfd5c0077b3b730243d1f1a42a5db6aa469048d030e3ee6
 ---
 
 # 記事が公開されるまで
@@ -58,9 +57,7 @@ flowchart TD
 
 - フロントマターの必須項目 (題名、公開日、タグなど) の欠けを検査する仕組みはない
 - 読み込めない記事を飛ばす仕組みもない。例外はそのままビルドの失敗になる
-- 記事とページの内部リンクの切れは、公開の前に CI が止める。`integration/**` と develop 向けのプルリクエストで、Portal に関わるパスが変わったときに、`.github/workflows/portal-verify.yml` の `internal-links` ジョブが、下の「手順」の内部リンクの検査を流す。切れが 1 件でもあると、ジョブが失敗する
-    - ジョブは、共通の CI イメージの上で、`npm ci` のあとに `npm run check:internal-links --workspace @nagiyu/portal-web` を流す
-    - 再利用ワークフローに含めず、Portal のワークフローに置く。サービス固有の検査のため
+- 記事とページの内部リンクの切れは、公開の前に CI が止める。下の「手順」の内部リンクの検査を、nagiyu/nagiyu-portal のワークフローが流す。nagiyu-platform には、この検査のワークフローを持たない
     - 検査するのは静的に書かれたリンクだけ。外部リンク (`https://` など) と、実行時にテンプレートリテラルで組み立てるリンクは検査しない
 
 ## つながり
