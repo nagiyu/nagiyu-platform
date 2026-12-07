@@ -7,7 +7,9 @@ sources_hash: 11d5f94ebaf88f7c034bd4019de60027ffacedbca8abff7ae00b1d0e18145e90
 
 # docs の書き方
 
-`docs/` の文書の分類・配置・frontmatter・理由の書き方の規約。配置と frontmatter は検査が強制する。
+`docs/` の文書の分類・配置・frontmatter・理由の書き方の規約。nagiyu-platform と、外へ出したリポジトリの両方に効く。配置・リンク・frontmatter は検査が強制する。
+
+文書・配置の定義・公開サイトは、リポジトリごとに分かれ、各リポジトリが自分の中に持つ。どのリポジトリの文書も、そのリポジトリの `docs/` と `docs/layout.json` だけで完結する。
 
 ## 分類と配置
 
@@ -18,6 +20,37 @@ sources_hash: 11d5f94ebaf88f7c034bd4019de60027ffacedbca8abff7ae00b1d0e18145e90
 | 要件 | 何を満たすべきか。やらないと決めたことと、その理由 | 常になし |
 | 仕様 | 今のコードがどう動くか、何がどこにあるか | あり。ただし正しい内容がリポジトリの外にあるものはなし |
 | 規約 | 守る規則と、その理由 | 設定で強制していればその設定ファイル。なければなし |
+
+### リポジトリの種類ごとの配置
+
+| 種類 | 配置 |
+|---|---|
+| サービス | 下の「サービス」の木 |
+| 共通のパッケージ、nagiyu-workflows | `docs/` の直下に `<name>.md` を平置きにする |
+| nagiyu-platform | 下の「nagiyu-platform」の木 |
+
+どの種類も、`docs/README.md` を公開サイトのホームに置く。共通のパッケージに種別の段を設けないのは、文書が少なく、段を分けても探しやすくならないためである。
+
+サービス:
+
+```
+docs/
+├── README.md             公開サイトのホーム
+├── requirements/
+│   ├── purpose.md        目的
+│   ├── domain-model.md   ドメインモデル
+│   ├── use-cases/        ユースケース
+│   ├── functional/       機能要件
+│   └── non-functional/   非機能要件
+├── specs/
+│   ├── screen/ api/ batch/ flow/ term/
+│   ├── deploy.md         デプロイ先
+│   ├── resource/         リソース
+│   └── data/             データ
+└── images/               画像
+```
+
+nagiyu-platform:
 
 ```
 docs/
@@ -43,17 +76,17 @@ docs/
     └── rules/                    規約
 ```
 
-正確な配置は `docs/layout.json` の `patterns` が定義する。文書をここに当たらない場所に置くと、検査が止まる。配置を 1 つの定義に集めるのは、公開サイトのサイドバーと検査が同じ定義を読み、食い違わないようにするためである。
+正確な配置は、各リポジトリの `docs/layout.json` の `patterns` が定義する。文書をここに当たらない場所に置くと、検査が止まる。配置を 1 つの定義に集めるのは、公開サイトのサイドバーと検査が同じ定義を読み、食い違わないようにするためである。`layout.json` の形は、どのリポジトリでも同じにする。外のリポジトリの検査が読む項目は、nagiyu-workflows の README の「docs-sources」にある。
 
 ## サービスと platform の線
 
-コードの置き場所で引く。`services/<name>/` にあるものは `docs/services/<name>/`、それ以外 (`infra/shared/`、`.github/`) は `docs/platform/` に置く。意味や規模で線を引くと、同じものが人によって別の場所に置かれ、探せなくなるためである。
+nagiyu-platform の中の線である。コードの置き場所で引く。`services/<name>/` にあるものは `docs/services/<name>/`、それ以外 (`infra/shared/`、`.github/`) は `docs/platform/` に置く。意味や規模で線を引くと、同じものが人によって別の場所に置かれ、探せなくなるためである。
 
 ## 分け方
 
 一緒に変わるものを 1 つの文書にする。同じ内容をほかの文書に書かず、リンクする。2 か所に書くと、片方だけが古くなる。
 
-README・目次・ドキュメント一覧は手で書かない。公開サイトのサイドバーが `docs/layout.json` から作る。手で書いた一覧は、文書を足すたびに直し漏れが出るためである。例外は `docs/README.md` の 1 本で、公開サイトのホームになる入口のページとして、リポジトリとサイトの説明と章の読み分けだけを書く。文書の一覧は書かない。
+README・目次・ドキュメント一覧は手で書かない。公開サイトのサイドバーが `docs/layout.json` から作る。手で書いた一覧は、文書を足すたびに直し漏れが出るためである。例外は各リポジトリの `docs/README.md` の 1 本で、公開サイトのホームになる入口のページとして、リポジトリとサイトの説明と章の読み分けだけを書く。文書の一覧は書かない。
 
 ## 種別と単位
 
@@ -93,7 +126,14 @@ README・目次・ドキュメント一覧は手で書かない。公開サイ�
 
 ## 本文の型
 
-見出しの型は、サービスの種別なら `docs/services/_template/` の同じ位置の雛形が定義する。雛形は必須の節と任意の節を区別している。platform にしかない種別 (規約・CI) の型は docs-write スキルにある。型をコードで強制しないのは、節の有無が内容によって正当に変わるためで、検査は本文の見出しを見ない。
+見出しの型は、サービスの種別なら雛形が定義する。雛形は必須の節と任意の節を区別している。
+
+| 書くリポジトリ | 雛形 |
+|---|---|
+| サービスのリポジトリ | nagiyu-service-template の `docs/` の同じ位置のファイル |
+| nagiyu-platform (auth・portal・dev-sync) | `docs/services/_template/` の同じ位置のファイル |
+
+サービスのリポジトリの雛形をテンプレートに置くのは、サービスのリポジトリがテンプレートから作られ、そこに配置の合った雛形が届くためである。2 つの雛形は、配置・出典の書き方・画面の撮影の仕組みが違う。platform にしかない種別 (規約・CI) の型は docs-write スキルにある。型をコードで強制しないのは、節の有無が内容によって正当に変わるためで、検査は本文の見出しを見ない。
 
 ## frontmatter
 
@@ -102,7 +142,7 @@ README・目次・ドキュメント一覧は手で書かない。公開サイ�
 | 項目 | 内容 |
 |---|---|
 | `sources` | 出典になるリポジトリ内のファイルのパス。なければ `[]` |
-| `sources_hash` | 出典があるときだけ書く。`docs-structure.mjs update` が計算して書き、手では書かない |
+| `sources_hash` | 出典があるときだけ書く。計算した値を書き、手で作らない。計算のしかたは「検査」にある |
 | `unimplemented` | 未実装のときだけ `true` を書く |
 
 - 出典は、その文書の挙動を決めるファイルだけにする。リポジトリルートからのパスで、ファイルだけを書く (glob は不可)。関係のないファイルを入れると、無関係な変更のたびに文書の確認が要るためである。
@@ -125,14 +165,25 @@ README・目次・ドキュメント一覧は手で書かない。公開サイ�
 
 ## 検査
 
-`node .github/workflows/scripts/docs-structure.mjs check` が次を確かめる。
+どのリポジトリでも、次を確かめる。
 
 | 検査 | 対象 |
 |---|---|
 | frontmatter に `sources` がある | 全文書 |
 | `sources` のファイルが存在し、ハッシュが一致する | 出典がある文書 |
-| 決めた配置のどこかに置かれている | 全文書 |
-| `unimplemented: true` がない | develop / master 向けの PR (`--forbid-unimplemented`) |
-| リンク切れと docs の外へのリンクがない (`python3 .github/workflows/scripts/check-doc-links.py`) | 全文書 |
+| `docs/layout.json` の配置のどこかに置かれている | 全文書 |
+| `unimplemented: true` がない | develop / master 向けの PR |
+| リンク切れと docs の外へのリンクがない | 全文書 |
+
+検査を動かすものと、`sources_hash` の計算のしかたは、リポジトリで分かれる。
+
+| | nagiyu-platform | 外のリポジトリ |
+|---|---|---|
+| 検査 | `node .github/workflows/scripts/docs-structure.mjs check` (develop / master 向けは `--forbid-unimplemented` を付ける) と `python3 .github/workflows/scripts/check-doc-links.py` | nagiyu-workflows の `docs-sources` の action を、PR の CI で呼ぶ |
+| `sources_hash` の計算 | `node .github/workflows/scripts/docs-structure.mjs update <path>` | `docs-sources` の PR のコメントに出る値か、nagiyu-workflows の README の「sources_hash の更新」の手元の計算 |
+
+公開サイトのビルドは、各リポジトリが自分の PR の CI で確かめる (nagiyu-platform では `docs-verify.yml`)。サイトの本体をリポジトリごとに持つので、ビルドの検査もそれに付ける。
+
+外のリポジトリの検査を nagiyu-workflows に置くのは、複数のリポジトリが同じ検査をリポジトリごとに写して持たないためである。ハッシュの計算は両者で同じなので、文書をリポジトリの間で移しても値はそのまま通る。
 
 本文の見出しが型に合っているかは検査しない。docs の外のファイルへはリンクを張らず、コード表記のパスで書く。docs だけを公開する先でリンクが壊れないようにするためである。

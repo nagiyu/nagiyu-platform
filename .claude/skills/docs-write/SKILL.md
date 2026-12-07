@@ -1,17 +1,19 @@
 ---
 name: docs-write
-description: docs/ 配下の文書を作成・更新する。docs を書く・直すとき、新規・大規模の対応で実装の前に要件と仕様を書くとき、変えたコードが文書の sources に含まれるとき、docs-structure の check が落ちたとき、新しい画面・API・バッチ・経路・リソースなどを足したときに使う。対象は docs/ 配下のみで、コード実装は行わない (仕様を書くときもコードは読むだけ)。
+description: docs/ 配下の文書を作成・更新する。docs を書く・直すとき、新規・大規模の対応で実装の前に要件と仕様を書くとき、変えたコードが文書の sources に含まれるとき、docs-structure の check や docs-sources の検査が落ちたとき、新しい画面・API・バッチ・経路・リソースなどを足したときに使う。対象は docs/ 配下のみで、コード実装は行わない (仕様を書くときもコードは読むだけ)。
 ---
 
 # docs/ の書き方
 
 分類・配置・frontmatter・理由の書き方は [docs の書き方](../../../docs/platform/rules/docs.md) を正とする。ここには手順と、雛形にない種別の本文の型だけを置く。
 
+nagiyu-platform の文書にも、外へ出したリポジトリの文書にも使う。手順のうち、リポジトリで分かれるのはハッシュの計算と確かめ方だけで、[docs の書き方](../../../docs/platform/rules/docs.md) の「検査」の表による。
+
 ## 書く前に決めること
 
 1. **何を書くか**: 要件 (目的・ドメインモデル・ユースケース・機能要件・非機能要件)、仕様、規約のどれか
-2. **どこに置くか**: `docs/layout.json` の配置のどれか。`services/<service>/` にあるコードの文書は `docs/services/<service>/`、それ以外は `docs/platform/`
-3. **本文の型**: サービスの種別は `docs/services/_template/` の同じ位置のファイルを写して使う。platform にしかない種別は下の「雛形にない種別の型」
+2. **どこに置くか**: そのリポジトリの `docs/layout.json` の配置のどれか。nagiyu-platform では、`services/<service>/` にあるコードの文書は `docs/services/<service>/`、それ以外は `docs/platform/`
+3. **本文の型**: サービスの種別は雛形の同じ位置のファイルを写して使う。雛形は、サービスのリポジトリなら nagiyu-service-template の `docs/`、nagiyu-platform なら `docs/services/_template/`。platform にしかない種別は下の「雛形にない種別の型」
 
 一緒に変わるものを 1 つの文書にする。同じ内容をほかの文書に書かず、リンクする。
 
@@ -26,8 +28,8 @@ description: docs/ 配下の文書を作成・更新する。docs を書く・�
 1. **コードを読む**: 今の挙動はコードから取る。既存の文書とコードが食い違ったら、コードを正とし、食い違いを PR で報告する
 2. **型に沿って書く**: 雛形の見出しに従う。最後に任意の「理由」「手順」の節を置ける。必要なものだけ書く
 3. **sources を決める**: その文書の挙動を決めるファイルだけを、リポジトリルートからのパスで列挙する (glob は不可)。挙動に関係しないファイルを入れると、無関係な変更で確認が要る
-4. **ハッシュを計算する**: `node .github/workflows/scripts/docs-structure.mjs update <path>`
-5. **確かめる**: `node .github/workflows/scripts/docs-structure.mjs check` と `python3 .github/workflows/scripts/check-doc-links.py`
+4. **ハッシュを計算する**: docs の書き方の「検査」の表の `sources_hash` の計算
+5. **確かめる**: docs の書き方の「検査」の表の検査
 
 ### 実装の前に書く仕様
 
@@ -35,14 +37,14 @@ description: docs/ 配下の文書を作成・更新する。docs を書く・�
 - integration ブランチの上で進め、実装とともに `sources` を埋め、`unimplemented` を消す
 - develop / master 向けの PR では、未実装の文書があると CI が落ちる
 
-## 出典が変わった文書を直す (check が落ちたとき)
+## 出典が変わった文書を直す (検査が落ちたとき)
 
-**ハッシュだけを更新しない。** `update` は本文が正しいかを確かめない。通すためだけに更新すると、文書が嘘をつく。
+**ハッシュだけを更新しない。** ハッシュの計算は本文が正しいかを確かめない。通すためだけに更新すると、文書が嘘をつく。
 
-1. `check` が示した文書の `sources` を読み、今のコードの挙動を確かめる (変えたファイルの差分から読み始めてよい)
+1. 検査が示した文書の `sources` を読み、今のコードの挙動を確かめる (変えたファイルの差分から読み始めてよい)
 2. 本文を 1 行ずつ今のコードと突き合わせる。数値・条件・順序・失敗時の扱いが、いまも合っているか
 3. 食い違いがあれば本文を直す。食い違いがなければ本文はそのままにする
-4. そのうえで `update` を実行する
+4. そのうえでハッシュを計算して書く
 
 ## 書き方の要点
 
@@ -106,10 +108,10 @@ npm run capture:specs -w @nagiyu/docs-site -- auth --screen users   # 1 画面�
 ## 品質チェック
 
 - [ ] `docs/` 配下のみを変更している
-- [ ] `docs/layout.json` の配置に置いた
+- [ ] そのリポジトリの `docs/layout.json` の配置に置いた
 - [ ] 本文の数値・条件・順序を、`sources` のコードと突き合わせた
 - [ ] `sources` が実在するファイルだけで、挙動に関係するものに絞れている
 - [ ] 同じ内容をほかの文書に書いていない
 - [ ] 経緯や置き換えられた決定を書いていない
-- [ ] `docs-structure.mjs check` と `check-doc-links.py` が通る
+- [ ] docs の書き方の「検査」の表の検査が通る
 - [ ] 表記規約に従い、Issue / PR 番号・Phase 名を書いていない
