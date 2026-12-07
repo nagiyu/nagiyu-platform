@@ -13,7 +13,7 @@ sources:
   - infra/shared/lib/route53-stack.ts
   - infra/shared/lib/reports-hosting-stack.ts
   - .github/workflows/shared-deploy.yml
-sources_hash: 369386dd9f531bc46438c0f00c9dded5b524638a926c719c8029a824a4516995
+sources_hash: 95b01e45a896c30bad6bbcb31f99d4123a76502591355fd4b27f78c61a626a42
 ---
 
 # shared のデプロイ先

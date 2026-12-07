@@ -76,7 +76,7 @@ describe('getClaudeInvokableFunctionNames', () => {
     expect(getClaudeInvokableFunctionNames('dev')).toEqual(CLAUDE_INVOKABLE_FUNCTION_NAMES_DEV);
   });
 
-  it('dev スコープの許可対象は合意済みの 8 本に限る（意図しない拡張を検出する）', () => {
+  it('dev スコープの許可対象は合意済みの 10 本に限る（意図しない拡張を検出する）', () => {
     expect(getClaudeInvokableFunctionNames('dev')).toEqual([
       'nagiyu-stock-tracker-batch-daily-dev',
       'nagiyu-stock-tracker-batch-temporary-alert-expiry-dev',
@@ -86,6 +86,8 @@ describe('getClaudeInvokableFunctionNames', () => {
       'nagiyu-livetalk-batch-acquire-dev',
       'nagiyu-livetalk-batch-consolidate-dev',
       'nagiyu-dev-sync-dev',
+      'nagiyu-stock-tracker-dev-sync-dev',
+      'nagiyu-niconico-mylist-assistant-dev-sync-dev',
     ]);
   });
 

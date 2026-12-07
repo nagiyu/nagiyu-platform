@@ -5,7 +5,7 @@ sources:
   - infra/shared/bin/shared.ts
   - .github/workflows/shared-deploy.yml
   - .github/workflows/reusable-e2e.yml
-sources_hash: fc39c0fbd6de133c57bbafcad8a233d072d3482663fefc2823f1496874e482f7
+sources_hash: 5aa6263df9f075b40377282147aacc0f3867c7834ef4e1663d307f10af91eb5c
 ---
 
 # GitHub Actions のロール

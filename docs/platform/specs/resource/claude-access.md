@@ -5,7 +5,7 @@ sources:
   - infra/shared/lib/stack-plan.ts
   - infra/shared/lib/account-scope.ts
   - infra/shared/bin/shared.ts
-sources_hash: f142494611e30a4bc73453548aaf71630436a02ab5fa3cfe2cedbbe4d5dcc463
+sources_hash: d8798b703c32578d0b637d5bc5d37b917c206051496a68431f75ca3543ab1275
 ---
 
 # Claude の AWS アクセス
@@ -73,6 +73,8 @@ DynamoDB の読み取りが KMS で暗号化されたテーブルに通るよう
 | `nagiyu-livetalk-batch-acquire-dev` |
 | `nagiyu-livetalk-batch-consolidate-dev` |
 | `nagiyu-dev-sync-dev` |
+| `nagiyu-stock-tracker-dev-sync-dev` |
+| `nagiyu-niconico-mylist-assistant-dev-sync-dev` |
 
 関数は `infra/shared/lib/stack-plan.ts` の `CLAUDE_INVOKABLE_FUNCTION_NAMES_DEV` で決まり、ワイルドカードは使わない。
 
@@ -87,7 +89,7 @@ DynamoDB の読み取りが KMS で暗号化されたテーブルに通るよう
 
 - 手で実行する場面があるスケジュール起動のバッチに絞る。Web 系の関数や、画面の操作から呼ばれるハンドラは含めない。
 - 外部への送信 (Web Push など) を伴う関数は含めない。
-- `nagiyu-dev-sync-dev` は、dev に過去のデータを埋め直す場面があるので含める。読める prod のテーブルは複製元に限られ、いずれも prod の閲覧で元から読めるので、閲覧できる範囲は広がらない。書き込みも複製先の dev のテーブルに限る。
+- dev-sync (`nagiyu-dev-sync-dev` と、各サービスのリポジトリが持つ `nagiyu-stock-tracker-dev-sync-dev`、`nagiyu-niconico-mylist-assistant-dev-sync-dev`) は、dev に過去のデータを埋め直す場面があるので含める。読める prod のテーブルはそれぞれの複製元に限られ、いずれも prod の閲覧で元から読めるので、閲覧できる範囲は広がらない。書き込みも複製先の dev のテーブルに限る。
 - OpenAI など有料の API を使う関数でも、改修の対象の中核のバッチ (`nagiyu-livetalk-batch-acquire-dev`、`nagiyu-livetalk-batch-consolidate-dev`) は、検証のために含める。
 
 ## 呼び方と AccessDenied
