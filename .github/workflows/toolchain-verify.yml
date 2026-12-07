@@ -15,6 +15,8 @@ on:
       - '.node-version'
       - '.github/workflows/scripts/toolchain-peer-min.mjs'
       - '.github/workflows/scripts/tests/toolchain-peer-min.test.mjs'
+      - '.github/workflows/scripts/check-toolchain-range.mjs'
+      - '.github/workflows/scripts/tests/check-toolchain-range.test.mjs'
       - '.github/workflows/scripts/check-toolchain-version.mjs'
       - '.github/workflows/scripts/tests/check-toolchain-version.test.mjs'
       - '.github/workflows/scripts/check-ci-image-toolchain.mjs'
@@ -43,6 +45,10 @@ jobs:
 
       - name: スクリプトのテスト
         run: node --test .github/workflows/scripts/tests/toolchain-peer-min.test.mjs
+
+      # 範囲の読み方は下限を求めるスクリプトに頼るため、そちらを変えたときも同じ PR で確かめる
+      - name: 範囲の外を見つけるスクリプトのテスト
+        run: node --test .github/workflows/scripts/tests/check-toolchain-range.test.mjs
 
   version-check:
     name: 版の上げ忘れと lock の検査

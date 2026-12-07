@@ -12,9 +12,10 @@
 | 脆弱性 Moderate | {{MODERATE}} |
 | 脆弱性 Low | {{LOW}} |
 | 更新可能パッケージ | {{OUTDATED_SUMMARY}} |
+| `@nagiyu/toolchain` の範囲の外の新しい版 | {{TOOLCHAIN_RANGE_COUNT}} |
 | バージョン不整合 | {{INCONSISTENCY_COUNT}} |
 | 重複 devDependencies | {{DUPLICATES_COUNT}} |
-{{DETECTION_TARGETS_SECTION}}{{NAGIYU_SECTION}}
+{{DETECTION_TARGETS_SECTION}}{{NAGIYU_SECTION}}{{TOOLCHAIN_RANGE_SECTION}}
 ## 対応方針
 
 {{POLICY_LINE}}

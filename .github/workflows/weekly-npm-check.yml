@@ -97,6 +97,15 @@ jobs:
           ENCODED=$(base64 -w 0 "$OUTPUT_FILE")
           echo "inconsistency=$ENCODED" >> "$GITHUB_OUTPUT"
 
+      - name: Check toolchain range
+        id: toolchain_range
+        run: |
+          OUTPUT_FILE=$(mktemp)
+          node .github/workflows/scripts/check-toolchain-range.mjs > "$OUTPUT_FILE"
+          # Base64エンコードして安全に保存
+          ENCODED=$(base64 -w 0 "$OUTPUT_FILE")
+          echo "toolchain_range=$ENCODED" >> "$GITHUB_OUTPUT"
+
       - name: Prepare issue body
         id: issue_body
         env:
@@ -104,6 +113,7 @@ jobs:
           AUDIT: ${{ steps.audit.outputs.audit }}
           DUPLICATES: ${{ steps.duplicates.outputs.duplicates }}
           INCONSISTENCY: ${{ steps.inconsistency.outputs.inconsistency }}
+          TOOLCHAIN_RANGE: ${{ steps.toolchain_range.outputs.toolchain_range }}
           NEXT_DATE: ${{ steps.next_check.outputs.next_date }}
         run: |
           CREATE_TIME=$(TZ=Asia/Tokyo date +"%Y-%m-%d %H:%M JST")
@@ -113,6 +123,7 @@ jobs:
           echo "body_file=${RUNNER_TEMP}/issue_body.md" >> "$GITHUB_OUTPUT"
 
       - name: Create npm management issue
+        id: create_issue
         uses: ./.github/actions/create-issue
         with:
           title: ${{ steps.week_info.outputs.title }}
@@ -121,3 +132,15 @@ jobs:
           summary-heading: '✅ 週次npm管理レポート Issue を作成しました'
           summary-extra: |
             **次回チェック予定**: ${{ steps.next_check.outputs.next_date }}
+
+      # claude はほかのラベルと別の操作で、最後に 1 つだけ付ける。
+      # ラベル付きのイベントはラベル 1 つにつき 1 回飛び、トリガーのフィルターは Issue に付いている
+      # ラベル全体を見るため、一緒に付けると窓口が複数立つ
+      - name: Add claude label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ steps.create_issue.outputs.issue_number }}
+        run: |
+          gh label create claude --description "Claude の窓口を立てる" --color 5319e7 || true
+          gh issue edit "$ISSUE_NUMBER" --add-label claude

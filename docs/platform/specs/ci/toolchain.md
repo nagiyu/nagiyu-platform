@@ -3,11 +3,12 @@ sources:
   - packages/toolchain/package.json
   - .github/workflows/toolchain-verify.yml
   - .github/workflows/scripts/toolchain-peer-min.mjs
+  - .github/workflows/scripts/check-toolchain-range.mjs
   - .github/workflows/scripts/check-toolchain-version.mjs
   - .github/workflows/scripts/check-ci-image-toolchain.mjs
   - .github/workflows/toolchain-publish.yml
   - packages/toolchain/tests/fixture/.npmrc
-sources_hash: 2c9deb83837870563d3fe5685cf65a48644e04e7d86bc38ca9357212cdbd0a81
+sources_hash: 5c2ba7ee9b39133fa76bff4c986df5f83779870e33a36a37f6efd2c45f38faaf
 ---
 
 # 道具の版のパッケージの検証と公開
@@ -36,7 +37,7 @@ sources_hash: 2c9deb83837870563d3fe5685cf65a48644e04e7d86bc38ca9357212cdbd0a81
 
 | きっかけ | 条件 |
 |---|---|
-| `pull_request` (検証) | 向き先が `develop`、`master`、`integration/**`。変更が `packages/toolchain/**`、`.node-version`、`.github/ci-image/Dockerfile`、下限を求めるスクリプト・版の検査のスクリプト・イメージとの一致の検査のスクリプトとそれぞれのテスト、検証のワークフローのいずれかにある |
+| `pull_request` (検証) | 向き先が `develop`、`master`、`integration/**`。変更が `packages/toolchain/**`、`.node-version`、`.github/ci-image/Dockerfile`、下限を求めるスクリプト・範囲の外を見つけるスクリプト・版の検査のスクリプト・イメージとの一致の検査のスクリプトとそれぞれのテスト、検証のワークフローのいずれかにある |
 | `push` (公開) | `develop` への push。変更が `packages/toolchain/package.json`、`packages/toolchain/package-lock.json`、公開のワークフローのいずれかにある |
 | `workflow_dispatch` (公開) | 手で動かす。失敗したときの出し直しに使う。`develop` 以外で動かすと、ジョブを飛ばして何も出さない |
 
@@ -57,7 +58,7 @@ flowchart TD
 
 | ジョブ | 内容 |
 |---|---|
-| `script-test` | `node --test .github/workflows/scripts/tests/toolchain-peer-min.test.mjs` で、下限を求めるスクリプトのテストを通す |
+| `script-test` | `node --test` で、下限を求めるスクリプト (`toolchain-peer-min.test.mjs`) と、範囲の外の新しい版を見つけるスクリプト (`check-toolchain-range.test.mjs`) のテストを通す。後者は週次の npm チェックが使い、範囲の読み方を下限を求めるスクリプトと共有する |
 | `version-check` | 版の検査のスクリプトのテストを通し、`node .github/workflows/scripts/check-toolchain-version.mjs` で、向き先のコミット (`pull_request.base.sha`) と比べて版を上げ忘れていないかを確かめる。続けて `packages/toolchain/` で `npm ci --ignore-scripts` を動かし、lock と `package.json` が食い違っていないかを確かめる |
 | `ci-image-check` | イメージとの一致の検査のスクリプトのテストを通し、`node .github/workflows/scripts/check-ci-image-toolchain.mjs` で、CI の共通のイメージの Node と Playwright の版が `@nagiyu/toolchain` とそろっているかを確かめる |
 | `verify` | matrix の `latest` と `min` の 2 通りで、確かめ用のプロジェクト (`packages/toolchain/tests/fixture/`) にパッケージを入れ、入った版を `npm ls --depth=1` で出してから、`tsc --noEmit`・`eslint .`・`prettier --check .`・`jest`・`ts-node scripts/run.ts` を順に動かす。片方が落ちても、もう片方は最後まで動かす |
