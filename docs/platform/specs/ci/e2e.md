@@ -67,7 +67,7 @@ sources_hash: 860c1e98c9ec70cc01121b6942bba56fe0f332cb8cc7619ff8aa9c1014bfeda4
 
 ### HTML レポートの S3 へのアップロード
 
-PR 用のロール (`vars.AWS_PR_ROLE_ARN`、リージョン `us-east-1`) を引き受け、`<web-dir>/playwright-report/` を次の場所へ `aws s3 sync --delete` で同期する。ロールは[GitHub Actions のロール](../resource/github-actions-oidc.md)にある。
+PR 用のロール (`vars.AWS_PR_ROLE_ARN`、リージョン `us-east-1`) を引き受け、`<web-dir>/playwright-report/` を次の場所へ `aws s3 sync --delete` で同期する。ロールは[GitHub Actions のロール](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/github-actions-oidc.md)にある。
 
 | 項目 | 内容 |
 |---|---|
@@ -77,7 +77,7 @@ PR 用のロール (`vars.AWS_PR_ROLE_ARN`、リージョン `us-east-1`) を引
 
 公開 URL のベースは、PR コメントを作る側 (`report-verify-results`) が変数 `E2E_REPORTS_BASE_URL` で決める。無ければ `https://reports.nagiyu.com` (prod の URL) になる。
 
-アップロードに使う PR ロールは dev のアカウントに入るため、2 つの変数 (`E2E_REPORTS_BUCKET`、`E2E_REPORTS_BASE_URL`) は、dev のバケットとホスト名を指している必要がある。既定値 (prod の名前) では、バケットに書き込めない。値は、GitHub の Settings → Secrets and variables → Actions → Variables で見る。バケットそのもの (3 日で消える、公開) は[E2E レポートの置き場所](../resource/e2e-reports.md)にある。
+アップロードに使う PR ロールは dev のアカウントに入るため、2 つの変数 (`E2E_REPORTS_BUCKET`、`E2E_REPORTS_BASE_URL`) は、dev のバケットとホスト名を指している必要がある。既定値 (prod の名前) では、バケットに書き込めない。値は、GitHub の Settings → Secrets and variables → Actions → Variables で見る。バケットそのもの (3 日で消える、公開) は[E2E レポートの置き場所](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/e2e-reports.md)にある。
 
 ## 失敗したとき
 

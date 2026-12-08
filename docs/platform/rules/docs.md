@@ -2,7 +2,7 @@
 sources:
   - docs/layout.json
   - .github/workflows/scripts/docs-structure.mjs
-sources_hash: 11d5f94ebaf88f7c034bd4019de60027ffacedbca8abff7ae00b1d0e18145e90
+sources_hash: 7ce1a7b7fdc53a2a66f1301486d237500509acc0ad35530d7c5b1000122c8673
 ---
 
 # docs の書き方
@@ -85,8 +85,7 @@ docs/
 │           └── data/             データ
 └── platform/
     ├── specs/
-    │   ├── ci/  term/
-    │   └── deploy.md  resource/  data/      shared のインフラ
+    │   └── ci/
     └── rules/                    規約
 ```
 
@@ -94,7 +93,7 @@ docs/
 
 ## サービスと platform の線
 
-nagiyu-platform の中の線である。コードの置き場所で引く。`services/<name>/` にあるものは `docs/services/<name>/`、それ以外 (`infra/shared/`、`.github/`) は `docs/platform/` に置く。意味や規模で線を引くと、同じものが人によって別の場所に置かれ、探せなくなるためである。
+nagiyu-platform の中の線である。コードの置き場所で引く。`services/<name>/` にあるものは `docs/services/<name>/`、それ以外 (`.github/` など) は `docs/platform/` に置く。意味や規模で線を引くと、同じものが人によって別の場所に置かれ、探せなくなるためである。
 
 ## 分け方
 
@@ -125,7 +124,7 @@ README・目次・ドキュメント一覧は手で書かない。公開サイ�
 | バッチ | 1 つにつき 1 本 | 起点、処理、失敗したとき |
 | 経路 | 流れ 1 つにつき 1 本 | 通知経路など、サービスをまたぐ流れ |
 | 用語 | 1 つにつき 1 本 | 定義と説明 |
-| デプロイ先 | 各サービスと shared に 1 本 | ホスト名、スタックの一覧、デプロイの流れ |
+| デプロイ先 | 各サービスに 1 本 | ホスト名、スタックの一覧、デプロイの流れ |
 | リソース | 役割 1 つにつき 1 本 | リソースの名前、設定値、環境変数、権限 |
 | データ | テーブル 1 つにつき 1 本 | テーブル、キー設計、項目 |
 | CI (platform) | 一緒に変わるワークフロー・composite action・イメージの群 1 つにつき 1 本 | 検証、デプロイ、定期の起票、CI 共通イメージ、共通の action の挙動 |

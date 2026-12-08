@@ -10,7 +10,7 @@ sources: []
 
 ### サービス・infra ごとに専用の検証ワークフローを作り、ファイル名を `{target}-verify.yml` にする
 
-例: `infra-shared-verify.yml`、`docs-verify.yml`。PR のチェックとコメントを対象ごとに分けて見せるためである。1 本にまとめると、どの対象が落ちたかが見えず、無関係な対象の検査を待たされる。
+例: `docs-verify.yml`、`node-version-verify.yml`。PR のチェックとコメントを対象ごとに分けて見せるためである。1 本にまとめると、どの対象が落ちたかが見えず、無関係な対象の検査を待たされる。
 
 ### Fast と Full は 1 本の verify の中で、向き先のブランチで出し分ける
 
@@ -38,7 +38,7 @@ lint・format・ユニットテスト・カバレッジ・契約テストは `re
 - `needs` に全ジョブを並べる。結果を渡すためではなく、全ジョブの終了を待つため。
 - `permissions` に `actions: read` を付ける。action が同じ試行のジョブ一覧を API で読むため。
 
-PR コメントで報告する verify に適用する。報告するのは、サービスの verify、`infra-shared-verify.yml`、`all-verify.yml` である。ほかの verify (`docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`workflow-paths-verify.yml`) は報告しない。
+PR コメントで報告する verify に適用する。報告するのは、サービスの verify、`all-verify.yml` である。ほかの verify (`docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`workflow-paths-verify.yml`) は報告しない。
 
 ## トリガーと paths
 
@@ -113,7 +113,6 @@ paths から漏れた変更では、検証が走らないだけで CI は赤く�
 
 | ワークフロー | 持たないもの |
 |---|---|
-| `shared-deploy.yml` | `setup-cdk`、`setup-environment`、`setup-node` 以外の composite action (infra だけをデプロイする) |
 | `docs-pages-deploy.yml` | `package.json`、`package-lock.json`、`.github/actions` 配下すべて (`docs/**` と `docs-site/**` を持つ) |
 
 ブランチと環境にも例外がある。

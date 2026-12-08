@@ -27,8 +27,8 @@ sources_hash: 9b581135b9c5351ff4e87d856810d41d4d4b578186abf872962e788be26fa55e
 
 - verify は、`build-docker-image` でビルドが通ることだけを確かめる。ECR には何も置かない。
 - deploy は、`push-ecr-image` でビルドし、そのまま push する。`push-ecr-image` は中で `build-docker-image` を呼ぶため、verify と deploy は同じ action でビルドする。
-- ECR リポジトリの作り方と環境の切り替えは[shared のデプロイ先](../deploy.md)にある。サービスごとのデプロイの流れは各サービスの `docs/services/<service>/specs/deploy.md` にある。
-- ビルドとデプロイに必要な IAM の権限は[デプロイの権限](../resource/deploy-policies.md)にある。
+- ECR リポジトリの作り方と環境の切り替えは[shared のデプロイ先](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/deploy.md)にある。サービスごとのデプロイの流れは各サービスの `docs/services/<service>/specs/deploy.md` にある。
+- ビルドとデプロイに必要な IAM の権限は[デプロイの権限](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/deploy-policies.md)にある。
 
 ## 処理
 

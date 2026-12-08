@@ -48,8 +48,6 @@ nagiyu-platform の中では、lint・テスト・型・ビルドなど、複数
 
 特定のワークスペースだけが使うパッケージは、そのワークスペースの `package.json` に置く。
 
-ルートにあるものを、ワークスペースが同じ版で重ねて宣言している場合がある。infra の各ワークスペースが `aws-cdk-lib` を (`infra/shared` 以外は `constructs` も) 宣言しているのがその例である。
-
 ## overrides
 
 ### `overrides` はルートの `package.json` にだけ書く

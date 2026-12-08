@@ -13,7 +13,7 @@ sources: []
 | 種類 | 当たるもの | 知っていてよいもの | 知ってはいけないもの |
 |---|---|---|---|
 | 統括 | nagiyu-platform | 全部 | なし |
-| 基盤 | サービスが乗る共通の資材 (VPC、Route53 のゾーン、証明書、共通の ECS のクラスター、OIDC のプロバイダ、アカウントの CDK の bootstrap など)。今は nagiyu-platform の `infra/shared` にある | 使う部品の、公開された版 | サービス |
+| 基盤 | サービスが乗る共通の資材 (VPC、Route53 のゾーン、証明書、共通の ECS のクラスター、OIDC のプロバイダ、アカウントの CDK の bootstrap など)。nagiyu/nagiyu-shared-infra にある | 使う部品の、公開された版 | サービス |
 | 部品 | 共通のパッケージ (`@nagiyu/*` の各リポジトリ)、nagiyu-workflows | ほかの部品の、公開された版、nagiyu-platform の決まり (道具の版を決める `@nagiyu/toolchain` を含む) | サービスと、nagiyu-platform の決まり以外のもの |
 | サービス | 各サービスのリポジトリ | 使う部品の版、nagiyu-platform の決まり、基盤との約束 (資材の名前、SSM のパラメータ、アカウントが bootstrap 済みであることなど) | ほかのサービスの中身 |
 | テンプレート | nagiyu-template、nagiyu-package-template、nagiyu-service-template | コピーされる中身と、コピーした先 | なし |
@@ -28,7 +28,7 @@ sources: []
 
 ### 統括と基盤は分ける
 
-統括はサービスを知る側、基盤はサービスに知られる側で、向きが逆になる。基盤は、今は nagiyu-platform に同居しているが、別のリポジトリへ出す。
+統括はサービスを知る側、基盤はサービスに知られる側で、向きが逆になる。基盤は別のリポジトリ (nagiyu/nagiyu-shared-infra) に置き、nagiyu-platform には置かない。
 
 ### アカウントに 1 つしか無いもの (CDK の bootstrap、OIDC のプロバイダ) は、基盤が持つ
 
