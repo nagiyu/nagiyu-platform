@@ -30,16 +30,16 @@ test('splitList は空白・改行区切りを配列にし、空要素を除く'
 });
 
 test('normalizeDir は ./ と末尾のスラッシュを取り除く', () => {
-  assert.equal(normalizeDir('./services/auth/'), 'services/auth');
-  assert.equal(normalizeDir('services\\auth'), 'services/auth');
+  assert.equal(normalizeDir('./services/app/'), 'services/app');
+  assert.equal(normalizeDir('services\\app'), 'services/app');
 });
 
 test('isTargetLocation は一致と配下だけを対象にし、前方一致だけの別ディレクトリは対象にしない', () => {
-  const dirs = ['services/auth'];
-  assert.equal(isTargetLocation('services/auth', dirs), true);
-  assert.equal(isTargetLocation('services/auth/core', dirs), true);
-  assert.equal(isTargetLocation('services/auth-tools/core', dirs), false);
-  assert.equal(isTargetLocation('infra/auth', dirs), false);
+  const dirs = ['services/app'];
+  assert.equal(isTargetLocation('services/app', dirs), true);
+  assert.equal(isTargetLocation('services/app/core', dirs), true);
+  assert.equal(isTargetLocation('services/app-tools/core', dirs), false);
+  assert.equal(isTargetLocation('infra/app', dirs), false);
 });
 
 test('buildWorkspaceEntry はスクリプトの有無だけで各検査の要否を決める', () => {
@@ -172,8 +172,8 @@ const NESTED_CANDIDATES = [
   { name: '@nagiyu/infra-nested', location: 'infra/nested', scripts: ALL_SCRIPTS },
   { name: '@nagiyu/svc', location: 'services/svc', scripts: ALL_SCRIPTS },
   { name: '@nagiyu/svc-extra', location: 'services/svc/extra', scripts: ALL_SCRIPTS },
-  { name: '@nagiyu/auth-core', location: 'services/auth/core', scripts: ALL_SCRIPTS },
-  { name: '@nagiyu/auth-web', location: 'services/auth/web', scripts: ALL_SCRIPTS },
+  { name: '@nagiyu/app-core', location: 'services/app/core', scripts: ALL_SCRIPTS },
+  { name: '@nagiyu/app-web', location: 'services/app/web', scripts: ALL_SCRIPTS },
 ];
 
 test('isTargetLocation はワークスペースそのものを指したディレクトリの配下を拾わない', () => {
@@ -185,8 +185,8 @@ test('isTargetLocation はワークスペースそのものを指したディレ
 
 test('isTargetLocation はワークスペースではないディレクトリの配下を拾う', () => {
   const locations = new Set(NESTED_CANDIDATES.map((candidate) => candidate.location));
-  assert.equal(isTargetLocation('services/auth/core', ['services/auth'], locations), true);
-  assert.equal(isTargetLocation('services/auth/web', ['services/auth'], locations), true);
+  assert.equal(isTargetLocation('services/app/core', ['services/app'], locations), true);
+  assert.equal(isTargetLocation('services/app/web', ['services/app'], locations), true);
   assert.equal(isTargetLocation('infra/nested', ['infra/nested'], locations), true);
 });
 
@@ -197,7 +197,7 @@ test('deriveOutputs はワークスペースを指した dirs でそのワーク
     );
   assert.deepEqual(names('services/svc'), ['@nagiyu/svc']);
   assert.deepEqual(names('infra/nested'), ['@nagiyu/infra-nested']);
-  assert.deepEqual(names('services/auth'), ['@nagiyu/auth-core', '@nagiyu/auth-web']);
+  assert.deepEqual(names('services/app'), ['@nagiyu/app-core', '@nagiyu/app-web']);
 });
 
 const INFRA_CANDIDATES = [

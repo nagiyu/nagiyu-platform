@@ -57,7 +57,7 @@ function normalizeDir(dir) {
 
 /**
  * ワークスペースの location が、指定ディレクトリのいずれかと一致するか配下にあるかを返す。
- * 前方一致だけにすると `services/auth` が `services/auth-tools` を拾うため、区切りまで含めて比較する。
+ * 前方一致だけにすると `services/app` が `services/app-tools` を拾うため、区切りまで含めて比較する。
  * ワークスペースそのものを指したディレクトリは、そのワークスペースだけを対象にする。
  * 親のディレクトリもワークスペースのとき、これを許すと配下のワークスペースまで巻き込んでしまう。
  * @param {string} location

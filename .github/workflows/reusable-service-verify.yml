@@ -6,7 +6,7 @@ on:
   workflow_call:
     inputs:
       dirs:
-        description: 対象のディレクトリ (空白または改行区切り。例 "services/auth infra/auth")
+        description: 対象のディレクトリ (空白または改行区切り。例 "services/dev-sync infra/dev-sync")
         required: true
         type: string
       coverage-exclude:
