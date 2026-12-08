@@ -16,7 +16,7 @@ dev アカウントの dev-sync の Lambda が、prod アカウントの DynamoD
 | `nagiyu-dev-sync-source-reader` | IAM ロール | prod | dev-sync が prod のテーブルを読むときの身元。読み取りの権限しか持たない |
 
 - スタックは [shared のデプロイ先](../deploy.md)の「スタック」の一覧にある
-- スタックの Output `SourceReaderRoleArnExport` に、ロールの ARN を出す。dev 側の Lambda は、この Output を参照せず、ロール名から組み立てた ARN を環境変数で受け取る ([同期の実行環境](../../../services/dev-sync/specs/resource/batch-runtime.md))
+- スタックの Output `SourceReaderRoleArnExport` に、ロールの ARN を出す。dev 側の Lambda は、この Output を参照せず、ロール名から組み立てた ARN を環境変数で受け取る
 
 ## 信頼ポリシー
 
@@ -41,7 +41,7 @@ dev アカウントの dev-sync の Lambda が、prod アカウントの DynamoD
 | `nagiyu-stock-tracker-main-prod` |
 
 - 書き込み・削除の操作は許さない
-- この一覧は、dev-sync のマニフェストのコピー元 (`sourceTable`) と、手で合わせる。パッケージをまたぐ import をしないため、自動では一致しない。足す手順と、足さないときの結果は[同期の実行環境](../../../services/dev-sync/specs/resource/batch-runtime.md)の「手順」にある
+- この一覧は、dev-sync のマニフェストのコピー元 (`sourceTable`) と、手で合わせる。パッケージをまたぐ import をしないため、自動では一致しない
 
 ## 理由
 
