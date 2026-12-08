@@ -85,4 +85,4 @@ push で走るデプロイは、自分の差分ではなく、その push に含
 
 ## デプロイと CI
 
-デプロイのトリガーと paths は [ワークフローを書くときの規約](./workflows.md)、デプロイ先は [shared のデプロイ先](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/deploy.md) にある。PR の検証は、向き先で Fast CI (`integration/**` 向け) と Full CI (`develop` 向け) に分かれ、その内容は [サービスの PR 検証](../specs/ci/service-verify.md) にある。
+デプロイのトリガーと paths は [ワークフローを書くときの規約](./workflows.md)、デプロイ先は [shared のデプロイ先](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/deploy.md) にある。PR の検証は、ワークフローごとに向き先 (`integration/**`、`develop`、`master`) が決まっている。

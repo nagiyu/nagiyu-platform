@@ -77,7 +77,7 @@ seed はリポジトリの `create` の経路で入れる。not found や空の�
 
 ### スマホファーストで書き、デスクトップは補助にする
 
-デバイスは `chromium-desktop`、`chromium-mobile`、`webkit-mobile` の 3 つで、構成は `@nagiyu/playwright-config` にある。どのデバイスをどの CI で流すかは [E2E](../specs/ci/e2e.md) にある。
+デバイスは `chromium-desktop`、`chromium-mobile`、`webkit-mobile` の 3 つで、構成は `@nagiyu/playwright-config` にある。
 
 ## ブラウザ固有の落とし穴
 

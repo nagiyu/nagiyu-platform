@@ -12,7 +12,7 @@ npm workspaces によるモノレポの、ディレクトリ・パッケージ�
 
 ### ワークスペースは、ルートの `package.json` の `workspaces` に載る場所に置く
 
-載らないパッケージは npm の対象にならず、依存の解決も `npm run --workspaces` の一括実行も効かない。CI が検査の対象を決めるときも `workspaces` を展開して読む ([サービスの PR 検証](../specs/ci/service-verify.md))。載せる場所は次のとおり。
+載らないパッケージは npm の対象にならず、依存の解決も `npm run --workspaces` の一括実行も効かない。載せる場所は次のとおり。
 
 | 場所 | 置くもの |
 |---|---|

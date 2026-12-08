@@ -63,7 +63,7 @@ Node はルートの `package.json` の `engines` より古いことがある。
 
 ### 契約テストは、CI と同じイメージの DynamoDB Local を手元で起動して流す
 
-イメージとポートは [サービスの PR 検証](../specs/ci/service-verify.md) にあり、接続先と認証情報の既定値は nagiyu/nagiyu-aws の `docs/testing.md` にある。CI と同じイメージ名 (`amazon/dynamodb-local`) を使い、手元だけ別のイメージで流して結果が食い違うことを避ける。CI 側はタグを固定していないため、版までは揃わない。
+接続先と認証情報の既定値は nagiyu/nagiyu-aws の `docs/testing.md` にある。CI は公式のイメージ `amazon/dynamodb-local` をタグを固定せずに使うため、手元でも同じイメージ名を使い、別のイメージで流して結果が食い違うことを避ける。版までは揃わない。
 
 起動は次のとおり。
 
