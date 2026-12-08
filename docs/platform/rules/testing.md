@@ -57,7 +57,7 @@ sources: []
 
 ### 新しいパッケージには `test:coverage` と閾値を揃える
 
-CI のカバレッジの検査は `test:coverage` を持つパッケージにだけかかる。スクリプトがなければ流れず、CI も赤くならない。services と infra では、検査が流れるのは `develop` 向けの PR だけである (`integration/**` 向けは `test` だけ)。理由と振る舞いは [サービスの PR 検証](../specs/ci/service-verify.md) にある。
+カバレッジの検査は `test:coverage` を持つパッケージにだけかかる。スクリプトがなければ流れず、CI も赤くならない。
 
 ## 契約テスト
 

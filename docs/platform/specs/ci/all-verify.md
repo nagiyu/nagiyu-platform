@@ -36,7 +36,17 @@ flowchart LR
 
 ### 報告
 
-`report` ジョブは、`report-verify-results` に `display-name: All Workspaces` だけを渡す。コメントの作り方は[サービスの PR 検証](./service-verify.md)の「PR への結果報告」と同じで、同じ試行の完了したジョブがすべて対象になる。`fast-full` と `e2e-report-key` を渡さないため、見出しは Fast と Full で出し分けず、レポートへのリンクの列もない。
+`report` ジョブが、`report-verify-results` に `display-name: All Workspaces` を渡して、PR にコメントを投稿する。`if: always()` で、ほかのジョブがすべて終わってから動く。
+
+| 項目 | 内容 |
+|---|---|
+| 集めるジョブ | 同じ run、同じ試行の、完了済みのジョブすべて (Actions API で取る)。`needs` に挙げたジョブではなく、run のジョブを数える。報告ジョブ自身は未完了なので入らない |
+| 成功扱い | `success`、`skipped`、`neutral`。`cancelled` と `timed_out` は失敗 |
+| コメント | 表 (ジョブ名、状態) の末尾に run へのリンクを付ける。run ごとに新しいコメントを足す (既存のコメントは更新しない) |
+| PR がない起動 | コメントを投稿せず終わる |
+| 状態の絵文字 | `success` ✅、`failure` ❌、`cancelled` ⚠️、`skipped` ⏭️、それ以外 ❓ |
+
+見出しは `## <✅ か ❌> [All Workspaces] Verification <Passed か Failed>`。`fast-full` と `e2e-report-key` を渡さないため、見出しは Fast と Full で出し分けず、レポートへのリンクの列もない。
 
 ## 失敗したとき
 

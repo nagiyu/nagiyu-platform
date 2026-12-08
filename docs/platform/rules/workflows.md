@@ -8,27 +8,17 @@ sources: []
 
 ## 検証の単位と名前
 
-### サービス・infra ごとに専用の検証ワークフローを作り、ファイル名を `{target}-verify.yml` にする
+### 検証の対象ごとに専用のワークフローを作り、ファイル名を `{target}-verify.yml` にする
 
 例: `docs-verify.yml`、`node-version-verify.yml`。PR のチェックとコメントを対象ごとに分けて見せるためである。1 本にまとめると、どの対象が落ちたかが見えず、無関係な対象の検査を待たされる。
 
-### Fast と Full は 1 本の verify の中で、向き先のブランチで出し分ける
+### 向き先のブランチで検査を出し分けるときは、1 本のワークフローの中で行う
 
-`integration/**` 向けは Fast、`develop` 向けは Full とし、`{target}-verify.yml` を分けない。ファイルを 2 本に分けると、片方だけが直されて検査の中身がずれるためである。出し分けは向き先のブランチ (`github.base_ref`) を見て行い、見る場所は 3 つある。
+`integration/**` 向けと `develop` 向けで検査の中身を変えるときも、`{target}-verify.yml` を分けない。ファイルを 2 本に分けると、片方だけが直されて検査の中身がずれるためである。出し分けは向き先のブランチ (`github.base_ref`) を見て行う。PR コメントの見出しの Fast と Full は、`report-verify-results` の `report.js` が PR の base ref を見て出し分ける。
 
-- E2E のデバイス数。呼び出し側が `reusable-e2e.yml` へ `full: ${{ github.base_ref == 'develop' }}` を渡す。`full` を受け取る再利用ワークフローは、これだけである。
-- カバレッジの検査。`reusable-service-verify.yml` が自分で `github.base_ref` を見る。呼び出し側は何も渡さない。
-- PR コメントの見出し。`report-verify-results` の `report.js` が、PR の base ref を見る。
+### 検査は手で並べず、対象を網羅する書き方にする
 
-出し分けの中身は [サービスの PR 検証](../specs/ci/service-verify.md)、[E2E](../specs/ci/e2e.md) にある。
-
-### 検査は再利用ワークフローを呼び、手で並べない
-
-lint・format・ユニットテスト・カバレッジ・契約テストは `reusable-service-verify.yml`、infra のビルドと synth は `reusable-infra-verify.yml`、E2E は `reusable-e2e.yml` を呼ぶ。対象は `dirs` やワークスペース名で渡す。
-
-手で書くと、書き方がばらつき、検査し忘れたり別のワークスペースを検査したりする。ワークスペースを手で並べると、並べ忘れたパッケージが検査から漏れる。
-
-振る舞いは [サービスの PR 検証](../specs/ci/service-verify.md)、[infra の検証](../specs/ci/infra-verify.md)、[E2E](../specs/ci/e2e.md) にある。
+ワークスペースを手で並べると、並べ忘れたパッケージが検査から漏れる。全ワークスペースを対象にする検査は、ルートの npm scripts (`npm run lint`、`npm run format:check`) が `--workspaces --if-present` で網羅する。
 
 ### PR コメントの報告は `report-verify-results` を使い、スクリプトをコピーしない
 
@@ -38,7 +28,7 @@ lint・format・ユニットテスト・カバレッジ・契約テストは `re
 - `needs` に全ジョブを並べる。結果を渡すためではなく、全ジョブの終了を待つため。
 - `permissions` に `actions: read` を付ける。action が同じ試行のジョブ一覧を API で読むため。
 
-PR コメントで報告する verify に適用する。報告するのは、サービスの verify、`all-verify.yml` である。ほかの verify (`docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`workflow-paths-verify.yml`) は報告しない。
+PR コメントで報告する verify に適用する。報告するのは `all-verify.yml` である。ほかの verify (`docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`workflow-paths-verify.yml`) は報告しない。
 
 ## トリガーと paths
 
@@ -65,36 +55,28 @@ on:
 
 ### 検証の paths は、取りこぼさない側に倒す
 
-paths から漏れた変更では、検証が走らないだけで CI は赤くならない。漏れに気づける仕組みがないため、迷ったら入れる。サービスの検証が持つ paths は次のとおり。
+paths から漏れた変更では、検証が走らないだけで CI は赤くならない。漏れに気づける仕組みがないため、迷ったら入れる。paths を持つ検証には、対象そのものに加えて次を入れる。
 
 | paths | 理由 |
 |---|---|
-| `services/<service>/**` | 対象そのもの |
-| `infra/<service>/**` | infra がある場合 |
-| `infra/tsconfig.json` | `infra/<service>` が継承している場合 |
-| `.github/actions/**` | 共有 composite action。変更が全ワークフローに効く |
-| `.github/scripts/**` | composite action が呼ぶスクリプト |
+| 使う composite action (`.github/actions/<名前>/**`) | action の変更が検証に効く。action の中で使う別の action も並べる |
+| `.github/scripts/**`、`.github/workflows/scripts/` の使うスクリプト | composite action やワークフローが呼ぶスクリプト |
 | `.node-version` | Node のバージョンを決めるファイル |
-| `package.json`、`package-lock.json` | 依存の変更 |
-| `.github/workflows/<target>-verify.yml` | ワークフロー自体 |
+| `package.json`、`package-lock.json` | 依存の変更 (依存を入れる検証のみ) |
+| 自分のワークフロー | ワークフロー自体 |
 | 呼んでいる再利用ワークフロー (`reusable-*.yml`) | 直したときに、呼び出し側の検証が走らないと検証から漏れる |
 
-### デプロイは push をトリガーにし、`develop`・`integration/**`・`master` を対象にする
+### デプロイは push をトリガーにし、変更があったときだけ動かす
 
-マージ後に自動でデプロイするため。`workflow_dispatch` も許可し、環境を手で選べるようにする。環境は `master` なら prod、それ以外なら dev に振り分ける (振り分けの実装は `.github/actions/setup-environment` の action が持つ)。
-
-デプロイの paths は、そのワークフローが依存する共有のものを含める。サービス固有の paths に加えて、次を入れる。
+マージ後に自動で公開するため。paths は、そのワークフローが依存する共有のものを含める。
 
 | paths | 理由 |
 |---|---|
 | `.node-version` | `setup-node` がこのファイルで Node のバージョンを決める |
-| `infra/tsconfig.json` | `infra/<service>` が継承している場合。継承元が変わるとビルドの結果が変わる |
-| `package.json`、`package-lock.json` | 依存の変更 |
 | 自分のワークフロー | ワークフロー自体 |
 | 使う composite action (`.github/actions/<名前>/**`) | 使うものだけを個別に並べる。action の中で使う別の action も並べる |
-| `.github/scripts/docker-build-with-retry.sh` | `build-docker-image` が呼ぶスクリプト。Docker イメージをビルドするデプロイに入れる |
 
-検証と違い、`.github/actions/**` 全体は持たない。関係のない action を直しただけで、すべてのサービスがデプロイされるのを避けるためである。使うものを並べるので、サービスのデプロイは `build-docker-image`、`build-web-app`、`get-stack-output`、`health-check`、`push-ecr-image`、`setup-cdk`、`setup-environment`、`setup-node` を持つ。CDK を動かすジョブの前段は `setup-cdk` に集め、その中で使う `setup-node` も並べる。
+検証と違い、`.github/actions/**` 全体は持たない。関係のない action を直しただけで、デプロイが走るのを避けるためである。
 
 理由は、検証との違いにある。検証は、デプロイの手順を動かさず、成果物も出さない。そのため、これらの共有のものの変更がデプロイを壊していても、検証では気づけない。デプロイの paths に含めなければ、次に別の変更でデプロイされたときに初めて壊れが表に出る。
 
@@ -115,12 +97,7 @@ paths から漏れた変更では、検証が走らないだけで CI は赤く�
 |---|---|
 | `docs-pages-deploy.yml` | `package.json`、`package-lock.json`、`.github/actions` 配下すべて (`docs/**` と `docs-site/**` を持つ) |
 
-ブランチと環境にも例外がある。
-
-| ワークフロー | 例外 |
-|---|---|
-| `docs-pages-deploy.yml` | `master` を対象にしない |
-| `docs-pages-deploy.yml` | `setup-environment` を使わない |
+ブランチにも例外がある。`docs-pages-deploy.yml` は `master` を対象にしない。
 
 ## concurrency
 
@@ -134,20 +111,15 @@ concurrency:
 
 同じ PR の古いコミットに対する検証は結果を使わないため、新しい run が来たら打ち切って CI の資源を節約する。
 
-### デプロイは環境単位で直列にし、打ち切らない
+### デプロイは直列にし、打ち切らない
 
 ```yaml
 concurrency:
-    group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/master' && 'prod' || 'dev') }}
+    group: pages
     cancel-in-progress: false
 ```
 
-- グループを環境の単位にするのは、dev が `integration/**` と `develop` で共有されるため。ブランチ単位では、別ブランチからの同時デプロイを防げない。
-- 打ち切らないのは、CDK を途中で止めるとスタックが更新中のまま残り、次のデプロイが失敗しやすいため。実行中の run は完走させる。
-- 待機できる run はグループごとに 1 つで、新しい run が来ると古い待機中の run はキャンセルされる。最後に push した資材が最後にデプロイされる (後勝ち) 挙動は保たれる。
-- `docs-pages-deploy.yml` は GitHub Pages の仕組みに合わせ、`group: pages` を使う。
-
-`ci-image-build.yml` は PR だけを打ち切る。
+`docs-pages-deploy.yml` は GitHub Pages の仕組みに合わせ、`group: pages` を使う。進行中の公開は、途中で打ち切ると壊れた状態になりうるため止めない。待機できる run はグループごとに 1 つで、新しい run が来ると古い待機中の run はキャンセルされる。最後に push した資材が最後にデプロイされる (後勝ち) 挙動は保たれる。
 
 ## ジョブの書き方
 
@@ -167,22 +139,14 @@ concurrency:
 
 `npm run build --workspace=@nagiyu/hoge` のように個別に流し、`npm run build --workspaces` は使わない。ビルド順の決まり方と理由は [モノレポの構成の規約](./monorepo.md) にある。
 
-### 秘密情報を CDK の Context で渡すデプロイは、Context を使うスタックと、それに依存するスタックを 1 回のコマンドにまとめる
-
-`--context nextAuthSecret="$SECRET_VALUE"` のように Context を渡すスタックは、`cdk deploy` を 1 回だけ実行し、そのコマンドの中に、Context を使うスタックに依存するスタックも含めて渡す。Secrets Manager から値を取り出す前に要る ECR や Secrets のスタック (サービスによっては DynamoDB や S3 も) は、`--context env` だけを渡す別のコマンドで、事前にデプロイしておく。まとめ方は、`--all` で全スタックを対象にして事前にデプロイしたものを `--exclude` で外す形と、スタック名を並べる形があり、サービスごとに違う。
-
-CDK は、デプロイ対象のスタックと、それが依存するスタックをまとめてデプロイする。Context を使うスタック A に依存するスタック B を、Context を渡さずにデプロイすると、依存先の A も Context なしで評価される。すると `AUTH_SECRET` などが既定値 (大半は `PLACEHOLDER`。auth は `PLACEHOLDER_...` の形) で評価され、Lambda の環境変数がその値に上書きされる。そのため、Context を使うスタックの依存先は、Context つきのコマンドにまとめて渡す。
-
 ### PR のターゲットブランチは文脈に合わせて参照する
 
 ジョブの `if:` では `github.base_ref` で参照する (`github.ref` ではない)。`actions/github-script` のスクリプトの中では `github` が API クライアントを指し、`github.base_ref` が undefined になるため、`context.payload.pull_request.base.ref` を使う。
 
-## 新しいサービスやパッケージを足す手順
+## 新しい検証を足す手順
 
-1. `{target}-verify.yml` を作り、`dirs` を渡して `reusable-service-verify.yml` を呼ぶ。パッケージを既存のディレクトリ配下に足すだけなら、ワークフローは変えない。
-2. 検査をかけたいものは、そのパッケージに npm scripts (`lint`、`format:check`、`test`、`test:coverage`、`test:contract`) を用意する。用意しなければ、その検査はかからない。**漏れても CI は赤くならない**ため、新しいパッケージには `lint`・`format:check`・`test`・`test:coverage` を揃えるのを基本とする。
-3. infra があるなら、`reusable-infra-verify.yml` を呼ぶジョブも足す。
-4. Next.js のビルド・Docker のビルド確認・サービス固有の検査は、`{target}-verify.yml` にジョブとして残す。E2E は `reusable-e2e.yml` を呼ぶジョブを足す。
-5. 検証の paths と、デプロイが要るなら `{target}-deploy.yml` の paths を決める (上の「トリガーと paths」)。
+1. `{target}-verify.yml` を作る。
+2. 検査をかけたいものは、そのパッケージに npm scripts (`lint`、`format:check`、`test`、`test:coverage`) を用意する。用意しなければ、その検査はかからない。**漏れても CI は赤くならない**ため、新しいパッケージには `lint`・`format:check`・`test`・`test:coverage` を揃えるのを基本とする。
+3. 検証の paths を決める (上の「トリガーと paths」)。`workflow-paths-verify.yml` が漏れを検査する。
 
-各ワークフローの振る舞いは [サービスの PR 検証](../specs/ci/service-verify.md)、[infra の検証](../specs/ci/infra-verify.md)、[E2E](../specs/ci/e2e.md)、[イメージのビルドと ECR への push](../specs/ci/docker-image.md)、[CI 共通イメージのビルドと公開](../specs/ci/ci-image-build.md)、[Node のメジャー版の一致の検査](../specs/ci/node-version-verify.md)、[workflow の paths の漏れの検査](../specs/ci/workflow-paths-verify.md)、[全体の lint と format の検査](../specs/ci/all-verify.md)、[docs の検査と公開](../specs/ci/docs.md)、[定期の Issue 起票](../specs/ci/scheduled-issues.md) にある。
+各ワークフローの振る舞いは [CI 共通イメージのビルドと公開](../specs/ci/ci-image-build.md)、[Node のメジャー版の一致の検査](../specs/ci/node-version-verify.md)、[workflow の paths の漏れの検査](../specs/ci/workflow-paths-verify.md)、[全体の lint と format の検査](../specs/ci/all-verify.md)、[docs の検査と公開](../specs/ci/docs.md)、[道具の版のパッケージの検証と公開](../specs/ci/toolchain.md)、[定期の Issue 起票](../specs/ci/scheduled-issues.md) にある。

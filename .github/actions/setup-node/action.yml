@@ -30,7 +30,7 @@ runs:
       shell: bash
       run: echo "dir=$(npm config get cache)" >> "$GITHUB_OUTPUT"
 
-    # キーは build-web-app と同じ形にして、ロックファイルが同じなら両者でキャッシュを共有する
+    # キーはロックファイルのハッシュだけで決め、同じロックファイルを使うジョブどうしでキャッシュを共有する
     - name: Cache npm
       if: inputs.skip-setup-node == 'true'
       uses: actions/cache@v4
