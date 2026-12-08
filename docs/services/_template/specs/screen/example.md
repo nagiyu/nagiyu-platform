@@ -31,14 +31,6 @@ sources_hash: <sha256>        # `node .github/workflows/scripts/docs-structure.m
 
 必須。操作 → 結果の表。呼ぶ API の仕様 (`specs/api/`) へリンクする。
 
-## 画面の見た目
-
-任意。`## 操作` の次に置く。スクリーンショットを載せる。撮影の仕組み (`docs-site/capture/`) があるサービスでは必須にする。
-
-- 状態ごとに小見出し (`###`) を付け、その下にスマホと PC の画像を 2 列の表で並べる。端末はサービスごとの設定 (`docs-site/capture/<service>.ts` の `devices`) で決まり、1 端末だけのサービスは 1 列にする
-- 画像は `docs/images/specs/<service>/screen/<画面>-<状態>-<端末>.png` に置き、仕様から docs 内の相対リンクで参照する。画像は手で撮らず、撮影スクリプトで作る (手順は docs-write スキルの「画面のスクリーンショット」)
-- 状態名は撮影シナリオ (`docs-site/capture/<service>.ts`) のものと同じにする。撮る状態は、通常表示、データが空、ダイアログを開いた状態、入力エラー、API のエラー、ロールによる違いのうち、その画面にあるもの
-
 ## つながり
 
 必須。この画面と API・ほかの画面の関係を図 (mermaid) で描く。図の書き方は [経路の雛形](../flow/example.md) の「図の書き方」に従う。

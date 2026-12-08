@@ -82,28 +82,11 @@ nagiyu-platform の文書にも、外へ出したリポジトリの文書にも�
 
 画面 (screen) の仕様の「画面の見た目」に載せる画像は、手で撮らず撮影スクリプトで撮る。画面の仕様を作り直すときは、画像も撮り直して同じ PR に含める。
 
-撮影の仕組みは、サービスのコードと同じリポジトリに置く。
-
-- **サービスのリポジトリに `capture/` があるとき**: そのリポジトリの README の「画面の撮影」に従う。撮るコマンド・シナリオの場所・画像の出力先はそこにある
-- **`capture/` がまだ無いとき**: nagiyu-platform の `docs-site/capture/` で撮る (下記)。サービスのリポジトリに `capture/` を作る対応が済むまでの置き場である
-
-どちらで撮っても、次は同じである。
+撮影の仕組みは、サービスのコードと同じリポジトリの `capture/` に置く。撮るコマンド・シナリオの場所・画像の出力先は、そのリポジトリの README の「画面の撮影」にある。
 
 - どの画面でどの状態を撮るかは、撮影シナリオに書く。端末の幅もそこで決める。状態を足したら、仕様の「画面の見た目」にも同じ名前で足す
 - 撮り直して差分が出たら、画面が変わったかを画像で確かめる (見た目が変わっていないのに差分が出るなら、撮影が不安定なので原因を直す)
 - 日本語のフォントなど、環境によって描画が変わるため、画像を撮り直すのは同じ環境で行う。Playwright のブラウザが要求の版で入っていない環境では、`CAPTURE_CHROMIUM_PATH` に Chromium の実行ファイルを渡す (`/opt/pw-browsers/chromium` など)
-
-### `docs-site/capture/` で撮る
-
-```bash
-npm run build -w @nagiyu/<service>-core                   # サービスの core が無いとき
-npm run capture:specs -w @nagiyu/docs-site -- <service>             # 全画面
-npm run capture:specs -w @nagiyu/docs-site -- <service> --screen <画面名>   # 1 画面だけ
-```
-
-- サービスは E2E と同じ設定 (`.env.test` のインメモリ DB、認証スキップ) で起動される。外部への通信 (チャートの価格など) と API のエラーは、撮影の中で通信を差し替えて再現する
-- 撮影シナリオは `docs-site/capture/<service>.ts` にあり、画像は `docs/images/specs/<service>/screen/` に出力される
-- 撮れるサービスは `docs-site/capture/run.ts` の `SERVICES` にあるものだけである。新しいサービスは、ここに足さず、サービスのリポジトリに `capture/` を作る
 
 ## 品質チェック
 
