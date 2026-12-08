@@ -115,10 +115,9 @@ Follow-up TODOs: なし
 
 本プラットフォームは2段階 CI 戦略を採用し、PR での品質保証を徹底する。
 
-- ブランチ種別は `feature/**`（作業）、`integration/**`（機能統合）、`develop`（全体統合）、`master`（本番）の4種とする。
-- `feature/**` → `integration/**` → `develop` → `master` の順でマージすること（MUST）。
+- ブランチ種別は `feature/**`（作業）、`integration/**`（機能統合）、`develop`（全体統合）の3種とする。このリポジトリは master を運用しない。
+- `feature/**` → `integration/**` → `develop` の順でマージすること（MUST）。
 - `integration/**` および `develop` へのプッシュで開発環境へ自動デプロイすること（MUST）。
-- `master` へのマージで本番環境へ自動デプロイすること（MUST）。
 - すべてのサービスで2段階の PR 検証ワークフローを実装すること（MUST）:
   - `{target}-verify-fast.yml`: `integration/**` ブランチ向け。
     ビルド、lint、format-check、ユニットテスト、E2E（chromium-mobile のみ）、PR コメント報告。
@@ -208,7 +207,6 @@ Follow-up TODOs: なし
 3. **実装**: `task.implement` エージェントまたは手動で、ドキュメントに基づいて実装する。
 4. **PR**: `feature/**` ブランチから `integration/**` へ PR を作成する。Fast CI が自動実行される。
 5. **統合**: `integration/**` から `develop` へ PR を作成する。Full CI が自動実行される。
-6. **リリース**: `develop` から `master` へ PR を作成し、マージ後に本番デプロイされる。
 
 ### 品質ゲート
 

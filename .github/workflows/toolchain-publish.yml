@@ -1,6 +1,6 @@
 name: Publish - @nagiyu/toolchain
 
-# @nagiyu/toolchain は develop に入った時点で npm に出す (master と release ブランチを通らない)。
+# @nagiyu/toolchain は develop に入った時点で npm に出す (master も release ブランチも持たない)。
 # trusted publishing (OIDC) は npm 側に、このワークフローのファイル名で Trusted Publisher を登録して照合される。
 # ファイル名を変えると publish できなくなるので、変えるときは npm 側の登録も直す。
 

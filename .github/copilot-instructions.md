@@ -89,8 +89,7 @@ tools/             # アイコンの素材
 ### ブランチフロー
 
 ```
-作業ブランチ (名前は自由)  →  integration/**  →  develop  →  master
-                          (Fast CI)      (Full CI)   (本番)
+作業ブランチ (名前は自由)  →  integration/**  →  develop
 ```
 
 ### CI要件

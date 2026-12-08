@@ -5,7 +5,7 @@ sources:
   - .github/workflows/docs-pages-deploy.yml
   - .github/workflows/scripts/docs-structure.mjs
   - .github/workflows/scripts/check-doc-links.py
-sources_hash: 539b79946e9cd89828b478c6d632d55a893c3316b3c15864b2f55d58cf995bfd
+sources_hash: 8510ea60597139aa3f35110766807f275620e865c26b63322770777f2d746720
 ---
 
 # docs の検査と公開
@@ -16,7 +16,7 @@ sources_hash: 539b79946e9cd89828b478c6d632d55a893c3316b3c15864b2f55d58cf995bfd
 
 | ワークフロー | きっかけ | 条件 |
 |---|---|---|
-| `docs-structure-verify.yml` | `pull_request` | 向き先が `develop`、`master`、`integration/**`。変更したファイルでは絞らない (毎回走る) |
+| `docs-structure-verify.yml` | `pull_request` | 向き先が `develop`、`integration/**`。変更したファイルでは絞らない (毎回走る) |
 | `docs-verify.yml` | `pull_request` | 向き先が同じ。変更が `docs/**`、`docs-site/**`、`.node-version`、`check-doc-links.py`、このワークフローのいずれかにある |
 | `docs-pages-deploy.yml` | `push` | `develop` と `integration/**` への push。変更が `docs/**`、`docs-site/**`、`.node-version`、このワークフローのいずれかにある |
 | `docs-pages-deploy.yml` | `workflow_dispatch` | 手動 |
@@ -29,7 +29,7 @@ sources_hash: 539b79946e9cd89828b478c6d632d55a893c3316b3c15864b2f55d58cf995bfd
 
 ```mermaid
 flowchart TD
-    A{"向き先"} -->|develop / master| B["docs-structure.mjs check --forbid-unimplemented"]
+    A{"向き先"} -->|develop| B["docs-structure.mjs check --forbid-unimplemented"]
     A -->|integration/**| C["docs-structure.mjs check"]
     B --> R["PR にコメントする"]
     C --> R
@@ -37,10 +37,10 @@ flowchart TD
 
 | ジョブ | 内容 |
 |---|---|
-| `check` | ランナーの Node で `node .github/workflows/scripts/docs-structure.mjs check` を実行する。向き先が `develop` か `master` のときは `--forbid-unimplemented` を付け、`unimplemented: true` の文書もエラーにする |
+| `check` | ランナーの Node で `node .github/workflows/scripts/docs-structure.mjs check` を実行する。向き先が `develop` のときは `--forbid-unimplemented` を付け、`unimplemented: true` の文書もエラーにする |
 | `report` | 結果を PR にコメントする (常に動く) |
 
-未実装の仕様 (`unimplemented: true`) は、実装の前に `integration/**` の上で書くため、その向きの PR では許す。`develop` と `master` には入れない。
+未実装の仕様 (`unimplemented: true`) は、実装の前に `integration/**` の上で書くため、その向きの PR では許す。`develop` には入れない。
 
 依存を足さずランナーの Node で動かすため、`setup-node` も共通イメージも使わない。スクリプトは Node の標準モジュールだけで書かれている。`docs-structure.mjs` は `check` のほかに、出典のハッシュを書き戻す `update` を持ち、文書を直すときに手元で使う。
 
@@ -84,13 +84,13 @@ flowchart LR
 
 | 場面 | 結果 |
 |---|---|
-| 配置、出典、未実装の検査が落ちる | `check` が失敗する。PR のコメントに、出典が変わった文書は本文を今のコードと突き合わせてから直すこと、配置に当たらない文書は `docs/layout.json` の配置に置くこと、未実装の文書は `develop` と `master` に入れられないことを添える |
+| 配置、出典、未実装の検査が落ちる | `check` が失敗する。PR のコメントに、出典が変わった文書は本文を今のコードと突き合わせてから直すこと、配置に当たらない文書は `docs/layout.json` の配置に置くこと、未実装の文書は `develop` に入れられないことを添える |
 | リンク切れ、`docs/` の外へのリンク、サイトのテストまたはビルドの失敗 | 該当のジョブが失敗する。PR のコメントに、`docs/` の外のファイルはコード表記のパスで書くこと、リンク切れを直すことを添える |
 | 公開のビルドまたは公開の失敗 | その run が失敗し、サイトは前回の公開のまま残る |
 
 ## 理由
 
-- 検査を `develop` と `master` 向けで強くするのは、未実装の仕様が今の挙動として読まれないようにするため。`integration/**` の上では、実装の前に仕様を置けるように許す。
+- 検査を `develop` 向けで強くするのは、未実装の仕様が今の挙動として読まれないようにするため。`integration/**` の上では、実装の前に仕様を置けるように許す。
 - リンク検査は、`docs/` だけを公開する先 (GitHub Pages など) でもリンクが壊れないよう、`docs/` の中で閉じていることを確かめる。
 - 公開を打ち切らないのは、進行中の公開を途中で止めると、サイトが壊れた状態になりうるため。
 - 配置と出典の検査とリンク検査は、依存を足さずランナーの Node または `python3` で動かす。サイトのビルドと公開は、検査と同じ共通イメージの上で動かし、環境の差で公開だけが落ちるのを避ける。

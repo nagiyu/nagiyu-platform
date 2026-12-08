@@ -48,8 +48,8 @@ on:
 
 | ワークフロー | 向き先 |
 |---|---|
-| `all-verify.yml` | `develop` と `master` (`integration/**` は対象外) |
-| `docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`workflow-paths-verify.yml` | `integration/**`、`develop`、`master` |
+| `all-verify.yml` | `develop` (`integration/**` は対象外) |
+| `docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`workflow-paths-verify.yml` | `integration/**`、`develop` |
 | `ci-image-build.yml` | PR は `integration/**` と `develop`。`develop` への push と手動実行でも動く (イメージの公開のため) |
 
 
@@ -96,8 +96,6 @@ paths から漏れた変更では、検証が走らないだけで CI は赤く�
 | ワークフロー | 持たないもの |
 |---|---|
 | `docs-pages-deploy.yml` | `package.json`、`package-lock.json`、`.github/actions` 配下すべて (`docs/**` と `docs-site/**` を持つ) |
-
-ブランチにも例外がある。`docs-pages-deploy.yml` は `master` を対象にしない。
 
 ## concurrency
 

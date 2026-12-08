@@ -1,18 +1,18 @@
 ---
 sources:
   - .github/workflows/all-verify.yml
-sources_hash: d22df0894d7d3ee99dbcc3f27edfef4fdb3aa17ac85b5931905dfc3f38a9035d
+sources_hash: 9bb0913d3ab9bb5455cab61cebc9a6b9668378741ea4278e26d79d44c0d0b752
 ---
 
 # 全体の lint と format の検査
 
-`develop` と `master` 向けの PR で、全ワークスペースの lint と format の検査を行い、結果を PR のコメントに書く。
+`develop` 向けの PR で、全ワークスペースの lint と format の検査を行い、結果を PR のコメントに書く。
 
 ## 起点
 
 | きっかけ | 条件 |
 |---|---|
-| `pull_request` | 向き先が `develop` または `master`。変更したファイルでは絞らない (どのファイルの変更でも走る) |
+| `pull_request` | 向き先が `develop`。変更したファイルでは絞らない (どのファイルの変更でも走る) |
 
 同じ PR の古いコミットの run は打ち切る。
 
