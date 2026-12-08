@@ -14,13 +14,9 @@ sources_hash: 2e66df5ca0e73fe0cb80151c7358a0610928dd3fd4f1b996b9a0ee081dca9f9d
 
 バリデーションはビジネスロジックなので、フレームワークに依存させない。`core` は ESLint で UI と Next.js の import を止めているため、置けば自然に守られる。
 
-例外として、auth の `lib/manual-roles.ts` は core ではなく web の `lib/` に置いている。
-
 ### 戻り値は `ValidationResult` にする
 
 サービスごとに戻り値の形が違うと、呼び出し側が検証の結果の扱い方を覚え直すことになる。型は共通ライブラリのものを使う。`errors` は、`valid` が `false` のときだけ持たせる。
-
-例外として、auth の web の `validateManualRoles` は、独自の型 (`ManualRolesValidation`) を返す。
 
 ### 検証は純粋関数にする
 

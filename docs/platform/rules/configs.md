@@ -1,9 +1,8 @@
 ---
 sources:
   - package.json
-  - services/auth/web/next.config.ts
   - .prettierrc
-sources_hash: a5ac742a2fa69794c623a60ce949cbd9dd04281f6a736f796624c61a8e20b15d
+sources_hash: 5ac54b86dff7ca935cdb424614e209f2870376372b75bd7d1fc79571e3597c38
 ---
 
 # 設定ファイルの規約
@@ -29,7 +28,7 @@ sources_hash: a5ac742a2fa69794c623a60ce949cbd9dd04281f6a736f796624c61a8e20b15d
 
 例外は次のとおり。
 
-- infra は `@nagiyu/tsconfig/base.json` ではなく `infra/tsconfig.json` を土台にする。CDK の実行に合わせた設定が要るためである。`infra/auth`・`infra/shared` は何も継承せず、同じ設定を自分で書いている。
+- infra は `@nagiyu/tsconfig/base.json` ではなく `infra/tsconfig.json` を土台にする。CDK の実行に合わせた設定が要るためである。`infra/shared` は何も継承せず、同じ設定を自分で書いている。
 - `docs-site` は、ルートと同じ内容の `.prettierrc` を自分でも持つ。
 
 ### 共通設定で対応できないときだけ上書きし、理由をコメントに書く

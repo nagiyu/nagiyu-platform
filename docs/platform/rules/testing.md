@@ -55,10 +55,6 @@ sources: []
 
 共通の土台はなく、各パッケージが自分の設定に書く。既定は `global` で branches、functions、lines、statements とも 80% で、下回ると `test:coverage` が非ゼロで終わる。
 
-例外は次のとおり。
-
-- infra のうち、`auth` は Jest の設定も `test:coverage` も持たず、`test` 自体も持たない
-
 ### 新しいパッケージには `test:coverage` と閾値を揃える
 
 CI のカバレッジの検査は `test:coverage` を持つパッケージにだけかかる。スクリプトがなければ流れず、CI も赤くならない。services と infra では、検査が流れるのは `develop` 向けの PR だけである (`integration/**` 向けは `test` だけ)。理由と振る舞いは [サービスの PR 検証](../specs/ci/service-verify.md) にある。
@@ -69,7 +65,7 @@ CI のカバレッジの検査は `test:coverage` を持つパッケージにだ
 
 E2E は決定性と速度のために InMemory のリポジトリで動く。InMemory は DynamoDB の近似であり、GSI の射影、ソート順、条件式などで乖離しうる。乖離はコードの構造では防げないため、実装に依存しない振る舞いの仕様を InMemory と DynamoDB Local の両方で流し、片方でしか通らない差分を検知する。本番に載る DynamoDB の実装自体も DynamoDB Local に対して検証する。DynamoDB Local はトランザクションの競合例外など一部の挙動を再現しないので、そこはモックで補う。
 
-契約テストを持つのは `auth` の core である。新しくデータアクセス層を足す core は、契約テストを置く。
+新しくデータアクセス層を足す core は、契約テストを置く。
 
 InMemory を使う設計は [データアクセス層の規約](./data-access.md) にある。
 

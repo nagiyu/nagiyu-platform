@@ -17,7 +17,7 @@ body:
     attributes:
       label: リファクタリング対象
       description: リファクタリングする対象のコードやモジュールを記述してください
-      placeholder: services/auth/web/src/components/XXX.tsx
+      placeholder: services/<service>/web/src/components/XXX.tsx
     validations:
       required: true
 
@@ -93,9 +93,9 @@ body:
       label: 対象ファイル・モジュール
       description: 変更または新規作成する主要なファイル・モジュール（パスを記載）
       placeholder: |
-        - services/auth/web/src/lib/XXX.ts（新規）
-        - services/auth/web/src/components/YYY.tsx（修正）
-        - services/auth/web/src/components/ZZZ.tsx（削除）
+        - services/<service>/web/src/lib/XXX.ts（新規）
+        - services/<service>/web/src/components/YYY.tsx（修正）
+        - services/<service>/web/src/components/ZZZ.tsx（削除）
     validations:
       required: false
 
