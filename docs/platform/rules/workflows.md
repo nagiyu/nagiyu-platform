@@ -12,8 +12,6 @@ sources: []
 
 例: `infra-shared-verify.yml`、`docs-verify.yml`。PR のチェックとコメントを対象ごとに分けて見せるためである。1 本にまとめると、どの対象が落ちたかが見えず、無関係な対象の検査を待たされる。
 
-例外として、auth のアプリは `auth-verify-app.yml` と名付けている。
-
 ### Fast と Full は 1 本の verify の中で、向き先のブランチで出し分ける
 
 `integration/**` 向けは Fast、`develop` 向けは Full とし、`{target}-verify.yml` を分けない。ファイルを 2 本に分けると、片方だけが直されて検査の中身がずれるためである。出し分けは向き先のブランチ (`github.base_ref`) を見て行い、見る場所は 3 つある。
