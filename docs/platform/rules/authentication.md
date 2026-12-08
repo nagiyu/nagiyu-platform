@@ -4,7 +4,7 @@ sources: []
 
 # 認証の規約
 
-Auth サービスにログインを集約し、各サービス (Consumer) がそのセッションを使うときの規則と、その理由。ロールがセッションに載り再取得される仕組みと、反映の遅れは [セッションのロール](../../services/auth/specs/term/session-roles.md) に、`/refresh` は [リフレッシュ画面](../../services/auth/specs/screen/refresh.md) にある。強制している設定ファイルはなく、レビューで守らせるため、出典は持たない。
+Auth サービスにログインを集約し、各サービス (Consumer) がそのセッションを使うときの規則と、その理由。ロールがセッションに載り再取得される仕組みと、反映の遅れは nagiyu/nagiyu-auth の `docs/specs/term/session-roles.md` に、`/refresh` は同じリポジトリの `docs/specs/screen/refresh.md` にある。強制している設定ファイルはなく、レビューで守らせるため、出典は持たない。
 
 ## 構成
 
