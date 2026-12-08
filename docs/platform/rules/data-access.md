@@ -32,13 +32,7 @@ DynamoDB を使うサービスで、データアクセス層とテーブルを�
 
 PK / SK は `ENTITY#id` の形にする (例: `USER#123`)。GSI のキー属性は `GSI1PK` / `GSI1SK` のように番号つきで名付ける。テーブルのキー属性は `PK` / `SK` にする。InMemory 側でこの形を再現するのが nagiyu/nagiyu-aws の `docs/in-memory-single-table-store.md` である。
 
-例外がある。サービスのテーブルではなく、全サービスが書き Admin が読む共有のエラーイベントのテーブル (`infra/shared` が持つ) は、サービスごとの 1 つのテーブルの外にある ([エラーイベントのテーブル](../specs/data/error-events.md))。そのほか、キーの形の例外は次のとおり。
-
-| サービス | テーブル | 理由 |
-|---|---|---|
-| auth | `userId` だけを主キーにする単一キー。GSI は `googleId` | キー属性の名前は、テーブルを作り直さないと変えられない |
-
-単一キーのテーブルも、InMemory では共通の InMemorySingleTableStore で扱う。
+例外がある。サービスのテーブルではなく、全サービスが書き Admin が読む共有のエラーイベントのテーブル (`infra/shared` が持つ) は、サービスごとの 1 つのテーブルの外にある ([エラーイベントのテーブル](../specs/data/error-events.md))。
 
 ### TTL の属性名は `TTL` に揃える
 
@@ -97,8 +91,6 @@ web・batch・Lambda から DynamoDB を直接呼ぶ場合も、Repository を�
 DynamoDB に保存する属性名は PascalCase にする (`UserID`、`CreatedAt`)。頭字語 (ID・URL など) は大文字のまま書く。Entity と API は camelCase にし、頭字語も先頭だけ大文字にする (`userId`)。名前の対応づけは Mapper が担う。
 
 保存側は、キー属性 (`PK` / `SK` / `GSI1PK`) と並べたときに揃う PascalCase にする。頭字語を大文字のままにするのは、既に PascalCase で保存しているサービスの属性名 (`UserID`) を変えずに済ませるため。Entity と API は TypeScript のコードとして自然な camelCase にする。どちらか一方に寄せると、もう一方で慣習から外れた名前を書き続けることになる。
-
-例外として、テーブルや GSI のキーになっている属性 (auth の `userId`・`googleId`) は camelCase のまま据え置く。キー属性の名前は、テーブルを作り直さないと変えられず、データのコピーと切り替えを伴う。
 
 ### 時刻は数値のミリ秒で保存し、TTL だけエポック秒にする
 

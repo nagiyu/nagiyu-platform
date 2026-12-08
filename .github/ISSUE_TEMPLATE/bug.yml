@@ -96,8 +96,8 @@ body:
       label: 対象ファイル・モジュール
       description: 変更する主要なファイル・モジュール（パスを記載）
       placeholder: |
-        - services/auth/web/src/lib/XXX.ts（修正）
-        - services/auth/web/src/app/page.tsx（修正）
+        - services/<service>/web/src/lib/XXX.ts（修正）
+        - services/<service>/web/src/app/page.tsx（修正）
     validations:
       required: false
 

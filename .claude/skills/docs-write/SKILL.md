@@ -96,9 +96,9 @@ nagiyu-platform の文書にも、外へ出したリポジトリの文書にも�
 ### `docs-site/capture/` で撮る
 
 ```bash
-npm run build -w @nagiyu/auth-core                        # サービスの core が無いとき
-npm run capture:specs -w @nagiyu/docs-site -- auth                  # 全画面
-npm run capture:specs -w @nagiyu/docs-site -- auth --screen users   # 1 画面だけ
+npm run build -w @nagiyu/<service>-core                   # サービスの core が無いとき
+npm run capture:specs -w @nagiyu/docs-site -- <service>             # 全画面
+npm run capture:specs -w @nagiyu/docs-site -- <service> --screen <画面名>   # 1 画面だけ
 ```
 
 - サービスは E2E と同じ設定 (`.env.test` のインメモリ DB、認証スキップ) で起動される。外部への通信 (チャートの価格など) と API のエラーは、撮影の中で通信を差し替えて再現する

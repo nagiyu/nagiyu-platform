@@ -13,14 +13,11 @@ import { parse } from 'dotenv';
 import { chromium } from '@playwright/test';
 import { assertUniqueImages, resolveDevices } from '../src/spec-screenshot';
 import { createScenarioContext } from './context';
-import { auth } from './auth';
 import type { CompanionProcess, ServiceCapture } from './types';
 
 const REPO_ROOT = resolve(__dirname, '../..');
 
-const SERVICES: Record<string, ServiceCapture> = {
-  auth,
-};
+const SERVICES: Record<string, ServiceCapture> = {};
 
 const MESSAGES = {
   USAGE: `使い方: npm run capture:specs -w @nagiyu/docs-site -- <${Object.keys(SERVICES).join('|')}> [--screen <画面名>]...`,

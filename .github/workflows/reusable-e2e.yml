@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       workspace:
-        description: web のワークスペース名 (例 @nagiyu/auth-web)
+        description: web のワークスペース名 (例 @nagiyu/<service>-web)
         required: true
         type: string
       shared-workspaces:
@@ -13,7 +13,7 @@ on:
         type: string
         default: ''
       web-dir:
-        description: web のディレクトリ (例 services/auth/web)
+        description: web のディレクトリ (例 services/<service>/web)
         required: true
         type: string
       report-key:

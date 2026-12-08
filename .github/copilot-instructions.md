@@ -21,7 +21,6 @@
 
 ```
 services/          # アプリケーション
-├── auth/                     # 認証サービス（core + web）
 ├── dev-sync/                 # prod → dev データ同期（batch）
 ```
 
