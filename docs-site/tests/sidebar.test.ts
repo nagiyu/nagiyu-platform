@@ -148,6 +148,6 @@ describe('実際の docs の章立て', () => {
 
   it('漏れも重複もなく生成できる', () => {
     const sidebar = buildSidebar(realDocs, SIDEBAR_EXCLUDED);
-    expect(sidebar.map((item) => item.text)).toEqual(['はじめに', 'サービス', '共通基盤']);
+    expect(sidebar.map((item) => item.text)).toEqual(['はじめに', '共通基盤']);
   });
 });
