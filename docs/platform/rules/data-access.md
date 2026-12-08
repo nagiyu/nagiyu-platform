@@ -80,7 +80,7 @@ Entity と Item の変換はすべて Mapper が担う。単一アイテムの C
 - キーの組み立てと変換が分散すると、保存形式を変えたときに直し漏れが出る。
 - CRUD の骨格 (キーの組み立て → 書き込み → 条件失敗の変換 → Entity への変換) を各 Repository に書き写すと、条件付き書き込み・エラー変換・`UpdatedAt` の管理が Repository ごとにずれる。
 
-web・batch・Lambda から DynamoDB を直接呼ぶ場合も、Repository を経由する。例外として、dev-sync の batch の `dynamo-store-adapter.ts` は、Repository を経由せず `ScanCommand` などを直接使う。別アカウントのテーブルを丸ごと写す処理で、エンティティを持たず、キーの接頭辞で全件を走査するため。
+web・batch・Lambda から DynamoDB を直接呼ぶ場合も、Repository を経由する。
 
 ### 存在判定の条件式は書かず、EntityStore に任せる
 

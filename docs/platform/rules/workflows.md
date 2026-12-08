@@ -113,7 +113,6 @@ paths から漏れた変更では、検証が走らないだけで CI は赤く�
 
 | ワークフロー | 持たないもの |
 |---|---|
-| `dev-sync-deploy.yml` | `build-web-app`、`get-stack-output`、`health-check` (Web アプリを持たない) |
 | `shared-deploy.yml` | `setup-cdk`、`setup-environment`、`setup-node` 以外の composite action (infra だけをデプロイする) |
 | `docs-pages-deploy.yml` | `package.json`、`package-lock.json`、`.github/actions` 配下すべて (`docs/**` と `docs-site/**` を持つ) |
 
@@ -121,7 +120,7 @@ paths から漏れた変更では、検証が走らないだけで CI は赤く�
 
 | ワークフロー | 例外 |
 |---|---|
-| `dev-sync-deploy.yml`、`docs-pages-deploy.yml` | `master` を対象にしない |
+| `docs-pages-deploy.yml` | `master` を対象にしない |
 | `docs-pages-deploy.yml` | `setup-environment` を使わない |
 
 ## concurrency
@@ -147,7 +146,6 @@ concurrency:
 - グループを環境の単位にするのは、dev が `integration/**` と `develop` で共有されるため。ブランチ単位では、別ブランチからの同時デプロイを防げない。
 - 打ち切らないのは、CDK を途中で止めるとスタックが更新中のまま残り、次のデプロイが失敗しやすいため。実行中の run は完走させる。
 - 待機できる run はグループごとに 1 つで、新しい run が来ると古い待機中の run はキャンセルされる。最後に push した資材が最後にデプロイされる (後勝ち) 挙動は保たれる。
-- dev 固定のワークフロー (`dev-sync-deploy.yml`) は、環境の部分を `dev` に固定する。
 - `docs-pages-deploy.yml` は GitHub Pages の仕組みに合わせ、`group: pages` を使う。
 
 `ci-image-build.yml` は PR だけを打ち切る。

@@ -13,7 +13,7 @@ sources:
   - infra/shared/lib/route53-stack.ts
   - infra/shared/lib/reports-hosting-stack.ts
   - .github/workflows/shared-deploy.yml
-sources_hash: c6b58f2de52bfbd4d68ff6d35e8658638ece083279a34cc798a204b8188e4a86
+sources_hash: cef7fd5df1e26b53ec064da70b8c09e91ac5bff46cef1363d903755ecb5a969f
 ---
 
 # shared のデプロイ先
@@ -72,7 +72,7 @@ prod のレコードは、サービスの CloudFront を作り直してドメイ
 
 出力は `environment` (`dev` / `prod`) と `stack-suffix` (`Dev` / `Prod`)。スタック名は、おおむね `Nagiyu<サービス名><役割><stack-suffix>` の形になる。例外は、suffix のない shared のスタック、`NagiyuE2eReportsHosting`、サービス名が `Root` になるポータルの `NagiyuRoot*` である。
 
-ワークフローのジョブは、同じ規則で選んだ GitHub Environment (dev / prod。dev-sync は常に dev) の変数 `AWS_ROLE_ARN` のロールで AWS に入る。dev と prod は別の AWS アカウントで、ロールがどちらのアカウントに入るかを決める。CDK のアプリは、環境を context の `env` で受け取る。ポータル (`infra/bin/nagiyu-platform.ts`) だけは、環境変数 `ENVIRONMENT` で受け取る。
+ワークフローのジョブは、同じ規則で選んだ GitHub Environment (dev / prod) の変数 `AWS_ROLE_ARN` のロールで AWS に入る。dev と prod は別の AWS アカウントで、ロールがどちらのアカウントに入るかを決める。CDK のアプリは、環境を context の `env` で受け取る。ポータル (`infra/bin/nagiyu-platform.ts`) だけは、環境変数 `ENVIRONMENT` で受け取る。
 
 ### Function URL の配信 (OAC)
 
