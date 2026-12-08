@@ -9,10 +9,9 @@
     "preview": "vitepress preview",
     "test": "jest",
     "test:coverage": "jest --coverage",
-    "lint": "eslint 'src/**/*.ts' 'tests/**/*.ts' 'capture/**/*.ts'",
+    "lint": "eslint 'src/**/*.ts' 'tests/**/*.ts'",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "capture:specs": "ts-node --transpile-only --project capture/tsconfig.json capture/run.ts"
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "mermaid": "^12.3.0",
