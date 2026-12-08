@@ -31,7 +31,7 @@ description: Issueの内容から実装の指針となるMarkdownドキュメン
     - `docs/platform/rules/architecture.md` - アーキテクチャ方針
     - タスクタイプに応じた既存ドキュメント:
         - サービス: `docs/services/{サービス名}/`
-        - インフラ: `docs/platform/specs/`
+        - インフラ: nagiyu/nagiyu-shared-infra の `docs/` (https://github.com/nagiyu/nagiyu-shared-infra/tree/develop/docs)
 
 ### Phase 2: タスクドキュメントの生成
 
@@ -161,7 +161,7 @@ description: Issueの内容から実装の指針となるMarkdownドキュメン
 
 ### インフラタスク
 
-- `docs/platform/specs/` の構造を理解
+- nagiyu/nagiyu-shared-infra の `docs/specs/` の構造を理解
 - 共有インフラ（VPC、IAM等）の影響範囲を考慮
 - CloudFormation/CDKのスタック構成を意識
 

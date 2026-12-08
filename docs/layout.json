@@ -17,11 +17,7 @@
     "services/<service>/specs/term/<name>.md",
     "services/<service>/specs/resource/<name>.md",
     "services/<service>/specs/data/<name>.md",
-    "platform/specs/deploy.md",
     "platform/specs/ci/<name>.md",
-    "platform/specs/term/<name>.md",
-    "platform/specs/resource/<name>.md",
-    "platform/specs/data/<name>.md",
     "platform/rules/<name>.md"
   ],
   "template": "services/_template",

@@ -42,17 +42,17 @@ dev アカウントは、prod アカウントに依存させない。prod と de
 
 理由は、本番の資格情報や設定の誤りが dev に波及しないようにし、dev での実験が本番に影響しないようにするため。アカウントを分けた効果を、共有の基盤の便宜のために削らない。具体例は次のとおり。
 
-- DNS は、dev のゾーンを dev アカウントに置き、prod から NS で委任する ([ドメインと証明書](../specs/resource/dns-certificate.md))。
-- GitHub Actions のロールは、prod のロールを prod に、dev と PR のロールを dev に置く ([GitHub Actions のロール](../specs/resource/github-actions-oidc.md))。
-- Claude の身元 (ユーザー) は prod に置き、信頼を prod から dev への一方向にする ([Claude の AWS アクセス](../specs/resource/claude-access.md))。
+- DNS は、dev のゾーンを dev アカウントに置き、prod から NS で委任する ([ドメインと証明書](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/dns-certificate.md))。
+- GitHub Actions のロールは、prod のロールを prod に、dev と PR のロールを dev に置く ([GitHub Actions のロール](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/github-actions-oidc.md))。
+- Claude の身元 (ユーザー) は prod に置き、信頼を prod から dev への一方向にする ([Claude の AWS アクセス](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/claude-access.md))。
 
 ## 主体ごとのアクセス方式
 
 | 主体 | 方式 | 理由 |
 |---|---|---|
 | 人 (コンソール、ローカルの CLI) | IAM Identity Center (SSO) | 長期のキーを持たないため。一時認証情報だけで済む |
-| GitHub Actions | GitHub OIDC + AssumeRole ([GitHub Actions のロール](../specs/resource/github-actions-oidc.md)) | ワークフローごとの信頼条件を、トークンで絞れるため。長期のキーを持たない |
-| Claude Code on the web | prod のキー保持ユーザーから、両アカウントのロールを引き受ける ([Claude の AWS アクセス](../specs/resource/claude-access.md)) | コンテナに OIDC など身元を示す手段がなく、長期のキーが 1 本だけ要るため |
+| GitHub Actions | GitHub OIDC + AssumeRole ([GitHub Actions のロール](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/github-actions-oidc.md)) | ワークフローごとの信頼条件を、トークンで絞れるため。長期のキーを持たない |
+| Claude Code on the web | prod のキー保持ユーザーから、両アカウントのロールを引き受ける ([Claude の AWS アクセス](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/claude-access.md)) | コンテナに OIDC など身元を示す手段がなく、長期のキーが 1 本だけ要るため |
 
 ### IAM Identity Center
 
@@ -87,7 +87,7 @@ SCP は Organizations のコンソールにあり、リポジトリの外なの�
 
 ## CloudTrail の証跡は作らない
 
-イベント履歴 (管理イベント 90 日、無効にできない) だけで運用する。個人の規模の調査なら 90 日で足りる。証跡を作らないので、「CloudTrail の停止を禁じる SCP」も入れない。守る対象がないため。Claude に許す CloudTrail の操作は[Claude の AWS アクセス](../specs/resource/claude-access.md)にある。
+イベント履歴 (管理イベント 90 日、無効にできない) だけで運用する。個人の規模の調査なら 90 日で足りる。証跡を作らないので、「CloudTrail の停止を禁じる SCP」も入れない。守る対象がないため。Claude に許す CloudTrail の操作は[Claude の AWS アクセス](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/claude-access.md)にある。
 
 ## 手順
 

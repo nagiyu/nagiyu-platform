@@ -19,7 +19,7 @@ sources_hash: 5ac54b86dff7ca935cdb424614e209f2870376372b75bd7d1fc79571e3597c38
 |---|---|
 | `@nagiyu/tsconfig/base.json` | core、batch、`docs-site` の `tsconfig.json` |
 | `@nagiyu/tsconfig/web.json` | web の `tsconfig.json` (`base.json` を継承している) |
-| `@nagiyu/eslint-config/base` | infra、`docs-site` の `eslint.config.mjs` (core と web の設定も土台にしている) |
+| `@nagiyu/eslint-config/base` | `docs-site` の `eslint.config.mjs` (core と web の設定も土台にしている) |
 | `@nagiyu/eslint-config/core` | core、batch の `eslint.config.mjs` ([アーキテクチャの規約](./architecture.md)) |
 | `@nagiyu/eslint-config-next` | web の `eslint.config.mjs`。`@nagiyu/eslint-config/base` の後ろに並べる。Next.js 向けの差分だけを持ち、base は含まない |
 | `@nagiyu/ui/eslint` | web の `eslint.config.mjs`。MUI の直接 import の禁止で、`@nagiyu/ui` が提供する ([UI コンポーネントの規約](./ui-components.md)) |
@@ -28,7 +28,6 @@ sources_hash: 5ac54b86dff7ca935cdb424614e209f2870376372b75bd7d1fc79571e3597c38
 
 例外は次のとおり。
 
-- infra は `@nagiyu/tsconfig/base.json` ではなく `infra/tsconfig.json` を土台にする。CDK の実行に合わせた設定が要るためである。`infra/shared` は何も継承せず、同じ設定を自分で書いている。
 - `docs-site` は、ルートと同じ内容の `.prettierrc` を自分でも持つ。
 
 ### 共通設定で対応できないときだけ上書きし、理由をコメントに書く

@@ -17,7 +17,6 @@ npm workspaces によるモノレポの、ディレクトリ・パッケージ�
 | 場所 | 置くもの |
 |---|---|
 | `services/<service>/core`、`web`、`batch` | サービスのパッケージ |
-| `infra/*` | CDK |
 | `docs-site` | docs の公開サイト |
 
 npm に出す `@nagiyu/toolchain` (`packages/toolchain/`) は、ワークスペースにしない。理由は [npm パッケージの管理の規約](packages.md) にある。
@@ -37,7 +36,6 @@ npm に出す `@nagiyu/toolchain` (`packages/toolchain/`) は、ワークスペ�
 | 場所 | パッケージ名 |
 |---|---|
 | `services/<service>/core`、`web`、`batch` | `@nagiyu/<service>-core`、`@nagiyu/<service>-web`、`@nagiyu/<service>-batch` |
-| `infra/<name>` | `@nagiyu/infra-<name>` |
 | `docs-site` | `@nagiyu/docs-site` |
 
 名前をディレクトリから導ける形にそろえると、CI や `--workspace` での指定が推測できる。ワークフローではパス (`services/hoge`) ではなく、このパッケージ名で指定する ([ワークフローの規約](./workflows.md))。
