@@ -99,4 +99,4 @@ nagiyu-platform と、版を持たないリポジトリ (テンプレート) に
 
 ## 対象外
 
-定期実行のワークフローが起票する Issue は、本規約の対象外とする。タイトルは `[Exploratory]`、`[NPM管理]` などワークフローごとの固有のプレフィックスで、ラベル (`weekly-check`、`exploratory-test` など) も、ワークフローごとの識別と重複起票の検出に使うためである。起票の振る舞いは [定期の Issue 起票](../specs/ci/scheduled-issues.md) にある。
+定期実行のワークフローが起票する Issue は、本規約の対象外とする。タイトルは `[NPM管理]` などワークフローごとの固有のプレフィックスで、ラベル (`weekly-check` など) も、ワークフローごとの識別と重複起票の検出に使うためである。起票の振る舞いは [定期の Issue 起票](../specs/ci/scheduled-issues.md) にある。
