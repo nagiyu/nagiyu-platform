@@ -224,9 +224,9 @@ Follow-up TODOs: なし
 
 | 対象 | 規則 | 例 |
 |------|------|-----|
-| 作業ブランチ | `feature/{AppName}/{description}` | `feature/Portal/add-notification` |
-| 統合ブランチ | `integration/{AppName}` | `integration/Portal` |
-| GitHub Actions | `{target}-verify-fast.yml` / `{target}-verify-full.yml` | `portal-verify-fast.yml` |
+| 作業ブランチ | `feature/{AppName}/{description}` | `feature/Example/add-notification` |
+| 統合ブランチ | `integration/{AppName}` | `integration/Example` |
+| GitHub Actions | `{target}-verify-fast.yml` / `{target}-verify-full.yml` | `example-verify-fast.yml` |
 | パッケージ名 | `@nagiyu/{name}` | `@nagiyu/common` |
 
 ---

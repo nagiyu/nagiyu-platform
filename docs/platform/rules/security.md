@@ -20,7 +20,7 @@ API の入力、フォームの値、環境変数、外部サービスの応答�
 
 ### `dangerouslySetInnerHTML` には、サニタイズかエスケープを通した文字列だけを渡す
 
-利用者や外部から来た文字列を、そのまま渡さない。HTML として描くときは DOMPurify (Portal は `isomorphic-dompurify`) でサニタイズする。JSON-LD のように HTML ではなく、`<script>` の中身として出すものは、`<` を `\u003c` に置き換えるなどしてエスケープする。`</script>` で `<script>` が閉じるのを防ぐためである。Portal は、Markdown から作った HTML をサニタイズしてから渡し、JSON-LD の文字列を、`<` を `\u003c` へ置き換える関数 (`jsonLdScript`) を通してから渡している。
+利用者や外部から来た文字列を、そのまま渡さない。HTML として描くときは DOMPurify でサニタイズする。JSON-LD のように HTML ではなく、`<script>` の中身として出すものは、`<` を `\u003c` に置き換えるなどしてエスケープする。`</script>` で `<script>` が閉じるのを防ぐためである。
 
 ```tsx
 // OK: エスケープした文字列

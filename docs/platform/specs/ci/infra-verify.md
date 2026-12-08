@@ -4,7 +4,7 @@ sources:
   - .github/actions/list-service-workspaces/action.yml
   - .github/actions/list-service-workspaces/list.js
   - .github/workflows/infra-shared-verify.yml
-sources_hash: 6eef3827d1e7d8927d264d1410ea2b6f457135d08ec2bb07594378799cb998c7
+sources_hash: ef3ee393b6fce8c17ec4d966d4a77a3bf18b434530ef84da5216e3057ec708f2
 ---
 
 # infra の検証
@@ -76,4 +76,4 @@ flowchart LR
 
 - **ワークスペースを `dirs` から導く**: ビルドと synth をワークフローごとに手で書くと、形がばらついて検査が漏れる。ディレクトリから導けば、infra のパッケージを足してもワークフローを書き換えずに済む。
 - **lint などと分ける**: infra の検査は、lint や test を持つかによらず、ビルドできることと synth できることだけを見る。対象は `build` を持つかどうかで決める。
-- **`dirs` がワークスペースを指すときは配下を拾わない**: `infra` 自体がワークスペースなので、配下も拾うと `infra/*` まで巻き込む。拾わないことで、ルートの `infra` だけを対象にできる。
+- **`dirs` がワークスペースを指すときは配下を拾わない**: `dirs` の指すディレクトリがワークスペースで、その配下にもワークスペースがあるとき、配下も拾うと巻き込む。拾わないことで、指したワークスペースだけを対象にできる。

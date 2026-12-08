@@ -1,9 +1,7 @@
 ---
 sources:
   - infra/shared/lib/reports-hosting-stack.ts
-  - infra/root/cloudfront-stack.ts
-  - infra/root/cloudfront-lambda-stack.ts
-sources_hash: 276a708dbde13d5c2b8686b6a4af645b1373fab297bcfaf1fa63e472f646a292
+sources_hash: 8c71aca5d37bd26b32b35b765054fa68547bb4580a7167d044830cdc825f71e0
 ---
 
 # CloudFront の共通部品の使い方
@@ -14,10 +12,10 @@ Lambda の Function URL をオリジンにする CloudFront ディストリビ�
 
 ## レスポンスヘッダーポリシーの使い方
 
-`CloudFrontStackBase` を使わず、`createResponseHeadersPolicy` を直接呼ぶスタックもある (Portal の prod の `infra/root/cloudfront-stack.ts`、E2E レポート)。
+`CloudFrontStackBase` を使わず、`createResponseHeadersPolicy` を直接呼ぶスタックもある (E2E レポート)。
 
 X-Frame-Options を `SAMEORIGIN` にするのは、E2E レポート (shared) だけ。自身のフレームを表示するため、`DENY` では表示できない。`CloudFrontStackBase` は指定を渡さず常に `DENY` なので、`SAMEORIGIN` にするには `createResponseHeadersPolicy` を直接呼ぶ。
 
 ### noindex
 
-検索エンジンに載せないため、Portal 以外のサービスは noindex を有効にする。Portal は、Lambda で動く dev (`infra/root/cloudfront-lambda-stack.ts`) が noindex を有効にし、ALB と ECS で動く prod (`infra/root/cloudfront-stack.ts`) は noindex にしない (検索エンジンに載せる)。
+検索エンジンに載せないため、サービスは noindex を有効にする。
