@@ -1,10 +1,8 @@
 ---
 sources:
-  - .github/workflows/weekly-exploratory-test.yml
   - .github/workflows/weekly-npm-check.yml
   - .github/actions/find-open-issue/action.yml
   - .github/actions/create-issue/action.yml
-  - .github/workflows/scripts/prepare-issue-body.sh
   - .github/workflows/scripts/prepare-npm-issue.py
   - .github/workflows/scripts/check-npm-outdated.sh
   - .github/workflows/scripts/check-npm-audit.sh
@@ -12,21 +10,20 @@ sources:
   - .github/workflows/scripts/check-version-inconsistency.sh
   - .github/workflows/scripts/check-toolchain-range.mjs
   - .github/workflows/templates/weekly-npm-body.md
-sources_hash: 0ff14112f11f73ac32f25fe2eaea7f0346af53a89c9cf30919b23210994e5bc0
+sources_hash: 2dc85ce512b384b7d2d5baf49c1771b38cd5c2ef4c0022d249e004d047bcc87f
 ---
 
 # 定期の Issue 起票
 
-決まった時刻に、調査や点検の作業を依頼する Issue を自動で起票する週次のワークフロー 2 本。探索的テストと、npm の管理がある。どれも同じ骨格 (重複の確認、本文の生成、起票) で、起票のラベルと本文の作り方だけが違う。
+決まった時刻に、調査や点検の作業を依頼する Issue を自動で起票する週次のワークフロー。npm の管理の 1 本がある。骨格は、重複の確認、本文の生成、起票の順である。
 
 ## 起点
 
 | ワークフロー | 起点 (cron) | 手動実行 |
 |---|---|---|
-| `weekly-exploratory-test.yml` | `17 18 * * 5` (毎週土曜 3:17 JST) | できる |
-| `weekly-npm-check.yml` | 同上 | できる |
+| `weekly-npm-check.yml` | `17 18 * * 5` (毎週土曜 3:17 JST) | できる |
 
-権限は、どれも `issues: write` と `contents: read`。
+権限は、`issues: write` と `contents: read`。
 
 ## 処理
 
@@ -35,37 +32,24 @@ flowchart TD
     A["find-open-issue: 重複確認"] -->|open な Issue がある| S["飛ばす (Summary に既存の Issue を書く)"]
     A -->|ない| B["本文を生成する"]
     B --> C["create-issue: 起票する"]
-    C --> D["npm の管理だけ: claude ラベルを付ける"]
+    C --> D["claude ラベルを付ける"]
 ```
 
 1. `find-open-issue` が、指定したラベルの open な Issue を 1 件探す。あれば `should_create` を `false` にし、Summary に既存の Issue の番号と URL を書いて、以降のステップを飛ばす。なければ `should_create` を `true` にする。
-2. 本文を作る (ワークフローごとに違う。下の表)。
+2. 本文を作る (下の「本文」)。
 3. `create-issue` が、本文のファイルから `gh issue create` で起票し、Summary にタイトルと Issue の番号を書く。Assignee とマイルストーンは付けない (人が付ける)。
-4. `weekly-npm-check.yml` だけ、起票のあとに別のステップで、ラベル `claude` を最後に 1 つだけ付ける (下の「`claude` ラベル」)。
+4. 起票のあとに別のステップで、ラベル `claude` を最後に 1 つだけ付ける (下の「`claude` ラベル」)。
 
 日付は JST で決める。cron の時刻 (UTC の金曜 18:17) は、UTC では前日にあたる。
 
-### ワークフローごとの違い
+### 起票の中身
 
-| ワークフロー | 重複確認のラベル | 起票のラベル | タイトル | 本文の作り方 | ラベルの作成 |
-|---|---|---|---|---|---|
-| `weekly-exploratory-test.yml` | `exploratory-test` | `exploratory-test` | `[Exploratory] 探索的テスト (<日付>)` | テンプレートの置換 | する (色 `5319e7`) |
-| `weekly-npm-check.yml` | `weekly-check` | `dependencies`、`weekly-check`、その後に `claude` | `[NPM管理] <年>年第<週>週 パッケージ管理レポート (<日付>)` | 検査の結果をテンプレートに埋める | `claude` だけする (色 `5319e7`) |
+| 重複確認のラベル | 起票のラベル | タイトル |
+|---|---|---|
+| `weekly-check` | `dependencies`、`weekly-check`、その後に `claude` | `[NPM管理] <年>年第<週>週 パッケージ管理レポート (<日付>)` |
 
-- `weekly-exploratory-test.yml` は、起票の前に `gh label create` でラベルを作る。すでにあってもエラーにしない (`|| true`)。説明は「週次の探索的テスト」。
-- `weekly-npm-check.yml` は、`dependencies` と `weekly-check` を作らず、すでにある前提で動く。`claude` だけは、付ける前に `gh label create` で作る (すでにあってもエラーにしない)。
+- `dependencies` と `weekly-check` を作らず、すでにある前提で動く。`claude` だけは、付ける前に `gh label create` で作る (すでにあってもエラーにしない。色 `5319e7`)。
 - 週のタイトルの `<週>` は `date +%U` (日曜始まりの週番号) の値。
-
-### テンプレートの置換 (exploratory)
-
-`prepare-issue-body.sh <テンプレートのパス>` が、テンプレートの `{{NEXT_DATE}}` と `{{CREATE_TIME}}` を置換して標準出力に書く。
-
-| 置換する語 | 値 |
-|---|---|
-| `{{NEXT_DATE}}` | 次の土曜日 (JST。`date -d "next saturday"`)。環境変数が未指定なら `未定` |
-| `{{CREATE_TIME}}` | 起票の日時 (JST、`<日付> <時刻> JST`)。環境変数が未指定なら今の JST |
-
-起票後の Summary に「次回作成予定」として `NEXT_DATE` を書く。
 
 ### npm の管理 (`weekly-npm-check.yml`)
 
@@ -147,7 +131,7 @@ flowchart TD
 ## 理由
 
 - 重複確認は、同じ作業の Issue が open のまま積み上がらないようにする。open な Issue が残っているうちは、新しく起票しない。
-- `weekly-npm-check.yml` だけ重複確認を別のジョブに分けるのは、`npm ci` などの重い処理の前に判定し、既存の Issue があれば後続のジョブごと飛ばすため。
+- 重複確認を別のジョブに分けるのは、`npm ci` などの重い処理の前に判定し、既存の Issue があれば後続のジョブごと飛ばすため。
 - 日付を JST で決めるのは、週次の実行時刻 (UTC の金曜 18:17) が、UTC では JST の日付の前日にあたるため。
 - `npm outdated` や `npm audit` が失敗したとき 0 件として報告しないのは、本文が「問題なし」に見えてしまうため。
 - `check-toolchain-range.mjs` が失敗しても exit 0 で JSON を出すのは、他の検査と同じく、本文で `取得失敗` と知らせて起票まで進めるため。
