@@ -26,8 +26,6 @@ description: 探索的テストの進め方の指針。探索的テストの Iss
 | `<docs ディレクトリ>` | サービスの文書のディレクトリ |
 | `<CI ワークフロー>` | E2E を回す CI のワークフローのファイル |
 
-nagiyu-platform の `services/` にまだあるサービスは、サービスのスキルの代わりに、このスキルの `references/services.md` のそのサービスの節と、`scripts/fake-aws/` を使う。
-
 ## 1. 準備
 
 リポジトリルートで依存を入れ (`npm ci`)、サービスのスキルの起動の手順にある事前のビルドをする。ビルドしないと API が `Module not found` で 500 になる。
@@ -96,4 +94,3 @@ nagiyu-platform の `services/` にまだあるサービスは、サービスの
 | パス | 内容 |
 |---|---|
 | `references/explorer-instructions.md` | 探索担当に渡す共通の指示 |
-| `references/services.md` | nagiyu-platform の `services/` にあるサービスの、起動の手順と勘所、渡すパス |
