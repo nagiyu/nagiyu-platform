@@ -1,32 +1,22 @@
 # Nagiyu Platform
 
-本リポジトリは複数のアプリケーションをモノレポとして管理する。
-AWS 上で稼働する各サービスを共通基盤上で運用しつつ、各サービス個別の開発とリリースを柔軟に行う。
+本リポジトリは、nagiyu の複数のリポジトリを統括する。規約と文書、道具の版の決定、CI の検査を持つ。
+サービスと、サービスが乗る共通の基盤 (nagiyu/nagiyu-shared-infra) は、別のリポジトリにある。リポジトリの種類と置き場所は [リポジトリの種類と知ってよい範囲の規約](docs/platform/rules/repositories.md) を参照。
 
 ---
 
 ## フォルダ構成
 
 ```
-infra/                  # インフラ関連
-|   |
-|   +-- shared/         # 共通リソース
-|   |   |
-|   |   +-- iam/        # IAM ユーザー、ポリシー
-|   |   |
-|   |   +-- vpc/        # VPC 関連
-|   |
-|   +-- app-A/          # アプリケーション固有
-|
-services/               # アプリケーション
-|   |
-|   +-- app-A/          # アプリケーション固有
-|
 docs/                   # ドキュメント関連
 |   |
-|   +-- services/       # サービスごとの要件と仕様
+|   +-- services/       # サービスの文書の雛形
 |   |
-|   +-- platform/       # 共通基盤の仕様 (specs/) と開発の規約 (rules/)
+|   +-- platform/       # 共通の仕様 (specs/) と開発の規約 (rules/)
+|
+docs-site/              # docs/ を公開する VitePress サイト
+packages/toolchain/     # 道具の版を束ねる @nagiyu/toolchain
+tools/icon/             # アイコンの素材
 ```
 
 開発の規約は [docs/platform/rules/](docs/platform/rules/) を参照。

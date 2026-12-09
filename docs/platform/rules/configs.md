@@ -2,12 +2,12 @@
 sources:
   - package.json
   - .prettierrc
-sources_hash: 5ac54b86dff7ca935cdb424614e209f2870376372b75bd7d1fc79571e3597c38
+sources_hash: c345a662bd599246fa611c4493ee2c34d6ec20f52b8e2e0941e9bb8f4ace4a30
 ---
 
 # 設定ファイルの規約
 
-共通の設定パッケージ (`@nagiyu/tsconfig`・`@nagiyu/eslint-config`・`@nagiyu/eslint-config-next`・`@nagiyu/playwright-config`)、`.prettierrc` を、各パッケージがどう使うかの規則。設定の中身は、そのファイルかパッケージを読む。
+共通の設定パッケージ (`@nagiyu/tsconfig`・`@nagiyu/eslint-config`・`@nagiyu/eslint-config-next`・`@nagiyu/playwright-config`)、`.prettierrc` を、各パッケージがどう使うかの規則。サービスのリポジトリがこれに従い、nagiyu-platform では `docs-site` が当たる。設定の中身は、そのファイルかパッケージを読む。
 
 ## 共通設定の継承
 

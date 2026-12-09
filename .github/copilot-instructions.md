@@ -12,19 +12,19 @@
 
 ## プロジェクト概要
 
-- **プロジェクト**: Nagiyu Platform（AWS上のモノレポ）
-- **技術スタック**: Next.js + TypeScript + Material-UI + Jest + Playwright
-- **テスト戦略**: 2段階CI（Fast/Full）、スマホファースト
-- **デプロイ**: AWS（CloudFormation/CDK, CloudFront, Lambda, ECR）
+- **プロジェクト**: Nagiyu Platform（統括のリポジトリ。規約・docs・道具の版の決定・CI の検査を持つ。サービスと基盤は別のリポジトリ）
+- **技術スタック**: TypeScript + VitePress + Jest
 
-### モノレポ構成
+### 構成
 
 ```
-services/          # アプリケーション
-└── {service}/                # サービス（core / web / batch）
+docs/              # 永続ドキュメント
+docs-site/         # docs/ を公開する VitePress サイト
+packages/          # @nagiyu/toolchain
+tools/             # アイコンの素材
 ```
 
-共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) と CDK の共通部品 (`@nagiyu/infra-common`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか、nagiyu/nagiyu-infra-common) にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版を使う。
+共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) と CDK の共通部品 (`@nagiyu/infra-common`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか、nagiyu/nagiyu-infra-common) にあり、変更と publish もそちらで行う。サービスのリポジトリは npm の版を使う。
 
 ---
 
