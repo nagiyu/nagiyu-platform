@@ -3,14 +3,13 @@ name: Verify - docs の出典と配置
 # docs/ の文書は docs/layout.json の配置に置く。コードの写しになる文書は、
 # frontmatter に元のソースのハッシュを持つ。
 # 配置に当たらない文書と、ソースを変えたのに作り直していない文書を、マージ前に止める。
-# 未実装の仕様 (unimplemented: true) は develop / master に入れないため、その向きの PR では禁止する。
+# 未実装の仕様 (unimplemented: true) は develop に入れないため、その向きの PR では禁止する。
 # 依存を足さずランナーの Node で動かすため、setup-node は使わない。
 
 on:
   pull_request:
     branches:
       - develop
-      - master
       - 'integration/**'
 
 env:
@@ -31,7 +30,7 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          if [ "$BASE_REF" = "develop" ] || [ "$BASE_REF" = "master" ]; then
+          if [ "$BASE_REF" = "develop" ]; then
             node .github/workflows/scripts/docs-structure.mjs check --forbid-unimplemented
           else
             node .github/workflows/scripts/docs-structure.mjs check
@@ -65,7 +64,7 @@ jobs:
               body += `| ${job} | ${emoji} ${result} |\n`;
             }
             if (!allSuccess) {
-              body += '\n> 出典のコードが変わった文書は、`docs-write` スキルに沿って本文が今のコードと合っているかを確かめてから作り直してください。配置に当たらない文書は `docs/layout.json` の配置に置いてください。未実装の文書は develop / master に入れられません。\n';
+              body += '\n> 出典のコードが変わった文書は、`docs-write` スキルに沿って本文が今のコードと合っているかを確かめてから作り直してください。配置に当たらない文書は `docs/layout.json` の配置に置いてください。未実装の文書は develop に入れられません。\n';
             }
             body += `\n[View workflow run](${context.payload.repository.html_url}/actions/runs/${context.runId})`;
             github.rest.issues.createComment({ issue_number: context.issue.number, owner: context.repo.owner, repo: context.repo.repo, body: body });

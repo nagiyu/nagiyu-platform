@@ -6,27 +6,22 @@
 
 - **言語**: TypeScript 5.x
 - **ランタイム**: Node.js 22+
-- **フレームワーク**: Next.js（Web）、AWS Lambda（Batch）
-- **テスト**: Jest（ユニット）、Playwright（E2E）
+- **フレームワーク**: VitePress（docs-site）
+- **テスト**: Jest（ユニット）
 - **CI/CD**: GitHub Actions
-- **インフラ**: AWS（CDK）
-- **パッケージ管理**: npm workspaces（モノレポ）
+- **パッケージ管理**: npm workspaces
 
 ## プロジェクト構成
 
 ```text
 nagiyu-platform/
-├── services/           # サービス固有パッケージ
-│   └── {service}/
-│       ├── core/       # ビジネスロジック（フレームワーク非依存）
-│       ├── web/        # Next.js UI
-│       └── batch/      # バッチ処理
-├── infra/              # インフラ（AWS CDK）
-├── configs/            # 共通設定（tsconfig.base、eslint.config.base）
-└── docs/               # ドキュメント
+├── docs/               # ドキュメント
+├── docs-site/          # docs/ を公開する VitePress サイト
+├── packages/           # @nagiyu/toolchain（道具の版を束ねる）
+└── tools/              # アイコンの素材
 ```
 
-共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか) にあり、変更と publish もそちらで行う。
+サービスと基盤（nagiyu/nagiyu-shared-infra）は別のリポジトリにある。共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) も、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか) にあり、変更と publish もそちらで行う。
 
 ## コマンド
 
@@ -34,22 +29,21 @@ nagiyu-platform/
 # テスト実行
 npm run test --workspace @nagiyu/{package}
 npm run test:coverage --workspace @nagiyu/{package}
-npm run test:e2e --workspace {package}
 
 # Lint / フォーマット
 npm run lint --workspace @nagiyu/{package}
 npm run format:check --workspace @nagiyu/{package}
 npm run format --workspace @nagiyu/{package}
 
-# ビルド（共通ライブラリは registry の @nagiyu/* を使うため、ルートではビルドしない）
-npm run build --workspace {service-web}
+# docs-site のビルド
+npm run build --workspace @nagiyu/docs-site
 ```
 
 ## コードスタイル
 
 ### TypeScript
 
-- `configs/tsconfig.base.json` を継承すること
+- `@nagiyu/tsconfig` を継承すること
 - strict mode 必須
 - 型定義は `types/` ディレクトリに集約
 - クラスプロパティはコンストラクタパラメータで定義しない
@@ -57,7 +51,7 @@ npm run build --workspace {service-web}
 
 ### ESLint
 
-- `configs/eslint.config.base.mjs` を継承すること
+- `@nagiyu/eslint-config` を継承すること
 - `@typescript-eslint/parameter-properties`: クラスプロパティの明示定義を強制
 - `@typescript-eslint/explicit-member-accessibility`: アクセス修飾子を強制
 

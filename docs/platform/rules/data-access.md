@@ -32,7 +32,7 @@ DynamoDB を使うサービスで、データアクセス層とテーブルを�
 
 PK / SK は `ENTITY#id` の形にする (例: `USER#123`)。GSI のキー属性は `GSI1PK` / `GSI1SK` のように番号つきで名付ける。テーブルのキー属性は `PK` / `SK` にする。InMemory 側でこの形を再現するのが nagiyu/nagiyu-aws の `docs/in-memory-single-table-store.md` である。
 
-例外がある。サービスのテーブルではなく、全サービスが書き Admin が読む共有のエラーイベントのテーブル (`infra/shared` が持つ) は、サービスごとの 1 つのテーブルの外にある ([エラーイベントのテーブル](../specs/data/error-events.md))。
+例外がある。サービスのテーブルではなく、全サービスが書き Admin が読む共有のエラーイベントのテーブル (nagiyu/nagiyu-shared-infra が持つ) は、サービスごとの 1 つのテーブルの外にある ([エラーイベントのテーブル](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/data/error-events.md))。
 
 ### TTL の属性名は `TTL` に揃える
 

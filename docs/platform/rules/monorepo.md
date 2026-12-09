@@ -1,28 +1,25 @@
 ---
 sources:
   - package.json
-sources_hash: 2e66df5ca0e73fe0cb80151c7358a0610928dd3fd4f1b996b9a0ee081dca9f9d
+sources_hash: 6598d54524a9739446064a877fce4f5d0e4d3a3bedd115ac3c2d4c68b5d0f09a
 ---
 
 # モノレポの構成の規約
 
-npm workspaces によるモノレポの、ディレクトリ・パッケージ名・ワークスペースの形と、サービスを足すときの決まり。各パッケージの責務と依存の方向は [アーキテクチャの規約](./architecture.md)、ワークフローの足し方は [ワークフローの規約](./workflows.md) にある。
+npm workspaces によるモノレポの、ディレクトリ・パッケージ名・ワークスペースの形と、サービスを足すときの決まり。サービスのリポジトリがこの形に従う。nagiyu-platform 自身のワークスペースは `docs-site` だけである。各パッケージの責務と依存の方向は [アーキテクチャの規約](./architecture.md)、ワークフローの足し方は [ワークフローの規約](./workflows.md) にある。
 
 ## ワークスペース
 
 ### ワークスペースは、ルートの `package.json` の `workspaces` に載る場所に置く
 
-載らないパッケージは npm の対象にならず、依存の解決も `npm run --workspaces` の一括実行も効かない。CI が検査の対象を決めるときも `workspaces` を展開して読む ([サービスの PR 検証](../specs/ci/service-verify.md))。載せる場所は次のとおり。
+載らないパッケージは npm の対象にならず、依存の解決も `npm run --workspaces` の一括実行も効かない。載せる場所は次のとおり。`services/` 以下はサービスのリポジトリの場所で、nagiyu-platform には無い。
 
 | 場所 | 置くもの |
 |---|---|
 | `services/<service>/core`、`web`、`batch` | サービスのパッケージ |
-| `infra/*` | CDK |
 | `docs-site` | docs の公開サイト |
 
 npm に出す `@nagiyu/toolchain` (`packages/toolchain/`) は、ワークスペースにしない。理由は [npm パッケージの管理の規約](packages.md) にある。
-
-`workspaces` には、実在しない場所のパターン (`web-*`、`batch-*`、`api`) も並んでいるが、使っているサービスはない。
 
 ## ディレクトリ名
 
@@ -37,7 +34,6 @@ npm に出す `@nagiyu/toolchain` (`packages/toolchain/`) は、ワークスペ�
 | 場所 | パッケージ名 |
 |---|---|
 | `services/<service>/core`、`web`、`batch` | `@nagiyu/<service>-core`、`@nagiyu/<service>-web`、`@nagiyu/<service>-batch` |
-| `infra/<name>` | `@nagiyu/infra-<name>` |
 | `docs-site` | `@nagiyu/docs-site` |
 
 名前をディレクトリから導ける形にそろえると、CI や `--workspace` での指定が推測できる。ワークフローではパス (`services/hoge`) ではなく、このパッケージ名で指定する ([ワークフローの規約](./workflows.md))。

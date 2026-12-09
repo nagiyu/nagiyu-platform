@@ -1,7 +1,7 @@
 ---
 sources:
   - package.json
-sources_hash: 2e66df5ca0e73fe0cb80151c7358a0610928dd3fd4f1b996b9a0ee081dca9f9d
+sources_hash: 6598d54524a9739446064a877fce4f5d0e4d3a3bedd115ac3c2d4c68b5d0f09a
 ---
 
 # E2E の規約
@@ -77,7 +77,7 @@ seed はリポジトリの `create` の経路で入れる。not found や空の�
 
 ### スマホファーストで書き、デスクトップは補助にする
 
-デバイスは `chromium-desktop`、`chromium-mobile`、`webkit-mobile` の 3 つで、構成は `@nagiyu/playwright-config` にある。どのデバイスをどの CI で流すかは [E2E](../specs/ci/e2e.md) にある。
+デバイスは `chromium-desktop`、`chromium-mobile`、`webkit-mobile` の 3 つで、構成は `@nagiyu/playwright-config` にある。
 
 ## ブラウザ固有の落とし穴
 

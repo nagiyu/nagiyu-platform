@@ -63,7 +63,7 @@ Node はルートの `package.json` の `engines` より古いことがある。
 
 ### 契約テストは、CI と同じイメージの DynamoDB Local を手元で起動して流す
 
-イメージとポートは [サービスの PR 検証](../specs/ci/service-verify.md) にあり、接続先と認証情報の既定値は nagiyu/nagiyu-aws の `docs/testing.md` にある。CI と同じイメージ名 (`amazon/dynamodb-local`) を使い、手元だけ別のイメージで流して結果が食い違うことを避ける。CI 側はタグを固定していないため、版までは揃わない。
+接続先と認証情報の既定値は nagiyu/nagiyu-aws の `docs/testing.md` にある。CI は公式のイメージ `amazon/dynamodb-local` をタグを固定せずに使うため、手元でも同じイメージ名を使い、別のイメージで流して結果が食い違うことを避ける。版までは揃わない。
 
 起動は次のとおり。
 
@@ -98,4 +98,4 @@ push するのは、運用の決まり (`CLAUDE.md` の「コミット・push」
 
 ### AWS CLI は `--profile nagiyu-dev` か `--profile nagiyu-prod` を毎回付ける
 
-環境変数のアクセスキーが優先されるため、`AWS_PROFILE` では切り替わらない。プロファイルなしの呼び出しは AccessDenied になるが、権限不足ではなく呼び方の誤りである。読み取りを諦めて人に頼む前に、[Claude の AWS アクセス](../specs/resource/claude-access.md) を確かめる。アカウントの構成は [AWS アカウントとアクセス](./aws-accounts.md) にある。
+環境変数のアクセスキーが優先されるため、`AWS_PROFILE` では切り替わらない。プロファイルなしの呼び出しは AccessDenied になるが、権限不足ではなく呼び方の誤りである。読み取りを諦めて人に頼む前に、[Claude の AWS アクセス](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/claude-access.md) を確かめる。アカウントの構成は [AWS アカウントとアクセス](./aws-accounts.md) にある。

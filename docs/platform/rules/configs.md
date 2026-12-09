@@ -2,12 +2,12 @@
 sources:
   - package.json
   - .prettierrc
-sources_hash: 5ac54b86dff7ca935cdb424614e209f2870376372b75bd7d1fc79571e3597c38
+sources_hash: c345a662bd599246fa611c4493ee2c34d6ec20f52b8e2e0941e9bb8f4ace4a30
 ---
 
 # 設定ファイルの規約
 
-共通の設定パッケージ (`@nagiyu/tsconfig`・`@nagiyu/eslint-config`・`@nagiyu/eslint-config-next`・`@nagiyu/playwright-config`)、`.prettierrc` を、各パッケージがどう使うかの規則。設定の中身は、そのファイルかパッケージを読む。
+共通の設定パッケージ (`@nagiyu/tsconfig`・`@nagiyu/eslint-config`・`@nagiyu/eslint-config-next`・`@nagiyu/playwright-config`)、`.prettierrc` を、各パッケージがどう使うかの規則。サービスのリポジトリがこれに従い、nagiyu-platform では `docs-site` が当たる。設定の中身は、そのファイルかパッケージを読む。
 
 ## 共通設定の継承
 
@@ -19,7 +19,7 @@ sources_hash: 5ac54b86dff7ca935cdb424614e209f2870376372b75bd7d1fc79571e3597c38
 |---|---|
 | `@nagiyu/tsconfig/base.json` | core、batch、`docs-site` の `tsconfig.json` |
 | `@nagiyu/tsconfig/web.json` | web の `tsconfig.json` (`base.json` を継承している) |
-| `@nagiyu/eslint-config/base` | infra、`docs-site` の `eslint.config.mjs` (core と web の設定も土台にしている) |
+| `@nagiyu/eslint-config/base` | `docs-site` の `eslint.config.mjs` (core と web の設定も土台にしている) |
 | `@nagiyu/eslint-config/core` | core、batch の `eslint.config.mjs` ([アーキテクチャの規約](./architecture.md)) |
 | `@nagiyu/eslint-config-next` | web の `eslint.config.mjs`。`@nagiyu/eslint-config/base` の後ろに並べる。Next.js 向けの差分だけを持ち、base は含まない |
 | `@nagiyu/ui/eslint` | web の `eslint.config.mjs`。MUI の直接 import の禁止で、`@nagiyu/ui` が提供する ([UI コンポーネントの規約](./ui-components.md)) |
@@ -28,7 +28,6 @@ sources_hash: 5ac54b86dff7ca935cdb424614e209f2870376372b75bd7d1fc79571e3597c38
 
 例外は次のとおり。
 
-- infra は `@nagiyu/tsconfig/base.json` ではなく `infra/tsconfig.json` を土台にする。CDK の実行に合わせた設定が要るためである。`infra/shared` は何も継承せず、同じ設定を自分で書いている。
 - `docs-site` は、ルートと同じ内容の `.prettierrc` を自分でも持つ。
 
 ### 共通設定で対応できないときだけ上書きし、理由をコメントに書く
@@ -84,7 +83,7 @@ web の `next.config.ts` は、共通の土台を import せず、各サービ�
 
 ### パッケージは標準のスクリプト名を定義する
 
-CI は、パッケージが持つスクリプトの名前で、かける検査を決める ([サービスの PR 検証](../specs/ci/service-verify.md))。スクリプトを定義しないと、その検査はかからず、CI も赤くならない。
+CI は、パッケージが持つスクリプトの名前で、かける検査を決める。スクリプトを定義しないと、その検査はかからず、CI も赤くならない。
 
 | スクリプト | 内容 | 持つパッケージ |
 |---|---|---|

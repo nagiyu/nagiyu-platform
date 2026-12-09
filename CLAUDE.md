@@ -55,7 +55,7 @@
 - **自分で置いた前提を、合意や制約として扱わない**: 人と合意していないこと (PR の向き先、CI をいつ通すか等) を、守るべき前提にしない。それを守るために合意した前提を曲げそうになったら、障壁は自分の思い込みの側にある。合意の範囲で進める道があれば黙ってそれを選び、合意を崩す案を選択肢として並べない (並べることも「変えるよう提案する」に含む)。
 - 起票時はタイトルに種別プレフィックスを付け、親 Issue に**サービスラベルを付ける**（サブ Issue には付けない）。マイルストーン・Assignee は **Claude が付与しない**（人力で付ける）（→ [Issue の分類](docs/platform/rules/issues-and-prs.md)）。
 - **integration の判断は Issue 本文に書かない**（ブランチが存在することで伝わる）。
-- **起票するか否かの判断**: develop に入る資材は、リリース時に「どこで・どの資材が入ったか」を追えるよう **基本的に Issue を立てる**。ただし **既存 Issue の管轄内**（その Issue の対応中・dev 反映後に見つかったバグ等、混入源が同じもの）は、リリースまで元 Issue が対応スコープを持つため **新規起票しない**。起票は強制しない（規模ではなく「独立した資材か／既存 Issue の管轄内か」で判断する）。
+- **起票するか否かの判断**: develop に入る資材は、「どこで・どの資材が入ったか」を後から追えるよう **基本的に Issue を立てる**。ただし **既存 Issue の管轄内**（その Issue の対応中・dev 反映後に見つかったバグ等、混入源が同じもの）は、同じ Issue の対応の続きであり、元 Issue が対応スコープを持つため **新規起票しない**。起票は強制しない（規模ではなく「独立した資材か／既存 Issue の管轄内か」で判断する）。
 
 ### 継ぎ目モデル（コンテキストの引き継ぎ）
 
@@ -133,7 +133,7 @@ Issue / コメントは **「セッションの継ぎ目」をつなぐ媒体**�
     - **親（メイン）Issue**: 全資材が develop に載り、確認 (下記) を終えた時点でクローズする。
     - **サブ Issue**: integration 等のトピックブランチへ取り込まれ、確認を終えた時点でクローズしてよい (進捗を可視化するため)。
     - 確認は次のとおり。
-        - **反映確認**: dev へデプロイされる取り込みのたびに (integration を切った対応では、integration への取り込みの後と、develop への取り込みの後の両方で)、デプロイが成功し、資材が dev に載って各サービスが応答すること。全件必須。デプロイ先 (ホスト名・スタック・ワークフロー) は `docs/services/<service>/specs/deploy.md` と `docs/platform/specs/deploy.md` にある。
+        - **反映確認**: dev へデプロイされる取り込みのたびに (integration を切った対応では、integration への取り込みの後と、develop への取り込みの後の両方で)、デプロイが成功し、資材が dev に載って各サービスが応答すること。全件必須。デプロイ先 (ホスト名・スタック・ワークフロー) は `docs/services/<service>/specs/deploy.md` と [nagiyu-shared-infra のデプロイ先](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/deploy.md) にある。
         - **動作確認**: 変更した機能とその呼び出し元が動くことを確かめる。環境に依存しないもの (見た目、クライアント側の挙動など) は手元で確かめる。dev で確かめるのは、dev の環境に依存するもの (実際の認証、AWS のリソース、インフラ、外部との連携など) だけ。
         - 人に頼むのは、dev でしか確かめられず、Claude が触れないもの (ログインが要る画面操作など) だけ。頼むときは、手元で確かめられない理由を添える。
     - dev に資材が出ない変更 (docs 更新など) は、確認を畳んでクローズしてよい。
@@ -153,7 +153,7 @@ Issue / コメントは **「セッションの継ぎ目」をつなぐ媒体**�
 
 ## integration の考え方
 
-integration は **develop の「いつでもリリース可能」を守る**ための仕組みである。完成前の対応が develop に載ると、完成済みの対応だけを先にリリースできなくなる。integration はその手前で**資材を組み立て・dev 環境で検証する場**であり、develop に載るのは常に完結した単位になる。（dev 環境の後勝ち上書きは前提として許容している。）
+integration は **develop に完結した資材だけを載せる**ための仕組みである。develop に入った時点が正になるため、完成前の対応が載ると、それが今の状態として読まれる。integration はその手前で**資材を組み立て・dev 環境で検証する場**であり、develop に載るのは常に完結した単位になる。（dev 環境の後勝ち上書きは前提として許容している。）
 
 - integration が活きるのは、たとえば「複数段階で積み上げる」「dev に出してみないと検証できない」「完成前に develop を汚したくない」対応。
 - **dev に資材が出ない軽量変更**（CLAUDE.md / docs 更新、小さなワークフロー改修など）は、integration を切らず **develop へ直接 Draft PR** でよい。
@@ -173,8 +173,8 @@ integration は **develop の「いつでもリリース可能」を守る**た�
     - PR のマージ
     - PR のクローズ（明示的な指示がある場合を除く）
 - **ラベル・マイルストーン・Assignee の付与・変更**（Issue / PR 共通。自分が起票した親 Issue へのサービスラベル付与は除く）
-- **`develop` / `master` ブランチへの直接 push**
-- **`develop` / `master` ブランチへの強制 push（force push）**
+- **`develop` ブランチへの直接 push**
+- **`develop` ブランチへの強制 push（force push）**
 - **`integration/xxx` → `develop` の PR 作成**（人の確認が取れた場合のみ可）
 - **既存 PR の説明・タイトルの大幅な書き換え**（軽微な修正は可）
 - **Issue / PR への過剰なコメント投下**（必要なときだけ）
@@ -192,12 +192,12 @@ integration は **develop の「いつでもリリース可能」を守る**た�
 ## ブランチ戦略の概要
 
 ```
-作業ブランチ (名前は自由)  →  integration/**  →  develop  →  master
-                                (Fast CI)        (Full CI)    (本番)
+作業ブランチ (名前は自由)  →  integration/**  →  develop
 ```
 
+- このリポジトリは master を運用しない。develop に入った時点が正になる (マイルストーンも置かない)
+- 資材 (サービス・基盤・部品) は別のリポジトリにあり、そちらは develop と master を持ってリリースする
 - `integration/**` と `develop` は dev 環境へ自動デプロイされる
-- `master` は本番デプロイ
 - 軽量・非デプロイ変更（docs 等）は integration を切らず `develop` へ直接 Draft PR でよい（→「integration の考え方」）
 - 詳細は [`docs/platform/rules/branching.md`](docs/platform/rules/branching.md) を参照
 
@@ -207,7 +207,7 @@ integration は **develop の「いつでもリリース可能」を守る**た�
 
 **MUST: 実装は必ずドキュメント (Issue 本文または `docs/`) に従う。ドキュメントなしに実装しない**
 
-- **新規・大規模の対応**: 実装の前に、要件と仕様を `docs/` に書く。仕様は未実装 (`unimplemented: true`) として書き、integration ブランチの上で進め、実装とともに出典 (`sources`) を埋めて未実装を外す。未実装の文書は develop / master に入れない (CI が止める)
+- **新規・大規模の対応**: 実装の前に、要件と仕様を `docs/` に書く。仕様は未実装 (`unimplemented: true`) として書き、integration ブランチの上で進め、実装とともに出典 (`sources`) を埋めて未実装を外す。未実装の文書は develop に入れない (CI が止める)
 - **小規模の対応**: Issue 本文と、セッション内のコンテキスト (オーケストから実装サブエージェントへのプロンプト) で進める (→「継ぎ目モデル」)。変えたコードがいずれかの文書の `sources` に含まれていれば、同じ PR の中で `docs-write` スキルに沿って文書を直す (ハッシュだけを更新せず、本文が今のコードと合っているかを確かめる)
 - **既存機能の仕様を変えるとき**: 文書とコードのどちらを先に直すかは決めない
 - 実装タスクのフェーズ分け・進捗管理は **Issue 本文 + サブ Issue** で行う
@@ -289,19 +289,20 @@ integration は **develop の「いつでもリリース可能」を守る**た�
 
 ## リポジトリ概要
 
-- **構成**: AWS 上のモノレポ（npm workspaces）
-- **技術スタック**: Next.js + TypeScript + Material-UI + Jest + Playwright
-- **インフラ**: AWS CDK（CloudFormation / CloudFront / Lambda / ECR）
+- **役割**: nagiyu の統括のリポジトリ。規約・docs・道具の版の決定・CI の検査を持つ。サービスと基盤 (nagiyu/nagiyu-shared-infra) は別のリポジトリにある (→ [`docs/platform/rules/repositories.md`](docs/platform/rules/repositories.md))
+- **構成**: npm workspaces (docs-site)
+- **技術スタック**: TypeScript + VitePress + Jest
 
 ### ディレクトリ構成
 
 ```
-services/     # 各アプリケーション
-infra/        # CDK インフラ定義
 docs/         # 永続ドキュメント
+docs-site/    # docs/ を公開する VitePress サイト
+packages/     # @nagiyu/toolchain (道具の版を束ねるパッケージ)
+tools/        # アイコンの素材
 ```
 
-共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) と CDK の共通部品 (`@nagiyu/infra-common`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか、nagiyu/nagiyu-infra-common) にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版を使う。
+共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) と CDK の共通部品 (`@nagiyu/infra-common`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか、nagiyu/nagiyu-infra-common) にあり、変更と publish もそちらで行う。サービスのリポジトリは npm の版を使う。
 
 ---
 
@@ -313,7 +314,7 @@ Claude Code on the web で本リポジトリを扱う際の環境固有の事情
 
 - **環境構築の 2 系統**：claude.ai/code の Setup Script（約 7 日キャッシュ、UI 設定）と `.claude/settings.json` の SessionStart hook（毎セッション）は別物。本リポジトリは前者のみ使い、後者は使わない方針
 - **Playwright**：素の `npx playwright install` はベースイメージ同梱の global を呼んでしまうため使わない。プロジェクトローカル CLI（`node_modules/.bin/playwright`）か `npx playwright@<project-version>` を使う
-- **AWS CLI**: 毎回 `--profile nagiyu-dev` / `--profile nagiyu-prod` を付ける (`AWS_PROFILE` では切り替わらない)。付けないと AccessDenied になるが、権限不足ではなく呼び方の誤り。読み取りを諦めて人に頼む前に [`docs/platform/specs/resource/claude-access.md`](docs/platform/specs/resource/claude-access.md) を確かめる
+- **AWS CLI**: 毎回 `--profile nagiyu-dev` / `--profile nagiyu-prod` を付ける (`AWS_PROFILE` では切り替わらない)。付けないと AccessDenied になるが、権限不足ではなく呼び方の誤り。読み取りを諦めて人に頼む前に [Claude の AWS アクセス](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/claude-access.md) を確かめる
 - **WebKit の E2E は on-demand**：Full CI 相当の確認が必要なセッションでのみ `playwright install --with-deps webkit` を実行する
 
 セッションを分けて進める際の制約（親子間で何が届き何が届かないか・起動コスト・遅延）は [`docs/platform/rules/claude-sessions.md`](docs/platform/rules/claude-sessions.md) にまとめてある。

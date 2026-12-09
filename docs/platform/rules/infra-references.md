@@ -4,7 +4,7 @@ sources: []
 
 # インフラの参照名
 
-CDK の共通部品 `@nagiyu/infra-common` はパッケージごとのリポジトリ (nagiyu/nagiyu-infra-common) にあり、変更も npm への publish もそちらで行う。このリポジトリのスタックは、npm の版に依存する。
+CDK の共通部品 `@nagiyu/infra-common` はパッケージごとのリポジトリ (nagiyu/nagiyu-infra-common) にあり、変更も npm への publish もそちらで行う。スタックは、npm の版に依存する。
 CDK で、スタックをまたいで参照する SSM パラメータの名前と Secrets Manager のシークレットの名前の決め方。強制する設定はなく、レビューで守る。
 
 ## 規則
@@ -13,11 +13,11 @@ CDK で、スタックをまたいで参照する SSM パラメータの名前�
 
 名前は共通部品 `@nagiyu/infra-common` の `SSM_PARAMETERS` だけが持つ ([SSM パラメータ名とシークレット名](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/references.md))。書くスタックも読むスタックも、これを import して使う。名前の文字列を各スタックに直接書かない。
 
-パラメータは、作るスタック (たいていは shared) が書き、各サービスのスタックが読む。名前を双方が別々に持つと、片方だけ変えたときにずれる。ずれた読み取り側は、デプロイするまで気づけない。同じ定数を使えば、変更がコンパイルで見つかる。
+パラメータは、作るスタック (たいていは nagiyu/nagiyu-shared-infra の土台) が書き、各サービスのスタックが読む。名前を双方が別々に持つと、片方だけ変えたときにずれる。ずれた読み取り側は、デプロイするまで気づけない。同じ定数を使えば、変更がコンパイルで見つかる。
 
-shared のデプロイが走る条件は[デプロイ先](../specs/deploy.md)にある。
+土台のデプロイが走る条件は nagiyu/nagiyu-shared-infra の[デプロイ先](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/deploy.md)にある。
 
-- キーを足すときは、nagiyu/nagiyu-infra-common の `SSM_PARAMETERS` に足して publish し、このリポジトリのスタックは新しい版を使う。shared やサービスのスタックに写しを作らない
+- キーを足すときは、nagiyu/nagiyu-infra-common の `SSM_PARAMETERS` に足して publish し、使うスタックは新しい版を使う。土台やサービスのスタックに写しを作らない
 
 ### シークレットの名前は `SECRET_NAMES` に 1 か所で定義する
 
@@ -34,4 +34,4 @@ Secrets Manager のシークレットの名前も、`@nagiyu/infra-common` の `
 
 ## パラメータの一覧
 
-名前の一覧は、ここに書かない。各リソースの仕様が、そのリソースが書く名前を持つ。たとえば[共有 VPC](../specs/resource/vpc.md)と[共有 ECS クラスター](../specs/resource/ecs-cluster.md)。
+名前の一覧は、ここに書かない。各リソースの仕様が、そのリソースが書く名前を持つ。たとえば[共有 VPC](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/vpc.md)と[共有 ECS クラスター](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/ecs-cluster.md)。

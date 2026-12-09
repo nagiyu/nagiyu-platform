@@ -15,20 +15,21 @@
 
 ## リポジトリ概要
 
-- **構成**: AWS 上のモノレポ（npm workspaces）
-- **技術スタック**: Next.js + TypeScript + Material-UI + Jest + Playwright
-- **インフラ**: AWS CDK（CloudFormation / CloudFront / Lambda / ECR）
+- **役割**: nagiyu の統括のリポジトリ。規約・docs・道具の版の決定・CI の検査を持つ。サービスと基盤 (nagiyu/nagiyu-shared-infra) は別のリポジトリにある (→ `docs/platform/rules/repositories.md`)
+- **構成**: npm workspaces (docs-site)
+- **技術スタック**: TypeScript + VitePress + Jest
 
 ### ディレクトリ構成
 
 ```
-services/     # 各アプリケーション
-infra/        # CDK インフラ定義
-docs/         # 永続ドキュメント
-tasks/        # 開発時一時ドキュメント（完了後に削除）
+docs/             # 永続ドキュメント
+docs-site/        # docs/ を公開する VitePress サイト
+packages/         # @nagiyu/toolchain (道具の版を束ねるパッケージ)
+tools/            # アイコンの素材
+tasks/            # 開発時一時ドキュメント（完了後に削除）
 ```
 
-共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) と CDK の共通部品 (`@nagiyu/infra-common`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか、nagiyu/nagiyu-infra-common) にあり、変更と publish もそちらで行う。このリポジトリのサービスは npm の版を使う。
+共通ライブラリ (`@nagiyu/common`・`browser`・`react`・`nextjs`・`aws`・`ui`) と CDK の共通部品 (`@nagiyu/infra-common`) は、パッケージごとのリポジトリ (nagiyu/nagiyu-common ほか、nagiyu/nagiyu-infra-common) にあり、変更と publish もそちらで行う。サービスのリポジトリは npm の版を使う。
 
 ---
 
@@ -64,8 +65,7 @@ tasks/        # 開発時一時ドキュメント（完了後に削除）
 詳細: `docs/platform/rules/branching.md`
 
 ```
-作業ブランチ (名前は自由)  →  integration/**  →  develop  →  master
-                          (Fast CI)      (Full CI)   (本番)
+作業ブランチ (名前は自由)  →  integration/**  →  develop
 ```
 
 - 作業ブランチ名は自由

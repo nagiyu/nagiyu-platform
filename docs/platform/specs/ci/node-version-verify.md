@@ -2,7 +2,7 @@
 sources:
   - .github/workflows/node-version-verify.yml
   - .github/workflows/scripts/check-node-version.mjs
-sources_hash: c1c548aa051b5d3a98fce9e055b422d5cdf9caad4c371be7b7ca1d1f93d71d0a
+sources_hash: 6d4f8f44709b65a8d7596fc3301f37a3f1584810e7653d5c5064265566211735
 ---
 
 # Node のメジャー版の一致の検査
@@ -13,7 +13,7 @@ sources_hash: c1c548aa051b5d3a98fce9e055b422d5cdf9caad4c371be7b7ca1d1f93d71d0a
 
 | きっかけ | 条件 |
 |---|---|
-| `pull_request` | 向き先が `develop`、`master`、`integration/**`。変更が `.node-version`、`**/Dockerfile`、`.devcontainer/**`、検査のスクリプトとそのテスト、このワークフローのいずれかにある |
+| `pull_request` | 向き先が `develop`、`integration/**`。変更が `.node-version`、`**/Dockerfile`、`.devcontainer/**`、検査のスクリプトとそのテスト、このワークフローのいずれかにある |
 
 同じ PR の古いコミットの run は打ち切る。依存を足さずランナーの Node で動かすため、`setup-node` は使わず、共通イメージの上でも動かさない。
 

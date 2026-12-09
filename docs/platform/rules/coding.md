@@ -1,7 +1,7 @@
 ---
 sources:
   - package.json
-sources_hash: 2e66df5ca0e73fe0cb80151c7358a0610928dd3fd4f1b996b9a0ee081dca9f9d
+sources_hash: 6598d54524a9739446064a877fce4f5d0e4d3a3bedd115ac3c2d4c68b5d0f09a
 ---
 
 # コーディング規約
@@ -12,7 +12,7 @@ TypeScript の型・クラスの書き方と、ブラウザ API の使い方の�
 
 ### `strict` を有効にする
 
-`@nagiyu/tsconfig/base.json` が `strict: true` を持ち、core・batch・`lambda/*`・`docs-site` はこれを継承し、web は `@nagiyu/tsconfig/web.json` 経由で継承する。infra は、`infra/tsconfig.json` (または `infra/shared` の自前の tsconfig) が自分で `strict` を有効にしている。型の誤りを実行前に見つけ、実行時エラーや予期しない動作を減らすためである。各パッケージの tsconfig で `strict` を外さない。
+`@nagiyu/tsconfig/base.json` が `strict: true` を持ち、core・batch・`lambda/*`・`docs-site` はこれを継承し、web は `@nagiyu/tsconfig/web.json` 経由で継承する。infra も、自分の tsconfig で `strict` を有効にする。型の誤りを実行前に見つけ、実行時エラーや予期しない動作を減らすためである。各パッケージの tsconfig で `strict` を外さない。
 
 ### 型とデフォルト値は、セットで定義する
 
