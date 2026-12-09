@@ -46,7 +46,7 @@ flowchart LR
 | PR がない起動 | コメントを投稿せず終わる |
 | 状態の絵文字 | `success` ✅、`failure` ❌、`cancelled` ⚠️、`skipped` ⏭️、それ以外 ❓ |
 
-見出しは `## <✅ か ❌> [All Workspaces] Verification <Passed か Failed>`。`fast-full` と `e2e-report-key` を渡さないため、見出しは Fast と Full で出し分けず、レポートへのリンクの列もない。
+見出しは `## <✅ か ❌> [All Workspaces] Verification <Passed か Failed>`。
 
 ## 失敗したとき
 
