@@ -163,7 +163,8 @@ README・目次・ドキュメント一覧は手で書かない。公開サイ�
 - 出典のある文書は、出典のハッシュで鮮度を検査する。出典のファイルが変わると、本文が今のコードと合っているかを確かめるまで検査が止まる。ハッシュだけを更新して通さない。通すためだけの更新は、文書を嘘にする。
 - 要件の出典は常になしにする。要件はコードの写しではなく、決めたことだからである。
 - 正しい内容がリポジトリの外にある文書は、出典なしにして参照先を本文に書く。コンソールや API の中にある設定 (SCP、GitHub の Variables など) は写しを持たず、理由と実物を見る方法だけを書く。写しは、外の変更に気づけず古くなる。
-- 実装の前に決まった仕様は、`unimplemented: true` を付けて `docs/` に直接書く。実装とともに出典を埋め、`unimplemented` を消す。未実装の文書は develop に入れない。入れると、実装されていないことが今の挙動として読まれるためである。
+- 実装の前に決まった仕様は、`unimplemented: true` を付けて `docs/` に直接書く。実装とともに出典を埋め、`unimplemented` を消す。未実装の文書は develop と master に入れない。入れると、実装されていないことが今の挙動として読まれるためである。
+- 未実装の文書は、版を持つリポジトリでは、その Issue のマイルストーンの版の integration (`integration/vX.Y.Z`) の上で書く。途中経過も、その integration に入れていってよい。マイルストーンを持たないリポジトリ (nagiyu-platform とテンプレート) では、未実装の文書を使わず、仕様と実装を同じ PR で develop へ出す。
 
 ## 理由の書き方
 
@@ -185,14 +186,14 @@ README・目次・ドキュメント一覧は手で書かない。公開サイ�
 | frontmatter に `sources` がある | 全文書 |
 | `sources` のファイルが存在し、ハッシュが一致する | 出典がある文書 |
 | `docs/layout.json` の配置のどこかに置かれている | 全文書 |
-| `unimplemented: true` がない | develop 向けの PR |
+| `unimplemented: true` がない | develop と master 向けの PR |
 | リンク切れと docs の外へのリンクがない | 全文書 |
 
 検査を動かすものと、`sources_hash` の計算のしかたは、リポジトリで分かれる。
 
 | | nagiyu-platform | 外のリポジトリ |
 |---|---|---|
-| 検査 | `node .github/workflows/scripts/docs-structure.mjs check` (develop 向けは `--forbid-unimplemented` を付ける) と `python3 .github/workflows/scripts/check-doc-links.py` | nagiyu-workflows の `docs-sources` の action を、PR の CI で呼ぶ |
+| 検査 | `node .github/workflows/scripts/docs-structure.mjs check` (develop と master 向けは `--forbid-unimplemented` を付ける) と `python3 .github/workflows/scripts/check-doc-links.py` | nagiyu-workflows の `docs-sources` の action を、PR の CI で呼ぶ |
 | `sources_hash` の計算 | `node .github/workflows/scripts/docs-structure.mjs update <path>` | `docs-sources` の PR のコメントに出る値か、nagiyu-workflows の README の「sources_hash の更新」の手元の計算 |
 
 公開サイトのビルドは、各リポジトリが自分の PR の CI で確かめる (nagiyu-platform では `docs-verify.yml`)。サイトの本体をリポジトリごとに持つので、ビルドの検査もそれに付ける。
