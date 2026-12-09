@@ -47,7 +47,7 @@ Node はルートの `package.json` の `engines` より古いことがある。
 
 ベースイメージが `/opt/pw-browsers` に設定しており、そこにはブラウザが入っている。変えると、入っているブラウザを使えなくなる。`playwright install` の出力先もこのディレクトリになる。
 
-### WebKit は Full CI 相当の確認が必要なセッションでだけ入れる
+### WebKit は手元で `webkit-mobile` の E2E を流すセッションでだけ入れる
 
 `playwright-setup` スキルで `webkit` を指定する。`--with-deps` で多数の OS ライブラリが apt 経由で入るため、Setup Script には載せない。
 
