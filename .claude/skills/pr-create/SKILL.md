@@ -1,6 +1,6 @@
 ---
 name: pr-create
-description: Draft PR を作成する。実装単位の作業ブランチから integration/** または develop へ PR を出すとき、PR テンプレートを埋めて Draft で作成し CI をウォッチするとき。Ready 化・マージ・クローズは人手のため行わない。
+description: Draft PR を作成する。実装単位の作業ブランチから、版の integration (integration/vX.Y.Z) または develop へ PR を出すとき、PR テンプレートを埋めて Draft で作成し CI をウォッチするとき。Ready 化・マージ・クローズは人手のため行わない。
 ---
 
 # PR 作成フロー
@@ -17,21 +17,27 @@ description: Draft PR を作成する。実装単位の作業ブランチから 
 
 ## ターゲットブランチの選び方
 
-| 変更の性質 | ターゲット | integration |
-|---|---|---|
-| dev 環境に資材が出る／多段で積み上げる／完成前に develop を汚したくない | `integration/{issue-number}-{slug}` | 切る（分岐元 develop） |
-| 非デプロイの軽量変更（docs / CLAUDE.md / `.claude/skills` / 小さなワークフロー改修） | `develop` 直接 | 切らない |
+決まりと理由は [ブランチの規約](../../../docs/platform/rules/branching.md) の「統合ブランチ (integration)」にある。
 
-迷ったら [`docs/platform/rules/branching.md`](../../../docs/platform/rules/branching.md) と CLAUDE.md「integration の考え方」を参照。
+| 変更の性質 | ターゲット |
+|---|---|
+| 版を持つリポジトリで、配るものを変える変更 (dev に出るかによらない) | Issue のマイルストーンの版の `integration/vX.Y.Z` (無ければ `develop` から作る) |
+| 配るものを変えない変更 (docs、`CLAUDE.md`、`.claude/skills`、運用ルールなど) | `develop` |
+| nagiyu-platform とテンプレート | `develop` (版も integration も持たない) |
+
+- 配るものを変える変更で、Issue に版のマイルストーンが無い (無い、または `Backlogs`) ときは、版を選ばず、PR を出さない。人に版を求める (窓口なら「【判断待ち】」。[Issue の窓口の規約](../../../docs/platform/rules/issue-desk.md))。マイルストーンを付けるのは人である。
+- 前の PR の上に積む PR は、前の PR のブランチをターゲットにする。
 
 ## 関連 Issue とクローズ
 
 - `Closes #` 等の closing keyword は**書かない**。関連 Issue は `#番号` で参照するだけにする。
 - Issue は完了した時点で、開いていれば Claude が手動でクローズする。
-    - 親（メイン）Issue: 全資材が develop に載り、確認 (反映確認と動作確認) を終えてから。
+    - 親（メイン）Issue: 版を持つリポジトリでは、版の integration へ取り込まれ、integration の上で確認を終えた時点。develop への取り込みは待たない。develop へ直接出す変更は、develop に載り、確認を終えた時点。
     - サブ Issue: integration に取り込まれ、確認を終えてから。進捗の可視化が目的。
     - 反映確認は全件必須。動作確認は手元が基本で、dev の環境に依存するものだけ dev で確かめる。dev に資材が出ない変更は畳んでよい。詳細は CLAUDE.md「人ゲートと PR」。
-- integration → develop の PR は、**作成前に必ず人へ確認を取る**（MUST NOT: 無断作成）。
+- dev に出る PR は、マージのあと、確認の前に、デプロイの成功と、`{リポジトリ名}/current` に自分のブランチとコミットが載っていることを確かめる。ほかのブランチのロックで止まったら、ロックが消えるのを見て手動実行で流し直す ([ブランチの規約](../../../docs/platform/rules/branching.md) の「dev 環境」)。
+- 確認を終えたら、自分の PR のロックを消す。作り直し・移行の対応は、消さずに `.hold` に付け替えて持ち越す。
+- integration → develop の PR は、リリースの流れの中で、**作成前に必ず人へ確認を取って**出す ([`release`](../release/SKILL.md))。ここでは作らない（MUST NOT: 無断作成）。
 
 ## 作成後
 
@@ -44,9 +50,10 @@ description: Draft PR を作成する。実装単位の作業ブランチから 
 
 - Draft → Ready の切替、マージ、クローズ（明示指示がある場合を除く）
 - ラベル・マイルストーン・Assignee の付与
-- `integration/** → develop` の PR を人の確認なく作成する
+- integration → develop の PR を人の確認なく作成する
 
 ## 関連
 
 - [`.github/pull_request_template.md`](../../../.github/pull_request_template.md)
 - [`docs/platform/rules/branching.md`](../../../docs/platform/rules/branching.md)
+- [`release`](../release/SKILL.md)
