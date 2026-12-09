@@ -19,7 +19,7 @@ Claude on Web のベースイメージには **global の Playwright（古いバ
 # chromium（既定）
 .claude/skills/playwright-setup/scripts/install.sh
 
-# WebKit を on-demand で追加（Full CI 相当の確認が必要なときだけ）
+# WebKit を on-demand で追加 (手元で webkit-mobile の E2E を流すときだけ)
 .claude/skills/playwright-setup/scripts/install.sh webkit
 ```
 
