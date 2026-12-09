@@ -65,8 +65,7 @@ tasks/            # 開発時一時ドキュメント（完了後に削除）
 詳細: `docs/platform/rules/branching.md`
 
 ```
-作業ブランチ (名前は自由)  →  integration/**  →  develop  →  master
-                          (Fast CI)      (Full CI)   (本番)
+作業ブランチ (名前は自由)  →  integration/**  →  develop
 ```
 
 - 作業ブランチ名は自由

@@ -35,7 +35,7 @@ nagiyu-platform の文書にも、外へ出したリポジトリの文書にも�
 
 - frontmatter に `unimplemented: true` を書き、出典は空にしてよい
 - integration ブランチの上で進め、実装とともに `sources` を埋め、`unimplemented` を消す
-- develop / master 向けの PR では、未実装の文書があると CI が落ちる
+- develop 向けの PR では、未実装の文書があると CI が落ちる
 
 ## 出典が変わった文書を直す (検査が落ちたとき)
 

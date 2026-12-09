@@ -9,7 +9,6 @@ on:
   pull_request:
     branches:
       - develop
-      - master
       - 'integration/**'
     paths:
       - 'docs/**'

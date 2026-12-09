@@ -2,7 +2,7 @@
 sources:
   - .github/workflows/workflow-paths-verify.yml
   - .github/workflows/scripts/check-workflow-paths.mjs
-sources_hash: 9af1ca9926612605b3e2c5efceb320d8ccc70ea8f1c53da83c1694fda0dbd7b3
+sources_hash: 1981d96a3b938a736463ce948cb638a87ded2345152a3820a4c59b3f2e2c7747
 ---
 
 # workflow の paths の漏れの検査
@@ -13,7 +13,7 @@ sources_hash: 9af1ca9926612605b3e2c5efceb320d8ccc70ea8f1c53da83c1694fda0dbd7b3
 
 | きっかけ | 条件 |
 |---|---|
-| `pull_request` | 向き先が `develop`、`master`、`integration/**`。変更が `.github/workflows/**`、`.github/actions/**`、`.github/scripts/**`、`**/tsconfig*.json` のいずれかにある |
+| `pull_request` | 向き先が `develop`、`integration/**`。変更が `.github/workflows/**`、`.github/actions/**`、`.github/scripts/**`、`**/tsconfig*.json` のいずれかにある |
 
 同じ PR の古いコミットの run は打ち切る。依存を足さずランナーの Node で動かすため、`setup-node` は使わない。
 

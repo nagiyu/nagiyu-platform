@@ -8,7 +8,7 @@ sources:
   - .github/workflows/scripts/check-ci-image-toolchain.mjs
   - .github/workflows/toolchain-publish.yml
   - packages/toolchain/tests/fixture/.npmrc
-sources_hash: 5c2ba7ee9b39133fa76bff4c986df5f83779870e33a36a37f6efd2c45f38faaf
+sources_hash: dd68f2fbf1939079d0e26e3590c50b4ee357deeab69fa801137397245cf33e37
 ---
 
 # 道具の版のパッケージの検証と公開
@@ -37,7 +37,7 @@ sources_hash: 5c2ba7ee9b39133fa76bff4c986df5f83779870e33a36a37f6efd2c45f38faaf
 
 | きっかけ | 条件 |
 |---|---|
-| `pull_request` (検証) | 向き先が `develop`、`master`、`integration/**`。変更が `packages/toolchain/**`、`.node-version`、`.github/ci-image/Dockerfile`、下限を求めるスクリプト・範囲の外を見つけるスクリプト・版の検査のスクリプト・イメージとの一致の検査のスクリプトとそれぞれのテスト、検証のワークフローのいずれかにある |
+| `pull_request` (検証) | 向き先が `develop`、`integration/**`。変更が `packages/toolchain/**`、`.node-version`、`.github/ci-image/Dockerfile`、下限を求めるスクリプト・範囲の外を見つけるスクリプト・版の検査のスクリプト・イメージとの一致の検査のスクリプトとそれぞれのテスト、検証のワークフローのいずれかにある |
 | `push` (公開) | `develop` への push。変更が `packages/toolchain/package.json`、`packages/toolchain/package-lock.json`、公開のワークフローのいずれかにある |
 | `workflow_dispatch` (公開) | 手で動かす。失敗したときの出し直しに使う。`develop` 以外で動かすと、ジョブを飛ばして何も出さない |
 

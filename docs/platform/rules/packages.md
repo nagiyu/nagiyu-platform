@@ -34,9 +34,9 @@ npm パッケージの更新・置き場所・上書き (`overrides`) と、開�
 
 ### `@nagiyu/toolchain` は develop に入った時点で出し、範囲を変える PR で版も上げる
 
-`@nagiyu/toolchain` は、[ブランチの規約](branching.md) の「リリース」の release ブランチと master を通さず、develop に入った時点で npm に出す。そのため、`packages/toolchain/package.json` を変える PR の中で、このパッケージの `version` も上げる。上げ忘れは PR の検証が止める。
+`@nagiyu/toolchain` は、nagiyu-platform が master を持たないため、develop に入った時点で npm に出す ([ブランチの規約](branching.md))。そのため、`packages/toolchain/package.json` を変える PR の中で、このパッケージの `version` も上げる。上げ忘れは PR の検証が止める。
 
-develop と master を分けるのは、dev 環境で確かめてから本番へ出すためで、このパッケージには dev 環境で確かめるものが無い (確かめは PR の CI で終わる)。規約は develop に入った時点で読まれるので、パッケージだけ master を待つと、規約とパッケージの中身が食い違う期間ができる。
+規約は develop に入った時点で読まれるので、パッケージだけ出すのを遅らせると、規約とパッケージの中身が食い違う期間ができる。このパッケージには dev 環境で確かめるものも無く、確かめは PR の CI で終わる。
 
 `@nagiyu/toolchain` は、ルートの `workspaces` に入れない。nagiyu-platform 自身の道具は、下の「devDependencies の置き場所」のとおりルートに直接持ち、ルートの `package-lock.json` と `@nagiyu/toolchain` の範囲を結び付けない。
 

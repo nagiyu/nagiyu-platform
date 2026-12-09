@@ -46,7 +46,7 @@ const MESSAGES = {
   HASH_FORBIDDEN: 'sources が空の文書に sources_hash は書けません',
   UNIMPLEMENTED_VALUE: 'unimplemented は true のときだけ書けます',
   UNIMPLEMENTED_FORBIDDEN:
-    'unimplemented: true の文書は develop / master に入れられません (実装されてから入れてください)',
+    'unimplemented: true の文書は develop に入れられません (実装されてから入れてください)',
   HASH_MISMATCH: (expected, actual) =>
     'sources のコードが、文書を作ったときから変わっています ' +
     '(sources_hash が一致しません)。本文が今のコードと合っているかを確かめ、必要なら直してから update してください。\n' +
