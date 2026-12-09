@@ -1,6 +1,6 @@
 ---
 name: release
-description: 本番リリース（integration → develop → master）を進める。リリースの Issue に書かれた版と条件の確かめ直し、integration での版の更新と最終確認、AWS 資材の事前点検、develop / master への Draft PR 作成、マージ後の反映確認と本番確認、マイルストーンの更新、リリースノートの案の作成、リリース後の develop の取り込みを行うとき。外へ出したリポジトリ (サービス・基盤・部品) のリリースの Issue を受けた窓口に使う。nagiyu-platform は master を持たず、リリースしない。人の確認の地点以外は止まらずに進め、怪しいときだけ止まる。
+description: 本番リリース（integration → develop → master）を進める。リリースの Issue に書かれた版と条件の確かめ直し、integration での版の更新と最終確認、AWS 資材の事前点検、develop / master への Draft PR 作成、マージ後の反映確認と本番確認、マイルストーンの更新、リリースノートの案の作成、リリース後の develop の取り込みを行うとき。外へ出したリポジトリ (サービス・基盤・部品) のリリースの Issue を受けた窓口に使う。nagiyu-platform は master を持たず、リリースしない。PR のレビューとマージのほかは止まらずに進め、怪しいときだけ止まる。
 ---
 
 # リリース作業
@@ -11,8 +11,8 @@ description: 本番リリース（integration → develop → master）を進め
 
 ## 鉄則
 
-- 人の確認 (develop 向けの PR を出す前) 以外では、ステップごとに人の指示を待たない。マージのあとも、反映確認、本番の確認、マイルストーンの更新、リリースノートの案まで続ける。
-- 規約の「人の確認の地点以外は止まらずに進め、怪しいときだけ止まる」に当たったら、PR を出さずに止まり、確認を頼む。窓口なら「【判断待ち】」を書く ([Issue の窓口の規約](../../../docs/platform/rules/issue-desk.md))。
+- PR のレビューとマージのほかは、ステップごとに人の指示を待たない。develop 向けの PR も、出す前に人へ確認を取らない。マージのあとも、反映確認、本番の確認、マイルストーンの更新、リリースノートの案まで続ける。
+- 規約の「PR のレビューとマージのほかは止まらずに進め、怪しいときだけ止まる」に当たったら、PR を出さずに止まり、確認を頼む。窓口なら「【判断待ち】」を書く ([Issue の窓口の規約](../../../docs/platform/rules/issue-desk.md))。
 - PR は Draft で作成する。Ready 化・マージは人手。
 - 本番 AWS は読み取り専用で確認する（Claude の AWS 権限は read-only）。書き込み操作（Lambda 起動・アイテム削除など）は、Claude が内容を用意して**人が実行**する。
 - 出力は日本語。
@@ -76,7 +76,7 @@ AWS へデプロイするリポジトリで行う。インフラの定義と、�
 
 ## 6. develop 向けの PR
 
-最終確認を終えたら、**PR を作る前に、必ず人へ確認を取る**。PR が存在すれば、Draft であっても、人はマージしてよいものと受け取るためである。承認を得てから、`integration/vX.Y.Z` から `develop` へ Draft PR を作成し、`subscribe_pr_activity` でウォッチする。
+最終確認を終えたら、`integration/vX.Y.Z` から `develop` へ Draft PR を作成し、`subscribe_pr_activity` でウォッチする。
 
 - タイトル `Release vX.Y.Z を develop へ出す`。出す変更の一覧 (マイルストーンの Issue と、マイルストーンに入っていなかった変更を分ける)、版の更新の表（旧 → 新・種別・主な理由）、据え置いたパッケージとその理由、手順 4 の点検の結果、最終確認の結果を記載する。
 - そのリポジトリの PR テンプレートに従う。
@@ -140,7 +140,7 @@ master 向けの PR がマージされたら、規約の「リリースのあと
 
 - Draft → Ready の切替、マージ
 - `master` / `develop` / `integration/**` への直接 push (手順 11 の、中身の無い integration を develop まで進める push を除く)
-- 人の確認を取る前の、develop 向けの PR の作成
+- 最終確認を終える前の、develop 向けの PR の作成 (PR が存在すれば、Draft であっても、人はマージしてよいものと受け取るため)
 - Issue・PR へのラベル・マイルストーンの付与・変更 (マイルストーンそのものの作成・クローズ・削除は手順 9 で行う。例外は、リリースの Issue と取り込みの Issue に付ける `claude` と、取り込みの Issue のマイルストーン)
 - 本番 AWS への書き込み操作
 - タグと GitHub Release の作成

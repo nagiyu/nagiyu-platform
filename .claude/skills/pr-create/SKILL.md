@@ -37,7 +37,7 @@ description: Draft PR を作成する。実装単位の作業ブランチから�
     - 反映確認は全件必須。動作確認は手元が基本で、dev の環境に依存するものだけ dev で確かめる。dev に資材が出ない変更は畳んでよい。詳細は CLAUDE.md「人ゲートと PR」。
 - dev に出る PR は、マージのあと、確認の前に、デプロイの成功と、`{リポジトリ名}/current` に自分のブランチとコミットが載っていることを確かめる。ほかのブランチのロックで止まったら、ロックが消えるのを見て手動実行で流し直す ([ブランチの規約](../../../docs/platform/rules/branching.md) の「dev 環境」)。
 - 確認を終えたら、自分の PR のロックを消す。作り直し・移行の対応は、消さずに `.hold` に付け替えて持ち越す。
-- integration → develop の PR は、リリースの流れの中で、**作成前に必ず人へ確認を取って**出す ([`release`](../release/SKILL.md))。ここでは作らない（MUST NOT: 無断作成）。
+- integration → develop の PR は、リリースの流れの中で、最終確認を終えてから出す ([`release`](../release/SKILL.md))。ここでは作らない。
 
 ## 作成後
 
@@ -50,7 +50,7 @@ description: Draft PR を作成する。実装単位の作業ブランチから�
 
 - Draft → Ready の切替、マージ、クローズ（明示指示がある場合を除く）
 - ラベル・マイルストーン・Assignee の付与
-- integration → develop の PR を人の確認なく作成する
+- integration → develop の PR を、リリースの流れの外で作成する
 
 ## 関連
 

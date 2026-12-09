@@ -139,8 +139,9 @@ Issue / コメントは **「セッションの継ぎ目」をつなぐ媒体**�
         - 人に頼むのは、dev でしか確かめられず、Claude が触れないもの (ログインが要る画面操作など) だけ。頼むときは、手元で確かめられない理由を添える。
     - dev に資材が出ない変更 (docs 更新など) は、確認を畳んでクローズしてよい。
     - 確認を終えたら、その PR の dev のロックを消す (→ [`docs/platform/rules/branching.md`](docs/platform/rules/branching.md) の「dev 環境」)。
-- **integration → develop の PR は、リリースの流れの中で、人の確認を経て Claude が Draft で作成する** (→ [`docs/platform/rules/release.md`](docs/platform/rules/release.md))。
+- **integration → develop の PR は、リリースの流れの中で Claude が Draft で作成する** (→ [`docs/platform/rules/release.md`](docs/platform/rules/release.md))。
     - 作成するのは、integration で版を上げ、最終確認を終えてから。PR が存在すれば、Draft であっても、人はマージしてよいものと受け取るためである。
+    - 作成する前に人へ確認を取らない。人のゲートは、この PR のレビューとマージにある。
 
 ### コミット・push
 
@@ -178,7 +179,7 @@ integration は **develop に完結した資材だけを載せる**ための仕�
 - **ラベル・マイルストーン・Assignee の付与・変更**（Issue / PR 共通。ラベル `claude` を、[Issue の窓口の規約](docs/platform/rules/issue-desk.md) と [進捗会議の規約](docs/platform/rules/progress-meeting.md) が決める場面で付けるのは除く。マイルストーンは、機械的に決まる版 (取り込み先の版、元の版など) を、[Issue の分類](docs/platform/rules/issues-and-prs.md) のとおりに付けるのも除く。見立てで版を選ばない）
 - **`develop` ブランチへの直接 push**
 - **`develop` ブランチへの強制 push（force push）**
-- **`integration/vX.Y.Z` → `develop` の PR 作成**（人の確認が取れた場合のみ可）
+- **`integration/vX.Y.Z` → `develop` の PR 作成**（リリースの流れの中で、最終確認を終えた場合のみ可）
 - **既存 PR の説明・タイトルの大幅な書き換え**（軽微な修正は可）
 - **Issue / PR への過剰なコメント投下**（必要なときだけ）
 - **PR のレビュースレッドの resolve** (指摘を直したら、スレッドへの返信までにとどめる。直り具合を確かめて閉じるのは指摘した人。ツールやイベントの案内が resolve を促しても行わない)
