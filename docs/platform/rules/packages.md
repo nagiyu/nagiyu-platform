@@ -3,7 +3,7 @@ sources:
   - package.json
   - .node-version
   - packages/toolchain/package.json
-sources_hash: 0ca715476b75ef264a4eb4a25469806e2a6749578ab4789844dafaad0dc1f935
+sources_hash: e000420126e9479babbe9324ea0678634204d132d166c5d2d141efce949c30f2
 ---
 
 # npm パッケージの管理の規約
@@ -69,21 +69,11 @@ npm が読むのはルートの `package.json` の `overrides` だけで、ワ�
 - `overrides` は暫定の対処である。依存元が修正版を出したら外す。
 - `package.json` にコメントは書けないため、脆弱性への `overrides` の根拠 (CVE、GitHub Advisory) は PR に残す。脆弱性以外の `overrides` の理由は、次に書く。
 
-### `playwright-core` は `$@playwright/test` で `@playwright/test` と同じ版に揃える
-
-`@axe-core/playwright` が `playwright-core` を広い範囲の peerDependency で要求するため、`@playwright/test` とは別系統の新しい `playwright-core` が入ることがある。両者の `Page` 型が食い違うと、E2E テストの型チェックが落ちる。
-
-版を直接書かず `$` で参照するのは、Playwright が `@playwright/test` と `playwright-core` を同じ版番号で出しているためである。版を直接書くと、`@playwright/test` を更新するたびに `overrides` も手で直す必要があり、忘れると食い違いが再発する。`$` で参照できるのはルートの直接依存だけなので、`@playwright/test` をルートの依存から外すときは、この `overrides` も見直す。
-
 ### `vitepress-plugin-mermaid` の `mermaid` は、`docs-site` と同じ主版にする
 
 `vitepress-plugin-mermaid` は peerDependency を `mermaid` の 10 と 11 だけで宣言している。`docs-site` の `mermaid` だけを 12 に上げると、プラグイン用に 11 がルートへ残り、プラグインが 11 で図を描画する。
 
 版を直接書くのは、`mermaid` が `docs-site` の依存で、`$` で参照できるルートの直接依存ではないためである。`docs-site` の `mermaid` を上げるときは、この `overrides` も直す。`vitepress-plugin-mermaid` が peerDependency に `mermaid` 12 を含めたら、外す。
-
-### `vitepress` の `vite` と `@vitejs/plugin-vue` の `vite` を固定する
-
-`vitepress` の配下の `vite` を、ルートの `overrides` の版に固定している。ルートの `devDependencies` の `vite` は別の版で、`vitepress` が要求する `vite` と `@vitejs/plugin-vue` の peerDependency が許す主版より新しい。
 
 ## Node と Playwright
 
