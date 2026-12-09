@@ -119,6 +119,18 @@ concurrency:
 
 `docs-pages-deploy.yml` は GitHub Pages の仕組みに合わせ、`group: pages` を使う。進行中の公開は、途中で打ち切ると壊れた状態になりうるため止めない。待機できる run はグループごとに 1 つで、新しい run が来ると古い待機中の run はキャンセルされる。最後に push した資材が最後にデプロイされる (後勝ち) 挙動は保たれる。
 
+## 権限
+
+### ワークフローごとに `permissions` を明示し、リポジトリの設定は読み取りだけのままにする
+
+リポジトリの Workflow permissions の設定は、既定の読み取りだけにしておく。書き込みが要るワークフローは、要る権限だけを、自分の `permissions` に書く。設定の側で広く許すと、どのワークフローが何を書けるのかを、ファイルから読めなくなる。権限を足す変更も、PR のレビューを通らなくなる。
+
+- 書き込みが要らないワークフローにも、`permissions` を書く (`contents: read` など)。既定に頼っているのか、意図して絞っているのかを、読む側が迷わないためである。
+- Actions に PR を作らせる・承認させる設定 (Allow GitHub Actions to create and approve pull requests) は、使わない。PR を出すのは、人か Claude のセッションである。
+- reusable workflow が、呼ぶ側に求める権限 (npm の publish の `id-token: write` など) は、その workflow を持つリポジトリの README に書く。
+
+この決まりは、nagiyu-platform の外のリポジトリのワークフローにも当てる。
+
 ## ジョブの書き方
 
 ### ワークスペースはパッケージ名 (`@nagiyu/hoge`) で指定し、パス (`services/hoge`) では指定しない
