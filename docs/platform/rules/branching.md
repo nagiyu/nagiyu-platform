@@ -81,7 +81,7 @@ master には、develop からだけ入れる。master にだけ入った変更�
 
 ## dev 環境
 
-dev 環境は、リポジトリごとに、そのリポジトリのブランチどうしで共有しており、ロックで排他する。ロックは、dev アカウントの S3 バケットに置くオブジェクトで、キーは `{リポジトリ名}/{ブランチ名}/pr-{PR 番号}` である。バケットは [nagiyu-shared-infra](https://github.com/nagiyu/nagiyu-shared-infra) にあり、ワークフローの部品は nagiyu-workflows にある。
+dev 環境は、リポジトリごとに、そのリポジトリのブランチどうしで共有しており、ロックで排他する。ロックは、dev アカウントの S3 バケット `nagiyu-dev-lock` に置くオブジェクトで、キーは `{リポジトリ名}/{ブランチ名}/pr-{PR 番号}` である。バケットと権限は [dev のロックの置き場](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/dev-lock.md)、キーの形とワークフローの部品の振る舞いは [nagiyu-workflows の dev のロック](https://github.com/nagiyu/nagiyu-workflows/blob/develop/docs/dev-lock.md) にある。
 
 ### ロックの単位はブランチにする
 

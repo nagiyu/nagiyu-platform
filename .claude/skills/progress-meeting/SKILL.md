@@ -63,7 +63,7 @@ description: nagiyu-platform と、外へ出したリポジトリの進捗会議
 1. docs/platform/rules/progress-meeting.md を読んでください。担当の仕事と報告の形式は、そこに従います。
 2. 報告は、最終の応答として返してください。
 3. GitHub の操作は gh api の REST で行います (gh pr / gh issue は使えません)。リポジトリの中身 (README、ワークフローなど) も gh api で読みます。
-4. dev のロックは、dev アカウントのロックのバケットを `aws s3 ls --profile nagiyu-dev` で読みます。キーは `{リポジトリ名}/{ブランチ名}/pr-{PR 番号}` の形で、自分のリポジトリ名で始まるものだけを見ます。`{リポジトリ名}/current` の中身は読むだけで、何も書き込まず、消しません。
+4. dev のロックは、dev アカウントのロックのバケット `nagiyu-dev-lock` を `aws s3 ls --profile nagiyu-dev s3://nagiyu-dev-lock/<リポジトリ名>/ --recursive` で読みます。キーは `{リポジトリ名}/{ブランチ名}/pr-{PR 番号}` の形で、自分のリポジトリ名で始まるものだけを見ます。`{リポジトリ名}/current` の中身は読むだけで、何も書き込まず、消しません。
 5. 迷ったら待たずに、分かった範囲で報告し、迷った点を「担当から一言」に書いてください。
 ```
 
@@ -91,7 +91,7 @@ description: nagiyu-platform と、外へ出したリポジトリの進捗会議
 報告の「dev のロック」を見て、`.hold` 以外のロックで、その PR の Issue が閉じているものを、人に聞かずに消す。消したものは、議題の一覧の「消したロック」に載せる。
 
 ```bash
-aws s3 rm --profile nagiyu-dev s3://<ロックのバケット>/<リポジトリ名>/<ブランチ名>/pr-<PR 番号>
+aws s3 rm --profile nagiyu-dev s3://nagiyu-dev-lock/<リポジトリ名>/<ブランチ名>/pr-<PR 番号>
 ```
 
 Issue が開いたままのもの、`.hold` のもの、develop へマージ済みの integration のロックは、消さずに、議題の「溜まった論点の解消」に入れる。決まりは規約の「残ったロックは、取次役が Issue の状態で、消すか議題にするかを分ける」にある。
