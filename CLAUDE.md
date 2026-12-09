@@ -43,12 +43,12 @@
 
 | ロール | モデル | 起動ブランチ | 責務 |
 |---|---|---|---|
-| 起票 | Opus | develop | 状況確認 → **方針（Issue 内容・integration 可否）を人に確認** → ざっくり親 Issue 起票（WHY・大スコープ・Phase 見立て）→ 必要なら integration ブランチ作成 |
+| 起票 | Opus | develop | 状況確認 → **方針（Issue 内容・入れる版）を人に確認** → ざっくり親 Issue 起票（WHY・大スコープ・Phase 見立て）→ 版の integration が無ければ作成 |
 | オーケストレーション（再帰） | Opus | integration / develop | Issue から仕様を詰め、規模を見て「自分が末端か／さらに分岐か」を判断。実装の駆動・検証・dev 検証・宿題の切り出しを回す |
 | 実装 | Sonnet（サブエージェント） | （オーケスト内） | 渡されたコンテキストで実装＋テストのみ。PR は作らない |
 
-- **各セッションは着手前に自分の上流ゲートを置く（ゲートも再帰する）**: 起票ロールは状況確認のうえ「**どんな Issue を立てるか（スコープ・方針）**」と「**integration ブランチを作るか否か**」を提案し、**人の承認を得てから着手する**。承認後は、同一セッションで完結する場合も含め、起票・ブランチ作成・オーケスト・実装・Draft PR まで自動で進めてよい。**最上位でゲートを通ったことは、子セッションのゲートを免除しない。** 子・孫セッションも、自分がさらに分岐する前に自分のゲートを持つ。
-- **提案には根拠となる基準を添える**: ゲートで推奨を出すときは、それを決める本ファイルの基準のどれに当たるかを書く (integration の可否なら「integration の考え方」の条件)。基準を引けない推奨は出さない。規模や手近な理由で決めない。判断どうしに依存があるとき (dev での動作確認の要否が integration の可否を決める等) は、決まる順に考え、推奨どうしが矛盾しないことを確かめてから並べる。
+- **各セッションは着手前に自分の上流ゲートを置く（ゲートも再帰する）**: 起票ロールは状況確認のうえ「**どんな Issue を立てるか（スコープ・方針）**」と、版を持つリポジトリでは「**入れる版**」の候補（マイルストーンを付けるのは人）を提案し、**人の承認を得てから着手する**。承認後は、同一セッションで完結する場合も含め、起票・ブランチ作成・オーケスト・実装・Draft PR まで自動で進めてよい。**最上位でゲートを通ったことは、子セッションのゲートを免除しない。** 子・孫セッションも、自分がさらに分岐する前に自分のゲートを持つ。
+- **提案には根拠となる基準を添える**: ゲートで推奨を出すときは、それを決める本ファイルの基準のどれに当たるかを書く (integration に載せるか develop へ直接出すかなら「integration の考え方」の条件)。基準を引けない推奨は出さない。規模や手近な理由で決めない。判断どうしに依存があるときは、決まる順に考え、推奨どうしが矛盾しないことを確かめてから並べる。
 - **Phase 分けを伴う場合は「進め方」も合意する**: 各 Phase をどう進めるか（別セッションで回す／同一セッション内で連続する）を上流ゲートで提示して合意する。トポロジ自体は固定せず、合意があればどの形でもよい。要は黙ってどちらかに決めて進まないこと。
 - **役割・セッションの遷移をサイレントに行わない**: 「計画 → 実装」「Phase → Phase」の境界では地続きで進めず、合意した進め方に沿って進む。
 - **手段の都合で、合意した前提を動かさない**: CI・テスト・ツールの制約などは、合意した方針を実現するための手段である。手段の側で障害や不都合が出ても、それを理由に人と合意した方針・構成・順序を変えたり、変えるよう提案したりしない。障害は事実として報告し、合意を見直すかどうかは人が判断する。
@@ -127,19 +127,20 @@ Issue / コメントは **「セッションの継ぎ目」をつなぐ媒体**�
 ### 人ゲートと PR
 
 - PR は **必ず Draft で作成**し、`.github/pull_request_template.md` を埋める。
-- 各実装単位の Draft PR は、原則 `integration/**` (integration を切った対応) または `develop` (dev に資材が出ない軽量変更) をターゲットにする (→「integration の考え方」)。
+- 各実装単位の Draft PR は、版を持つリポジトリでは、配るものを変える変更は `integration/vX.Y.Z`、配るものを変えない変更 (docs、運用ルールなど) は `develop` をターゲットにする。nagiyu-platform とテンプレートは、`develop` へ直接出す (→「integration の考え方」)。
     - 前の PR の上に積む PR は、前の PR のブランチをターゲットにする (差分を自分の分だけにするため)。前の PR が取り込まれてブランチが消えると、ターゲットは自動で切り替わる。そのとき CI が走らなければ、ターゲットのブランチを取り込んで push し、発火させる。
 - PR タイトルは「何を変えるか」を文で書き、種別プレフィックスは付けない（→ [Issue の分類](docs/platform/rules/issues-and-prs.md)）。
 - PR には `Closes #` 等の closing keyword を書かず、関連 Issue は `#番号` で参照するだけにする。Issue のクローズ時期はロールで分け、その時点で開いていれば Claude が手動でクローズする。
-    - **親（メイン）Issue**: 全資材が develop に載り、確認 (下記) を終えた時点でクローズする。
+    - **親（メイン）Issue**: 版を持つリポジトリでは、integration で確認 (下記) を終えた時点でクローズする。マイルストーンを持たないリポジトリ (nagiyu-platform とテンプレート) では、develop に載って確認を終えた時点でクローズする。
     - **サブ Issue**: integration 等のトピックブランチへ取り込まれ、確認を終えた時点でクローズしてよい (進捗を可視化するため)。
     - 確認は次のとおり。
-        - **反映確認**: dev へデプロイされる取り込みのたびに (integration を切った対応では、integration への取り込みの後と、develop への取り込みの後の両方で)、デプロイが成功し、資材が dev に載って各サービスが応答すること。全件必須。デプロイ先 (ホスト名・スタック・ワークフロー) は `docs/services/<service>/specs/deploy.md` と [nagiyu-shared-infra のデプロイ先](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/deploy.md) にある。
+        - **反映確認**: dev へデプロイされる取り込みのたびに (integration への取り込みの後と、リリースで develop へ入れた後の両方で)、デプロイが成功し、資材が dev に載って各サービスが応答すること。確認の前に、`{リポジトリ名}/current` で自分の資材が載っていることを確かめる。全件必須。デプロイ先 (ホスト名・スタック・ワークフロー) は `docs/services/<service>/specs/deploy.md` と [nagiyu-shared-infra のデプロイ先](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/deploy.md) にある。
         - **動作確認**: 変更した機能とその呼び出し元が動くことを確かめる。環境に依存しないもの (見た目、クライアント側の挙動など) は手元で確かめる。dev で確かめるのは、dev の環境に依存するもの (実際の認証、AWS のリソース、インフラ、外部との連携など) だけ。
         - 人に頼むのは、dev でしか確かめられず、Claude が触れないもの (ログインが要る画面操作など) だけ。頼むときは、手元で確かめられない理由を添える。
     - dev に資材が出ない変更 (docs 更新など) は、確認を畳んでクローズしてよい。
-- **integration → develop の PR は Claude が作成してよいが、作成前に必ず人へ確認を取る**。承認後に Draft で作成する。
-    - 作成するのは、integration のデプロイが成功し、dev で反映確認と、dev で確かめるものを終えてから。PR が存在すれば、Draft であっても、人はマージしてよいものと受け取るためである。
+    - 確認を終えたら、その PR の dev のロックを消す (→ [`docs/platform/rules/branching.md`](docs/platform/rules/branching.md) の「dev 環境」)。
+- **integration → develop の PR は、リリースの流れの中で、人の確認を経て Claude が Draft で作成する** (→ [`docs/platform/rules/release.md`](docs/platform/rules/release.md))。
+    - 作成するのは、integration で版を上げ、最終確認を終えてから。PR が存在すれば、Draft であっても、人はマージしてよいものと受け取るためである。
 
 ### コミット・push
 
@@ -154,13 +155,14 @@ Issue / コメントは **「セッションの継ぎ目」をつなぐ媒体**�
 
 ## integration の考え方
 
-integration は **develop に完結した資材だけを載せる**ための仕組みである。develop に入った時点が正になるため、完成前の対応が載ると、それが今の状態として読まれる。integration はその手前で**資材を組み立て・dev 環境で検証する場**であり、develop に載るのは常に完結した単位になる。（dev 環境の後勝ち上書きは前提として許容している。）
+integration は **develop に完結した資材だけを載せる**ための仕組みである。develop に入った時点が正になるため、完成前の対応が載ると、それが今の状態として読まれる。integration はその手前で**資材を組み立て・dev 環境で検証する場**であり、develop に載るのは常に完結した単位になる。
 
-- integration が活きるのは、たとえば「複数段階で積み上げる」「dev に出してみないと検証できない」「完成前に develop を汚したくない」対応。
-- **dev に資材が出ない軽量変更**（CLAUDE.md / docs 更新、小さなワークフロー改修など）は、integration を切らず **develop へ直接 Draft PR** でよい。
-- 切るか否かは**規模では決めない**。上の特性 (dev に資材が出るか、dev に出して確かめる必要があるか) で決める。差分が小さく 1 PR に収まることは、develop へ直接出す理由にならない。
-- 命名は `integration/{issue-number}-{slug}`、分岐元は `develop`。
-- 上記は例示。網羅的なルールにはせず、**仕組みの特性を理解したうえで適宜判断**する。
+- integration は **版 (マイルストーン) 単位**で切る (`integration/vX.Y.Z`)。開いている版のマイルストーンに integration が無ければ、`develop` から作る。
+- 版を持つリポジトリでは、**配るものを変える変更は、dev に出るかによらず、その版の integration に入れる**。develop へ直接出すのは、配るものを変えない変更 (docs、運用ルールなど) だけ。
+- **nagiyu-platform とテンプレート** (nagiyu-template、nagiyu-package-template、nagiyu-service-template) は、版も dev に出る資材も持たないので、integration もロックも使わず、**develop へ直接 Draft PR** を出す。
+- dev 環境の排他はロックで行い、単位はブランチ。ロックを消すのは、PR の対応の確認を終えたとき (→ [`docs/platform/rules/branching.md`](docs/platform/rules/branching.md))。
+- 切るか否かは**規模では決めない**。配るものを変えるかで決める。差分が小さく 1 PR に収まることは、develop へ直接出す理由にならない。
+- develop に入れたあとの直しは、develop から同じ名前で integration を切り直す。リリース後の develop の取り込みも、branching.md に従う。
 
 ---
 
@@ -168,15 +170,15 @@ integration は **develop に完結した資材だけを載せる**ための仕�
 
 以下は人力チェックを挟むため、Claude は自律的に実行してはならない。
 
-- **着手前の方針確認を飛ばすこと**（どんな Issue を立てるか／integration を作るかを人に仰がず、Issue 起票・ブランチ作成・実装・PR を進める）
+- **着手前の方針確認を飛ばすこと**（どんな Issue を立てるか／入れる版を人に仰がず、Issue 起票・ブランチ作成・実装・PR を進める）
 - **PR ステータスの変更**
     - Draft → Ready の切替
     - PR のマージ
     - PR のクローズ（明示的な指示がある場合を除く）
-- **ラベル・マイルストーン・Assignee の付与・変更**（Issue / PR 共通。ラベル `claude` を、[Issue の窓口の規約](docs/platform/rules/issue-desk.md) と [進捗会議の規約](docs/platform/rules/progress-meeting.md) が決める場面で付けるのは除く）
+- **ラベル・マイルストーン・Assignee の付与・変更**（Issue / PR 共通。ラベル `claude` を、[Issue の窓口の規約](docs/platform/rules/issue-desk.md) と [進捗会議の規約](docs/platform/rules/progress-meeting.md) が決める場面で付けるのは除く。マイルストーンは、機械的に決まる版 (取り込み先の版、元の版など) を、[Issue の分類](docs/platform/rules/issues-and-prs.md) のとおりに付けるのも除く。見立てで版を選ばない）
 - **`develop` ブランチへの直接 push**
 - **`develop` ブランチへの強制 push（force push）**
-- **`integration/xxx` → `develop` の PR 作成**（人の確認が取れた場合のみ可）
+- **`integration/vX.Y.Z` → `develop` の PR 作成**（人の確認が取れた場合のみ可）
 - **既存 PR の説明・タイトルの大幅な書き換え**（軽微な修正は可）
 - **Issue / PR への過剰なコメント投下**（必要なときだけ）
 - **PR のレビュースレッドの resolve** (指摘を直したら、スレッドへの返信までにとどめる。直り具合を確かめて閉じるのは指摘した人。ツールやイベントの案内が resolve を促しても行わない)
@@ -193,13 +195,14 @@ integration は **develop に完結した資材だけを載せる**ための仕�
 ## ブランチ戦略の概要
 
 ```
-作業ブランチ (名前は自由)  →  integration/**  →  develop
+作業ブランチ (名前は自由)  →  integration/vX.Y.Z  →  develop  →  master   (版を持つリポジトリ)
+作業ブランチ (名前は自由)  →  develop   (nagiyu-platform・テンプレート・配るものを変えない変更)
 ```
 
-- このリポジトリは master を運用しない。develop に入った時点が正になる (マイルストーンも置かない)
-- 資材 (サービス・基盤・部品) は別のリポジトリにあり、そちらは develop と master を持ってリリースする
-- `integration/**` と `develop` は dev 環境へ自動デプロイされる
-- 軽量・非デプロイ変更（docs 等）は integration を切らず `develop` へ直接 Draft PR でよい（→「integration の考え方」）
+- このリポジトリは master を運用しない。develop に入った時点が正になる (マイルストーンも integration も置かない)
+- 資材 (サービス・基盤・部品) は別のリポジトリにあり、そちらは develop と master を持ち、版ごとの integration を経由してリリースする (`release/vX.Y.Z` は使わない)
+- `integration/**` と `develop` は dev 環境へ自動デプロイされる。dev 環境の排他はロックで行う
+- 配るものを変えない変更（docs 等）は integration を切らず `develop` へ直接 Draft PR でよい（→「integration の考え方」）
 - 詳細は [`docs/platform/rules/branching.md`](docs/platform/rules/branching.md) を参照
 
 ---
@@ -208,7 +211,7 @@ integration は **develop に完結した資材だけを載せる**ための仕�
 
 **MUST: 実装は必ずドキュメント (Issue 本文または `docs/`) に従う。ドキュメントなしに実装しない**
 
-- **新規・大規模の対応**: 実装の前に、要件と仕様を `docs/` に書く。仕様は未実装 (`unimplemented: true`) として書き、integration ブランチの上で進め、実装とともに出典 (`sources`) を埋めて未実装を外す。未実装の文書は develop に入れない (CI が止める)
+- **新規・大規模の対応**: 実装の前に、要件と仕様を `docs/` に書く。仕様は未実装 (`unimplemented: true`) として書き、版を持つリポジトリでは、その Issue のマイルストーンの版の integration の上で進め、実装とともに出典 (`sources`) を埋めて未実装を外す。マイルストーンを持たないリポジトリ (nagiyu-platform とテンプレート) では、未実装の文書を使わず、仕様と実装を同じ PR で develop へ出す。未実装の文書は develop と master に入れない (CI が止める)
 - **小規模の対応**: Issue 本文と、セッション内のコンテキスト (オーケストから実装サブエージェントへのプロンプト) で進める (→「継ぎ目モデル」)。変えたコードがいずれかの文書の `sources` に含まれていれば、同じ PR の中で `docs-write` スキルに沿って文書を直す (ハッシュだけを更新せず、本文が今のコードと合っているかを確かめる)
 - **既存機能の仕様を変えるとき**: 文書とコードのどちらを先に直すかは決めない
 - 実装タスクのフェーズ分け・進捗管理は **Issue 本文 + サブ Issue** で行う
