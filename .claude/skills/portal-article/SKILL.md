@@ -1,6 +1,6 @@
 ---
 name: portal-article
-description: Portal の技術記事を書く／既存記事を厚くするときに使う。どのリポジトリのセッションからでも使え、バグ対応で沼った直後に、その温度感のまま記事化するときにも使う。インタビューで書き手の一次体験を掘り、濃度が出なければ破棄する。トピックの新規製造はしない。記事は nagiyu/nagiyu-portal の integration に push して dev の描画を確かめ、develop へ Draft PR にする。
+description: Portal の技術記事を書く／既存記事を厚くするときに使う。どのリポジトリのセッションからでも使え、バグ対応で沼った直後に、その温度感のまま記事化するときにも使う。インタビューで書き手の一次体験を掘り、濃度が出なければ破棄する。トピックの新規製造はしない。記事を書いたセッションが、nagiyu-portal の記事の Issue の起票から、作業ブランチへの push、マイルストーンを待っての版の integration への Draft PR、dev の描画の確認、Issue のクローズまで受け持つ。
 ---
 
 # Portal 記事の書き方（インタビュー方式）
@@ -71,15 +71,18 @@ Portal（nagiyu/nagiyu-portal の `src/content/tech/`）の技術記事は、**A
 
 記事の良し悪しは Markdown の差分では分からない。表示された姿を見て初めて分かる。
 
-記事は nagiyu/nagiyu-portal にあり、どのリポジトリのセッションからでも書いてよい。書いてよい範囲と操作は [外へ出したリポジトリの判断軸](../../../docs/platform/rules/decision-criteria.md) の「責務」に従う。素材を持っているのは作業をしたセッションなので、起票して nagiyu-portal の側に書かせることはしない。
+記事は nagiyu-portal にあり、どのリポジトリのセッションからでも書いてよい。書いてよい範囲と操作は [外へ出したリポジトリの判断軸](../../../docs/platform/rules/decision-criteria.md) の「責務」に従う。素材を持っているのは作業をしたセッションなので、起票して nagiyu-portal の側に書かせることはせず、**記事を書いたセッションが、最後まで受け持つ**。nagiyu-portal の窓口には引き取らせない。
 
 1. nagiyu-portal を `add_repo` で足す (push まで要るので `access: "push"`)。
-2. nagiyu-portal に記事の Issue を立てる。ラベル `claude` は付けない。付けると nagiyu-portal の窓口が立ち、書いているセッションと受け持ちがぶつかる。
-3. nagiyu-portal の `integration/{issue-number}-{slug}` ブランチ (分岐元は `develop`) へ**直接コミット**して push する。`integration/**` への push で、`.github/workflows/deploy.yml` が dev へデプロイする。
-4. push したら、描画の確認を待たずに nagiyu-portal の `develop` へ **Draft PR** を作る (→ [`pr-create`](../pr-create/SKILL.md)。作る前に人へ確かめるのは変わらない)。
+2. nagiyu-portal に記事の Issue を立てる。ラベルは付けない。付けると nagiyu-portal の窓口が立ち、書いているセッションと受け持ちがぶつかる。本文に着手可能タイミングを書く (原稿が書けているなら「すぐ」)。マイルストーンは付けない。
+3. 記事を、作業ブランチ (名前は自由。integration 以外) に push する。作業ブランチへの push では、デプロイは走らない。
+4. 同じセッションが、記事の Issue に「【担当】(自分のセッションの URL)」のコメントを書く ([Issue の窓口の規約](../../../docs/platform/rules/issue-desk.md))。進捗会議がマイルストーンを見てラベル `claude` を付けても、立った窓口は「【担当】」を見て引く。
+5. マイルストーンが付くまで待つ。マイルストーンは人が付ける。記事のセッションは版を選ばないが、候補を人に勧めるのはよい。待つあいだ、同じセッションが、定期的に Issue のマイルストーンを確かめる。確かめる間隔は固定せず、その時の状況 (その版の Issue の進み具合、進捗会議の頃合いなど) を見て、セッションが決める。`send_later` で自分に確認を予約してよい。CLAUDE.md の、PR を待つためのチェックインを自発的に予約しない決まりは、PR の状態の確認の話であり、これはマイルストーンの確認なので当たらない。
+6. マイルストーンが付いたら、作業ブランチから、その版の `integration/vX.Y.Z` へ **Draft PR** を出す。integration が無ければ、`develop` から作る (→ [`pr-create`](../pr-create/SKILL.md)、[ブランチの規約](../../../docs/platform/rules/branching.md))。
    - 描画への指摘を、人が PR の差分に行単位でコメントできるようにするため。チャットで「何段落目の、どの文」と伝えるのはやりにくい。
-5. 人は `https://dev.nagiyu.com/tech/{slug}` で**レンダリング結果を確認**し、指摘を PR にコメントする。薄いと感じたら ② に戻るか ④ の破棄へ。
-6. 指摘を直して integration へ push する。PR の差分と dev の描画が一緒に更新される。スレッドには返信までにとどめ、閉じるのは指摘した人に任せる。
+7. PR がマージされたら、デプロイを見届ける。ほかのブランチのロックで止まったら、ロックが消えるのを見て、手動実行で流し直す。`{リポジトリ名}/current` で自分の資材が載っていることを確かめてから、dev の描画を確かめる。人は `https://dev.nagiyu.com/tech/{slug}` で**レンダリング結果を確認**し、指摘を PR にコメントする。薄いと感じたら ② に戻るか ④ の破棄へ。
+8. 指摘は、同じ作業ブランチで直し、integration への PR で取り込む。スレッドには返信までにとどめ、閉じるのは指摘した人に任せる。
+9. 描画の確認を終えたら、自分の PR のロックを消し、記事の Issue をクローズする。
 
 - 変えてよいのは、記事のファイル (`src/content/tech/{slug}.md`) と図 (`public/images/tech/{slug}/`) だけ。Portal のコードや設定は変えない。書いている途中で見つけた不具合は、nagiyu-portal に起票する。
 - 自動の権限の判定に止められたら、判断待ちと同じ扱いにする。回り道をせず、何を許可してほしいかを書いて、人の許可を待つ。
@@ -101,6 +104,7 @@ Portal の記事は mermaid を描画しない。図は SVG のファイルを n
 
 - **トピックの新規製造・水増し**（分量目標で埋めない）。
 - **PR の Ready 化・マージ・クローズ、ラベル/マイルストーン/Assignee 付与**（すべて人手）。
+- **`integration/**` や `develop` への直接 push**（作業ブランチと、integration 向けの PR だけを使う）。
 - **実装サブエージェントへの委譲**（インタビューは本体セッションの責務）。
 
 ## 参考

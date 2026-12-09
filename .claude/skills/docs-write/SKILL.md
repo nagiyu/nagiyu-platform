@@ -34,8 +34,9 @@ nagiyu-platform の文書にも、外へ出したリポジトリの文書にも�
 ### 実装の前に書く仕様
 
 - frontmatter に `unimplemented: true` を書き、出典は空にしてよい
-- integration ブランチの上で進め、実装とともに `sources` を埋め、`unimplemented` を消す
-- develop 向けの PR では、未実装の文書があると CI が落ちる
+- 版を持つリポジトリでは、その Issue のマイルストーンの版の integration (`integration/vX.Y.Z`) の上で書き、実装とともに `sources` を埋め、`unimplemented` を消す
+- マイルストーンを持たないリポジトリ (nagiyu-platform とテンプレート) では、未実装の文書を使わず、仕様と実装を同じ PR で develop へ出す
+- develop と master 向けの PR では、未実装の文書があると CI が落ちる (未実装の文書は入れられない)
 
 ## 出典が変わった文書を直す (検査が落ちたとき)
 
