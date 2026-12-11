@@ -126,7 +126,7 @@ master 向けの PR がマージされたら、規約の「リリースのあと
 
 リリースで develop が進んだら、ほかの版の integration は develop から遅れる。`integration/**` を列挙し、integration ごとに、develop との差分を見る。決まりは [ブランチの規約](../../../docs/platform/rules/branching.md) の「リリースのあとは、中身のある integration ごとに develop を取り込む」にある。
 
-- **中身のある integration** (develop に無い変更を持つもの): develop を取り込む Issue を立てる。マイルストーンは取り込み先の版にする。着手可能タイミングは「すぐ」と書く。ラベル `claude` は付けない。窓口が自分のリポジトリの Issue に付けてよいのは、リリースの Issue だけである ([Issue の窓口の規約](../../../docs/platform/rules/issue-desk.md))。版のマイルストーンと着手可能タイミングがあるので、進捗会議が窓口を立てる。取り込みは PR を通し、dev で確かめる。
+- **中身のある integration** (develop に無い変更を持つもの): develop を取り込む Issue を立てる。マイルストーンは取り込み先の版にする。着手可能タイミングは「すぐ」と書く。立てたら、ラベル `claude` を付けて窓口を立てる。ほかのラベルと別の操作で、最後に付ける ([Issue の窓口の規約](../../../docs/platform/rules/issue-desk.md))。取り込みは PR を通し、dev で確かめる。
 - **中身の無い integration**: develop を取り込んで push し、develop まで直接進める。PR も確認も挟まない。取り込んでも dev に載る資材が develop と変わらないためである。
 - 見分け方は、`git diff origin/develop...origin/integration/vX.Y.Z` に、配るもの (`src` や配る設定など) の変更が含まれるかで決める。
 
