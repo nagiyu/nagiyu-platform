@@ -8,7 +8,7 @@ sources:
   - .github/workflows/scripts/check-ci-image-toolchain.mjs
   - .github/workflows/toolchain-publish.yml
   - packages/toolchain/tests/fixture/.npmrc
-sources_hash: dd68f2fbf1939079d0e26e3590c50b4ee357deeab69fa801137397245cf33e37
+sources_hash: b3e4837016d1c10a78b7bea14a82c8e0b6edb8e6cb88d01b53eec83eba39f643
 ---
 
 # 道具の版のパッケージの検証と公開
@@ -27,7 +27,7 @@ sources_hash: dd68f2fbf1939079d0e26e3590c50b4ee357deeab69fa801137397245cf33e37
 | `ts-node` | `^10.9.2` |
 | `@types/jest` | `^30.0.0` |
 | `@types/node` | `^26.6.6` |
-| `@playwright/test` | `1.65.1` (任意の peer。`peerDependenciesMeta` の `optional`) |
+| `@playwright/test` | `1.65.2` (任意の peer。`peerDependenciesMeta` の `optional`) |
 
 `@playwright/test` は任意の peer なので、自分で持たない側には入らない。
 

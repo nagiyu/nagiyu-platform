@@ -4,7 +4,7 @@ sources:
   - .github/ci-image/Dockerfile
   - .github/ci-image/VERSION
   - .github/ci-image/smoke-test.sh
-sources_hash: d88fc8cf81b0dfd3654da44ccee87a51374efb76b701b94033547e6b9a030a2c
+sources_hash: b9f5d32f1f031762a5b7dfa3f1587f2f62782e17a4bd85bb8ab4827c80d381b2
 ---
 
 # CI 共通イメージのビルドと公開
