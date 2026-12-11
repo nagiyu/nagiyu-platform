@@ -75,7 +75,7 @@ master には、develop からだけ入れる。master にだけ入った変更�
 
 ### リリースのあとは、中身のある integration ごとに develop を取り込む
 
-リリースで develop が進むと、ほかの版の integration は develop から遅れる。遅れた integration ごとに、develop を取り込む Issue を立てる。マイルストーンは取り込み先の版にする ([Issue と PR の分類の規約](./issues-and-prs.md))。取り込みは PR を通し、dev 環境で確かめる。
+リリースで develop が進むと、ほかの版の integration は develop から遅れる。遅れた integration ごとに、develop を取り込む Issue を立て、ラベル `claude` を付ける。マイルストーンは取り込み先の版にする ([Issue と PR の分類の規約](./issues-and-prs.md))。取り込みはリリースのたびに必ず行うもので、やるかどうかに人の判断が要らないので、立てた時点で窓口を立てる ([Issue の窓口の規約](./issue-desk.md))。取り込みは PR を通し、dev 環境で確かめる。
 
 中身のある integration とは、develop に無い変更を持つものである。中身の無い integration は、PR や確認を挟まず、develop まで直接進める。取り込んでも dev 環境に載る資材が develop と変わらず、確かめるものが無いためである。
 
