@@ -194,9 +194,11 @@ README・目次・ドキュメント一覧は手で書かない。公開サイ�
 | | nagiyu-platform | 外のリポジトリ |
 |---|---|---|
 | 検査 | `node .github/workflows/scripts/docs-structure.mjs check` (develop と master 向けは `--forbid-unimplemented` を付ける) と `python3 .github/workflows/scripts/check-doc-links.py` | nagiyu-workflows の `docs-sources` の action を、PR の CI で呼ぶ |
-| `sources_hash` の計算 | `node .github/workflows/scripts/docs-structure.mjs update <path>` | `docs-sources` の PR のコメントに出る値か、nagiyu-workflows の README の「sources_hash の更新」の手元の計算 |
+| `sources_hash` の計算 | `node .github/workflows/scripts/docs-structure.mjs update <path>` | nagiyu-workflows の README の「sources_hash の更新」の手元の計算。`docs-sources` の PR のコメントに出る値は、検査が落ちたときの確かめに使う |
 
 公開サイトのビルドは、各リポジトリが自分の PR の CI で確かめる (nagiyu-platform では `docs-verify.yml`)。サイトの本体をリポジトリごとに持つので、ビルドの検査もそれに付ける。
+
+外のリポジトリでも、ハッシュは push の前に手元で計算して書く。PR のコメントの値を写すために push すると、本文を確かめずにハッシュだけを更新する流れになるためである。手元の計算は action と同じ値を出し、CI の環境に依存しない。
 
 外のリポジトリの検査を nagiyu-workflows に置くのは、複数のリポジトリが同じ検査をリポジトリごとに写して持たないためである。ハッシュの計算は両者で同じなので、文書をリポジトリの間で移しても値はそのまま通る。
 
