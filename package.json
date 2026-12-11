@@ -32,7 +32,7 @@
     "@jest/types": "^30.3.0",
     "@nagiyu/eslint-config": "^0.1.1",
     "@nagiyu/tsconfig": "^0.1.1",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/jest": "^30.0.0",
     "@types/node": "^26",
     "eslint": "^10.4.1",

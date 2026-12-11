@@ -1,7 +1,7 @@
 ---
 sources:
   - .github/workflows/all-verify.yml
-sources_hash: 9bb0913d3ab9bb5455cab61cebc9a6b9668378741ea4278e26d79d44c0d0b752
+sources_hash: b21aa51916e9cc956283f8bfc06f7b93e0f266faf666da79a5c683defbc6927c
 ---
 
 # 全体の lint と format の検査

@@ -2,7 +2,7 @@
 sources:
   - package.json
   - .prettierrc
-sources_hash: bd467b050964bcab76371827d5830bf87ffc96346ec43a5547ba5f83c22f8708
+sources_hash: eb127e7a9f0e310c5221613c1d0e9065ba09eae12168eca3580ec8d2112de3c3
 ---
 
 # 設定ファイルの規約
