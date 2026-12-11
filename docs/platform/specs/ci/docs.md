@@ -5,7 +5,7 @@ sources:
   - .github/workflows/docs-pages-deploy.yml
   - .github/workflows/scripts/docs-structure.mjs
   - .github/workflows/scripts/check-doc-links.py
-sources_hash: 8510ea60597139aa3f35110766807f275620e865c26b63322770777f2d746720
+sources_hash: 18189393b5f98f70cb7785cceb5b8f1641280f3057582ae0444d5999d470489d
 ---
 
 # docs の検査と公開
