@@ -177,7 +177,7 @@ integration は **develop に完結した資材だけを載せる**ための仕�
     - Draft → Ready の切替
     - PR のマージ
     - PR のクローズ（明示的な指示がある場合を除く）
-- **ラベル・マイルストーン・Assignee の付与・変更**（Issue / PR 共通。ラベル `claude` を、[Issue の窓口の規約](docs/platform/rules/issue-desk.md) と [進捗会議の規約](docs/platform/rules/progress-meeting.md) が決める場面で付けるのは除く。マイルストーンは、機械的に決まる版 (取り込み先の版、元の版など) を、[Issue の分類](docs/platform/rules/issues-and-prs.md) のとおりに付けるのも除く。見立てで版を選ばない）
+- **ラベル・マイルストーン・Assignee の付与・変更**（Issue / PR 共通。ラベル `claude` を、[Issue の窓口の規約](docs/platform/rules/issue-desk.md)、[進捗会議の規約](docs/platform/rules/progress-meeting.md)、`exploratory-test` スキルが決める場面で付けるのは除く。マイルストーンは、機械的に決まる版 (取り込み先の版、元の版など) を、[Issue の分類](docs/platform/rules/issues-and-prs.md) のとおりに付けるのと、探索的テストで起票した Issue に、人に聞いて選ばれた版を付けるのも除く。見立てで版を選ばない）
 - **`develop` ブランチへの直接 push**
 - **`develop` ブランチへの強制 push（force push）**
 - **`integration/vX.Y.Z` → `develop` の PR 作成**（リリースの流れの中で、最終確認を終えた場合のみ可）
