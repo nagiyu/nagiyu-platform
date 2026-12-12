@@ -70,7 +70,7 @@ URL は、自分のセッションのもの (`https://claude.ai/code/session_...
 
 ### 版を持つリポジトリでは、配るものを変える変更の PR を、Issue の版の integration へ出す
 
-向き先は、Issue のマイルストーンの版の integration (`integration/vX.Y.Z`) にする。integration が無ければ、`develop` から作る ([ブランチの規約](branching.md))。配るものを変えない変更 (docs、運用ルールなど) は、`develop` へ出す。nagiyu-platform とテンプレートは、版も integration も持たないので、常に `develop` へ出す。
+向き先は、Issue のマイルストーンの版の integration (`integration/vX.Y.Z`) にする。integration が無ければ、`develop` から作る ([ブランチの規約](branching.md))。配るものを変えない変更 (docs、運用ルールなど) は、`develop` へ出す。配るものを変えない Issue は、マイルストーンを持たない ([Issue と PR の分類の規約](issues-and-prs.md))。nagiyu-platform とテンプレートは、版も integration も持たないので、常に `develop` へ出す。
 
 版単位に積めば、大きい版の資材が小さい版のリリースに混ざらず、develop に載るのは完結した版の資材だけになる。dev に出るかどうかでは、向き先を分けない。
 
