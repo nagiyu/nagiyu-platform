@@ -138,6 +138,7 @@ Issue / コメントは **「セッションの継ぎ目」をつなぐ媒体**�
         - **動作確認**: 変更した機能とその呼び出し元が動くことを確かめる。環境に依存しないもの (見た目、クライアント側の挙動など) は手元で確かめる。dev で確かめるのは、dev の環境に依存するもの (実際の認証、AWS のリソース、インフラ、外部との連携など) だけ。
         - 人に頼むのは、dev でしか確かめられず、Claude が触れないもの (ログインが要る画面操作など) だけ。頼むときは、手元で確かめられない理由を添える。
     - dev に資材が出ない変更 (docs 更新など) は、確認を畳んでクローズしてよい。
+    - Issue を閉じたら、その Issue を着手可能タイミングの条件に書いた、開いている Issue を探し、条件がそろっていればラベル `claude` を付ける (→ [`docs/platform/rules/issue-desk.md`](docs/platform/rules/issue-desk.md))。
     - 確認を終えたら、その PR の dev のロックを消す (→ [`docs/platform/rules/branching.md`](docs/platform/rules/branching.md) の「dev 環境」)。
 - **integration → develop の PR は、リリースの流れの中で Claude が Draft で作成する** (→ [`docs/platform/rules/release.md`](docs/platform/rules/release.md))。
     - 作成するのは、integration で版を上げ、最終確認を終えてから。PR が存在すれば、Draft であっても、人はマージしてよいものと受け取るためである。
@@ -176,7 +177,7 @@ integration は **develop に完結した資材だけを載せる**ための仕�
     - Draft → Ready の切替
     - PR のマージ
     - PR のクローズ（明示的な指示がある場合を除く）
-- **ラベル・マイルストーン・Assignee の付与・変更**（Issue / PR 共通。ラベル `claude` を、[Issue の窓口の規約](docs/platform/rules/issue-desk.md) と [進捗会議の規約](docs/platform/rules/progress-meeting.md) が決める場面で付けるのは除く。マイルストーンは、機械的に決まる版 (取り込み先の版、元の版など) を、[Issue の分類](docs/platform/rules/issues-and-prs.md) のとおりに付けるのも除く。見立てで版を選ばない）
+- **ラベル・マイルストーン・Assignee の付与・変更**（Issue / PR 共通。ラベル `claude` を、[Issue の窓口の規約](docs/platform/rules/issue-desk.md)、[進捗会議の規約](docs/platform/rules/progress-meeting.md)、`exploratory-test` スキルが決める場面で付けるのは除く。マイルストーンは、機械的に決まる版 (取り込み先の版、元の版など) を、[Issue の分類](docs/platform/rules/issues-and-prs.md) のとおりに付けるのと、探索的テストで起票した Issue に、人に聞いて選ばれた版を付けるのも除く。見立てで版を選ばない）
 - **`develop` ブランチへの直接 push**
 - **`develop` ブランチへの強制 push（force push）**
 - **`integration/vX.Y.Z` → `develop` の PR 作成**（リリースの流れの中で、最終確認を終えた場合のみ可）
