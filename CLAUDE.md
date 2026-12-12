@@ -138,6 +138,7 @@ Issue / コメントは **「セッションの継ぎ目」をつなぐ媒体**�
         - **動作確認**: 変更した機能とその呼び出し元が動くことを確かめる。環境に依存しないもの (見た目、クライアント側の挙動など) は手元で確かめる。dev で確かめるのは、dev の環境に依存するもの (実際の認証、AWS のリソース、インフラ、外部との連携など) だけ。
         - 人に頼むのは、dev でしか確かめられず、Claude が触れないもの (ログインが要る画面操作など) だけ。頼むときは、手元で確かめられない理由を添える。
     - dev に資材が出ない変更 (docs 更新など) は、確認を畳んでクローズしてよい。
+    - Issue を閉じたら、その Issue を着手可能タイミングの条件に書いた、開いている Issue を探し、条件がそろっていればラベル `claude` を付ける (→ [`docs/platform/rules/issue-desk.md`](docs/platform/rules/issue-desk.md))。
     - 確認を終えたら、その PR の dev のロックを消す (→ [`docs/platform/rules/branching.md`](docs/platform/rules/branching.md) の「dev 環境」)。
 - **integration → develop の PR は、リリースの流れの中で Claude が Draft で作成する** (→ [`docs/platform/rules/release.md`](docs/platform/rules/release.md))。
     - 作成するのは、integration で版を上げ、最終確認を終えてから。PR が存在すれば、Draft であっても、人はマージしてよいものと受け取るためである。
