@@ -22,7 +22,7 @@ Setup Script は claude.ai/code の環境設定の画面にあり、`claude code
 | package | `.claude/environments/package.sh` | パッケージ、テンプレート | Node 26 だけ。apt を使わない |
 | service | `.claude/environments/service.sh` | サービス | Node 26、Playwright の Chromium (OS 依存込み)、日本語フォントの固定、AWS CLI とプロファイル |
 
-- 各ファイルは、画面に貼る 1 枚で完結させる。ほかのファイルを読みに行かず、画面から正本を取りに行く形にもしない。画面から取りに行く形は、取得先が不調だとセッションの起動ごと失敗するためである。
+- 各ファイルは、画面に貼る 1 枚で完結させる。ほかのファイルを読みに行かず、画面から正本を取りに行く形にもしない。正本は頻繁には変わらず、手で貼る形で足りる。
 - 種類を分けるのは、パッケージのセッションで Playwright と apt を走らせないためである。Ubuntu のパッケージの配布元が不調なとき、要らない準備のせいでセッションの起動ごと失敗する。
 - SessionStart hook は使わない。毎回の前処理を一律に回すと、ほかの作業では無駄になる。
 
