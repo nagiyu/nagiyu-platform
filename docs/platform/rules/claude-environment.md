@@ -73,7 +73,7 @@ Chromium では、`lang` の有無や locale、`font-family` の総称 (sans-ser
 
 ### AWS のプロファイルは名前つきだけを作り、`[default]` は作らない
 
-service.sh は、`~/.aws/credentials` にプロファイル `nagiyu-claude-key` を、`~/.aws/config` に `nagiyu-prod` と `nagiyu-dev` (どちらも `nagiyu-claude` ロールを `nagiyu-claude-key` から引き受ける) を書く。`[default]` を作らないのは、プロファイルを付け忘れた呼び出しを、`nagiyu-claude` ロールの権限で通さないためである。付け忘れた呼び出しのエラーは、後述の「AWS」にある。使い方は後述の「AWS」にある。
+service.sh は、`~/.aws/credentials` にプロファイル `nagiyu-claude-key` を、`~/.aws/config` に `nagiyu-prod` と `nagiyu-dev` (どちらも `nagiyu-claude` ロールを `nagiyu-claude-key` から引き受ける) を書く。`[default]` を作らないのは、プロファイルを付け忘れた呼び出しを、`nagiyu-claude` ロールの権限で通さないためである。使い方と、付け忘れた呼び出しのエラーは、後述の「AWS」にある。
 
 ### ベースイメージのツールは、リポジトリのスクリプトで入れ直さない
 
