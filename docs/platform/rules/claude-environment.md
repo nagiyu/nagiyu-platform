@@ -2,7 +2,7 @@
 sources:
   - scripts/claude-setup/package.sh
   - scripts/claude-setup/service.sh
-sources_hash: 0d57503d2396437c5cc93b9c59d6330cba45434918caf0705e11f2e77e93144a
+sources_hash: 9d55ca9c367ce247cb53dffc67b19087ac5a581f0a7d09bdbcd2519822b5bfef
 ---
 
 # Claude の実行環境の規約
@@ -59,7 +59,9 @@ CI (`claude-env-verify.yml`) は、正本が次を満たすことを検査する
 ベースイメージの Node は 22 で、`engines.node` が `>=26` のリポジトリでは `npm ci` とテストが動かない。セッションの中で Node を取りに行く操作は、Claude Code の自動の権限の判定に止められ、文書に「取ってよい」と書いても変わらない。窓口の対応がそこで止まるため、環境の側で入れておく。
 
 - 版は先頭の `NODE_MAJOR` に書く。nodejs.org の `latest-v<メジャー>.x` から linux-x64 を取り、同じ場所の `SHASUMS256.txt` の sha256 と突き合わせてから `/opt/node<メジャー>` に展開する。メジャー内の最新に追従する。
-- `~/.bashrc` の末尾に `/opt/node<メジャー>/bin` を PATH の先頭へ足す。ベースイメージの PATH は `/opt/node22/bin` が先にあり、Claude Code の Bash は起動時に `~/.bashrc` を読んだ結果の PATH を使うためである。印のコメント付きで、すでにあれば足さない。
+- `~/.bashrc` の先頭に、`/opt/node<メジャー>/bin` を PATH の先頭へ足す行を置く。Claude Code の Bash は、起動時に対話でないログインシェルで読んだ設定 (シェルの状態) を取り込んで使う。ログインシェルでは `/etc/profile.d` が `/opt/node22/bin` を PATH の先頭に足し、そのあとに `~/.profile` から `~/.bashrc` が読まれるので、`~/.bashrc` で足せば Node 26 が前に来る。
+- 末尾には置かない。ベースイメージの `~/.bashrc` は、冒頭の `[ -z "$PS1" ] && return` で、対話でないシェルではそこで抜ける。末尾に足した行は、対話シェルでしか効かず、Bash ツールの PATH に入らない。
+- 印のコメントと直後の PATH の行を、どこにあっても取り除いてから先頭に入れ直す。何度走っても 1 行に保ち、末尾に足していた古いキャッシュの行も残さない。
 - `/opt/node22` などベースイメージのものは触らない。
 
 ### 日本語フォントは Noto Sans CJK JP に固定する

@@ -40,16 +40,19 @@ if [[ "${installed_major}" != "${NODE_MAJOR}" ]]; then
   tar -xJf "${work_dir}/${archive}" -C "${NODE_DIR}" --strip-components=1
 fi
 
-# Claude Code の Bash は起動時に ~/.bashrc を読んだ PATH を使う。
-# ベースイメージは /opt/node22/bin が先にあるため、末尾に足して Node 26 を既定にする。
+# Claude Code の Bash は、ログインシェルで読んだ設定を取り込んで使う。
+# /etc/profile.d が /opt/node22/bin を PATH の先頭に足すため、そのあとに読む ~/.bashrc で Node 26 を前に出す。
+# ベースイメージの ~/.bashrc は、対話でないシェルでは冒頭の `[ -z "$PS1" ] && return` で抜けるので、
+# 末尾ではなく先頭に置く。印の行と直後の PATH の行を、どこにあっても取り除いてから先頭に入れ直し、何度走っても 1 つに保つ。
+bashrc="${HOME}/.bashrc"
 marker="# nagiyu: Node ${NODE_MAJOR} を既定にする"
-if ! grep -qxF "${marker}" "${HOME}/.bashrc" 2>/dev/null; then
-  {
-    echo ""
-    echo "${marker}"
-    echo "export PATH=\"${NODE_DIR}/bin:\$PATH\""
-  } >> "${HOME}/.bashrc"
-fi
+touch "${bashrc}"
+bashrc_rest="$(awk -v marker="${marker}" 'skip { skip = 0; next } $0 == marker { skip = 1; next } { print }' "${bashrc}")"
+{
+  echo "${marker}"
+  echo "export PATH=\"${NODE_DIR}/bin:\$PATH\""
+  printf '%s\n' "${bashrc_rest}"
+} > "${bashrc}"
 
 "${NODE_DIR}/bin/node" -v
 
