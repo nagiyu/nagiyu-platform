@@ -67,11 +67,13 @@ CI (`claude-env-verify.yml`) は、正本が次を満たすことを検査する
 
 ### 日本語フォントは Noto Sans CJK JP に固定する
 
-撮影する画面の画像が、どのセッションで撮っても同じになるようにするためである。Playwright の `--with-deps` が入れる WenQuanYi Zen Hei と IPA ゴシックがあると、`lang="ja"` の無いページや Noto を入れただけの状態では、日本語が中国語フォントの WenQuanYi で描かれる。service.sh は `fonts-noto-cjk` を入れ、`/etc/fonts/local.conf` で `lang` が ja のときの sans-serif・serif・monospace を Noto の JP に優先させ、WenQuanYi と IPA ゴシックを除外する。この設定で、`lang` の有無や locale によらず Noto Sans CJK JP になることを Chromium で確かめている。
+撮影する画面の画像が、どのセッションで撮っても同じになるようにするためである。Playwright の `--with-deps` が入れる WenQuanYi Zen Hei と IPA ゴシックがあると、`lang="ja"` の無いページや Noto を入れただけの状態では、日本語が中国語フォントの WenQuanYi で描かれる。service.sh は `fonts-noto-cjk` を入れ、`/etc/fonts/local.conf` で `lang` が ja のときの sans-serif・serif・monospace を Noto の JP に優先させ、WenQuanYi と IPA ゴシックを除外する。
+
+Chromium では、`lang` の有無や locale、`font-family` の総称 (sans-serif・serif・monospace) によらず、日本語は Noto Sans CJK JP で描かれる。Chromium は serif を Liberation Serif に、monospace を DejaVu Sans Mono に解決し、そこに無い日本語の字を、総称によらず Noto Sans CJK JP で代わりに描くためである。`/etc/fonts/local.conf` の serif と monospace の設定は、`fc-match` のように総称で問い合わせる側にだけ効く。明朝で描くページは、`Noto Serif CJK JP` をフォント名で指定する。
 
 ### AWS のプロファイルは名前つきだけを作り、`[default]` は作らない
 
-service.sh は、`~/.aws/credentials` にプロファイル `nagiyu-claude-key` を、`~/.aws/config` に `nagiyu-prod` と `nagiyu-dev` (どちらも `nagiyu-claude` ロールを `nagiyu-claude-key` から引き受ける) を書く。`[default]` を作らないのは、プロファイルを付け忘れた呼び出しが、既定の権限で通らず AccessDenied になるようにするためである。使い方は後述の「AWS」にある。
+service.sh は、`~/.aws/credentials` にプロファイル `nagiyu-claude-key` を、`~/.aws/config` に `nagiyu-prod` と `nagiyu-dev` (どちらも `nagiyu-claude` ロールを `nagiyu-claude-key` から引き受ける) を書く。`[default]` を作らないのは、プロファイルを付け忘れた呼び出しを、`nagiyu-claude` ロールの権限で通さないためである。付け忘れた呼び出しのエラーは、後述の「AWS」にある。使い方は後述の「AWS」にある。
 
 ### ベースイメージのツールは、リポジトリのスクリプトで入れ直さない
 
@@ -145,4 +147,4 @@ push するのは、運用の決まり (`CLAUDE.md` の「コミット・push」
 
 ### AWS CLI は `--profile nagiyu-dev` か `--profile nagiyu-prod` を毎回付ける
 
-環境変数のアクセスキーが優先されるため、`AWS_PROFILE` では切り替わらない。プロファイルなしの呼び出しは AccessDenied になるが、権限不足ではなく呼び方の誤りである。読み取りを諦めて人に頼む前に、[Claude の AWS アクセス](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/claude-access.md) を確かめる。アカウントの構成は [AWS アカウントとアクセス](./aws-accounts.md) にある。
+環境変数のアクセスキーが優先されるため、`AWS_PROFILE` では切り替わらない。プロファイルなしの呼び出しは、セッションの環境変数 `AWS_ACCESS_KEY_ID` と `AWS_SECRET_ACCESS_KEY` の鍵で行われ、通らない。エラーは鍵によって変わり、`AccessDenied` (ロールを引き受ける前の IAM ユーザーの権限で行われたとき) か `InvalidClientTokenId` (鍵が無効なとき) になる。どちらも権限不足ではなく呼び方の誤りである。読み取りを諦めて人に頼む前に、[Claude の AWS アクセス](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/claude-access.md) を確かめる。アカウントの構成は [AWS アカウントとアクセス](./aws-accounts.md) にある。

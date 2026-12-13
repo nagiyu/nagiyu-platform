@@ -321,7 +321,7 @@ Claude Code on the web で本リポジトリを扱う際の環境固有の事情
 
 - **環境構築の 2 系統**：claude.ai/code の Setup Script（約 7 日キャッシュ、UI 設定）と `.claude/settings.json` の SessionStart hook（毎セッション）は別物。本リポジトリは前者のみ使い、後者は使わない方針。前者の正本は `scripts/claude-setup/` に種類ごと (package / service) に置く
 - **Playwright**：素の `npx playwright install` はベースイメージ同梱の global を呼んでしまうため使わない。プロジェクトローカル CLI（`node_modules/.bin/playwright`）か `npx playwright@<project-version>` を使う
-- **AWS CLI**: 毎回 `--profile nagiyu-dev` / `--profile nagiyu-prod` を付ける (`AWS_PROFILE` では切り替わらない)。付けないと AccessDenied になるが、権限不足ではなく呼び方の誤り。読み取りを諦めて人に頼む前に [Claude の AWS アクセス](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/claude-access.md) を確かめる
+- **AWS CLI**: 毎回 `--profile nagiyu-dev` / `--profile nagiyu-prod` を付ける (`AWS_PROFILE` では切り替わらない)。付けないと `AccessDenied` か `InvalidClientTokenId` になるが、権限不足ではなく呼び方の誤り。読み取りを諦めて人に頼む前に [Claude の AWS アクセス](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/claude-access.md) を確かめる
 - **WebKit の E2E は on-demand**: 手元で `webkit-mobile` の E2E を流すセッションでのみ `playwright install --with-deps webkit` を実行する
 
 セッションを分けて進める際の制約（親子間で何が届き何が届かないか・起動コスト・遅延）は [`docs/platform/rules/claude-sessions.md`](docs/platform/rules/claude-sessions.md) にまとめてある。
