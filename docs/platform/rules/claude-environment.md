@@ -2,7 +2,7 @@
 sources:
   - scripts/claude-setup/package.sh
   - scripts/claude-setup/service.sh
-sources_hash: 9d55ca9c367ce247cb53dffc67b19087ac5a581f0a7d09bdbcd2519822b5bfef
+sources_hash: f41a1459ac7236253d05d80641131b087202383b8b2428f74f1b23fbf7bcbf54
 ---
 
 # Claude の実行環境の規約
@@ -54,13 +54,14 @@ CI (`claude-env-verify.yml`) は、正本が次を満たすことを検査する
 | 置かない (手動、必要なとき) | `npm ci`、core などのビルド | `package-lock.json` やソースの変更で、キャッシュが陳腐化する。古い `node_modules` や `dist/` で動き続ける |
 | on-demand | WebKit | 使う日が限られる。常駐させると容量と保守が釣り合わない |
 
-### Node 26 は環境で入れ、`~/.bashrc` で既定にする
+### Node 26 は環境で入れ、`~/.local/bin` のリンクで既定にする
 
 ベースイメージの Node は 22 で、`engines.node` が `>=26` のリポジトリでは `npm ci` とテストが動かない。セッションの中で Node を取りに行く操作は、Claude Code の自動の権限の判定に止められ、文書に「取ってよい」と書いても変わらない。窓口の対応がそこで止まるため、環境の側で入れておく。
 
 - 版は先頭の `NODE_MAJOR` に書く。nodejs.org の `latest-v<メジャー>.x` から linux-x64 を取り、同じ場所の `SHASUMS256.txt` の sha256 と突き合わせてから `/opt/node<メジャー>` に展開する。メジャー内の最新に追従する。
-- `~/.bashrc` の先頭に、`/opt/node<メジャー>/bin` を PATH の先頭へ足す行を置く。Claude Code の Bash は、起動時に対話でないログインシェルで読んだ設定 (シェルの状態) を取り込んで使う。ログインシェルでは `/etc/profile.d` が `/opt/node22/bin` を PATH の先頭に足し、そのあとに `~/.profile` から `~/.bashrc` が読まれるので、`~/.bashrc` で足せば Node 26 が前に来る。
-- 末尾には置かない。ベースイメージの `~/.bashrc` は、冒頭の `[ -z "$PS1" ] && return` で、対話でないシェルではそこで抜ける。末尾に足した行は、対話シェルでしか効かず、Bash ツールの PATH に入らない。
+- `~/.local/bin` に、`/opt/node<メジャー>/bin` の `node`・`npm`・`npx`・`corepack` へのシンボリックリンクを置く。今の版に無いコマンドのリンクは消す。Claude Code の Bash ツールの PATH は、ログインシェルで読んだ設定を取り込まず、`~/.local/bin` が `/opt/node22/bin` より前にあるためである。`/usr/local/bin` は `/opt/node22/bin` より後ろにあるため使わない。`npm` と `npx` は `#!/usr/bin/env node` で始まるので、リンクから呼んでも PATH の先頭の Node 26 で動く。
+- `npm i -g` で入れたコマンドは `/opt/node<メジャー>/bin` に置かれ、Bash ツールの PATH には乗らない。
+- `~/.bashrc` の先頭にも、`/opt/node<メジャー>/bin` を PATH の先頭へ足す行を置く。`bash -lc` などのログインシェルでは、`/etc/profile.d` が `/opt/node22/bin` を PATH の先頭に足し、そのあとに `~/.profile` から `~/.bashrc` が読まれるので、ここで足せば Node 26 が前に来る。末尾に置かないのは、ベースイメージの `~/.bashrc` が、冒頭の `[ -z "$PS1" ] && return` で、対話でないシェルではそこで抜けるためである。
 - 印のコメントと直後の PATH の行を、どこにあっても取り除いてから先頭に入れ直す。何度走っても 1 行に保ち、末尾に足していた古いキャッシュの行も残さない。
 - `/opt/node22` などベースイメージのものは触らない。
 
