@@ -40,7 +40,21 @@ if [[ "${installed_major}" != "${NODE_MAJOR}" ]]; then
   tar -xJf "${work_dir}/${archive}" -C "${NODE_DIR}" --strip-components=1
 fi
 
-# Claude Code の Bash は、ログインシェルで読んだ設定を取り込んで使う。
+# Claude Code の Bash ツールの PATH は、ログインシェルで読んだ設定を取り込まず、~/.local/bin が /opt/node22/bin より前にある。
+# そこに Node のコマンドへのリンクを置いて、Bash ツールの既定を Node 26 にする。
+# /usr/local/bin は /opt/node22/bin より後ろにあるため使えない。
+# 今の版に無いコマンドのリンクは、古い版を指したまま残らないよう消す。
+mkdir -p "${HOME}/.local/bin"
+for cmd in node npm npx corepack; do
+  link="${HOME}/.local/bin/${cmd}"
+  if [[ -e "${NODE_DIR}/bin/${cmd}" ]]; then
+    ln -sfn "${NODE_DIR}/bin/${cmd}" "${link}"
+  elif [[ -L "${link}" ]]; then
+    rm -f "${link}"
+  fi
+done
+
+# bash -lc などのログインシェルでも Node 26 を既定にする。
 # /etc/profile.d が /opt/node22/bin を PATH の先頭に足すため、そのあとに読む ~/.bashrc で Node 26 を前に出す。
 # ベースイメージの ~/.bashrc は、対話でないシェルでは冒頭の `[ -z "$PS1" ] && return` で抜けるので、
 # 末尾ではなく先頭に置く。印の行と直後の PATH の行を、どこにあっても取り除いてから先頭に入れ直し、何度走っても 1 つに保つ。
