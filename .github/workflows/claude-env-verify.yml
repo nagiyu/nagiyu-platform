@@ -11,7 +11,7 @@ on:
       - develop
       - 'integration/**'
     paths:
-      - '.claude/environments/**'
+      - 'scripts/claude-setup/**'
       - '.node-version'
       - 'package.json'
       - '.github/workflows/scripts/check-claude-env.mjs'
@@ -40,12 +40,12 @@ jobs:
 
       - name: シェルの構文を検査
         run: |
-          for f in .claude/environments/*.sh; do
+          for f in scripts/claude-setup/*.sh; do
             bash -n "$f"
           done
 
       - name: shellcheck
-        run: shellcheck .claude/environments/*.sh
+        run: shellcheck scripts/claude-setup/*.sh
 
   report:
     name: Report Results to PR
@@ -75,7 +75,7 @@ jobs:
               body += `| ${job} | ${emoji} ${result} |\n`;
             }
             if (!allSuccess) {
-              body += '\n> Node や Playwright を上げるときは、`.claude/environments/*.sh` の NODE_MAJOR と PLAYWRIGHT_VERSION もそろえてください。鍵は正本に書かず、印のままにしてください。\n';
+              body += '\n> Node や Playwright を上げるときは、`scripts/claude-setup/*.sh` の NODE_MAJOR と PLAYWRIGHT_VERSION もそろえてください。鍵は正本に書かず、印のままにしてください。\n';
             }
             body += `\n[View workflow run](${context.payload.repository.html_url}/actions/runs/${context.runId})`;
             github.rest.issues.createComment({ issue_number: context.issue.number, owner: context.repo.owner, repo: context.repo.repo, body: body });

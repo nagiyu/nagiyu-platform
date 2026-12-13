@@ -1,5 +1,5 @@
 /**
- * Claude Code on the web の Setup Script の正本 (`.claude/environments/*.sh`) を検査するスクリプト。
+ * Claude Code on the web の Setup Script の正本 (`scripts/claude-setup/*.sh`) を検査するスクリプト。
  *
  * 正本は claude.ai の画面へ貼る 1 枚で完結させるため、Node と Playwright の版を直書きしており、
  * `.node-version` やルートの package.json を上げても追従漏れに気づけない。
@@ -17,7 +17,7 @@ const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 // 実行場所に依存せず、リポジトリ内のファイルを解決するため
 const REPO_ROOT = resolve(SCRIPT_DIR, '..', '..', '..');
 
-const ENV_DIR = '.claude/environments';
+const ENV_DIR = 'scripts/claude-setup';
 const NODE_VERSION_FILE = '.node-version';
 const PACKAGE_JSON = 'package.json';
 const PLAYWRIGHT_PACKAGE = '@playwright/test';

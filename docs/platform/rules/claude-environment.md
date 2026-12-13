@@ -1,26 +1,26 @@
 ---
 sources:
-  - .claude/environments/package.sh
-  - .claude/environments/service.sh
-sources_hash: be47e488e2f32cfa1a3856b1730cc6f29184bcfa7cf9d3b8ed6c36e3a3de683b
+  - scripts/claude-setup/package.sh
+  - scripts/claude-setup/service.sh
+sources_hash: aad74d00454fc6b368bcc6c4a2eff3376b1f51084ee445aea08b99836f81d7aa
 ---
 
 # Claude の実行環境の規約
 
-Claude Code on the web でこのリポジトリを扱うときの、環境固有の事情から導いた規則と、その理由。環境のセットアップスクリプトは `.claude/environments/` に正本を置く。ベースイメージと claude.ai/code の画面の設定はリポジトリの外にあり、ここで強制していないものは出典を持たない。
+Claude Code on the web でこのリポジトリを扱うときの、環境固有の事情から導いた規則と、その理由。環境のセットアップスクリプトは `scripts/claude-setup/` に正本を置く。ベースイメージと claude.ai/code の画面の設定はリポジトリの外にあり、ここで強制していないものは出典を持たない。
 
 ## 環境構築
 
-### Setup Script の正本は `.claude/environments/` に、種類ごとに置く
+### Setup Script の正本は `scripts/claude-setup/` に、種類ごとに置く
 
 Setup Script は claude.ai/code の環境設定の画面にあり、`claude code` の起動前に 1 度走って、ファイルシステムがキャッシュされる。キャッシュは約 7 日とされる (旧文書の記述。この環境では確かめられず、再測定していない)。重い処理を 1 度払って何度も使う形である。SessionStart hook (`.claude/settings.json`) は毎セッション走り、キャッシュがない。
 
-画面にしか無いスクリプトは、中身を PR でレビューできず、変えた経緯も残らない。そこで正本をリポジトリに置き、画面にはそれを貼る。CI のジョブの環境が `.github/ci-image/` にあるのと対になる。
+画面にしか無いスクリプトは、中身を PR でレビューできず、変えた経緯も残らない。そこで正本をリポジトリに置き、画面にはそれを貼る。`.claude/` の下には置かない。Claude Code が読む名前が増え続けている場所で、環境の定義を読む機能が来れば、名前がぶつかるためである。
 
 | 種類 | 正本 | 対象のリポジトリ | 入れるもの |
 |---|---|---|---|
-| package | `.claude/environments/package.sh` | パッケージ、テンプレート | Node 26 だけ。apt を使わない |
-| service | `.claude/environments/service.sh` | サービス | Node 26、Playwright の Chromium (OS 依存込み)、日本語フォントの固定、AWS CLI とプロファイル |
+| package | `scripts/claude-setup/package.sh` | パッケージ、テンプレート | Node 26 だけ。apt を使わない |
+| service | `scripts/claude-setup/service.sh` | サービス | Node 26、Playwright の Chromium (OS 依存込み)、日本語フォントの固定、AWS CLI とプロファイル |
 
 - 各ファイルは、画面に貼る 1 枚で完結させる。ほかのファイルを読みに行かず、画面から正本を取りに行く形にもしない。正本は頻繁には変わらず、手で貼る形で足りる。
 - 種類を分けるのは、パッケージのセッションで Playwright と apt を走らせないためである。Ubuntu のパッケージの配布元が不調なとき、要らない準備のせいでセッションの起動ごと失敗する。
