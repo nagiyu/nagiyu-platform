@@ -2,7 +2,7 @@
 sources:
   - .claude/environments/package.sh
   - .claude/environments/service.sh
-sources_hash: 2a7eda5075a2b6eee0db97d18f8a28849813c7cdbf8de47e7569a318228a5aaf
+sources_hash: be47e488e2f32cfa1a3856b1730cc6f29184bcfa7cf9d3b8ed6c36e3a3de683b
 ---
 
 # Claude の実行環境の規約
@@ -35,6 +35,7 @@ service.sh は先頭に、AWS のアクセスキーの印 `__NAGIYU_CLAUDE_KEY_I
 - 鍵を扱う行のあいだは `set -x` を使わない。セットアップの出力 (`~/.claude/environment-manager/setup-script-output`) に鍵が残るためである。
 - 正本を変えたら、画面に貼り直す。画面は自動では追従しない。変更は頻繁ではないので、手で貼る形で足りる。
 - 正本のスクリプトは冪等に書く。何度走っても壊れない。
+- キャッシュは、貼った中身が変わらないと作り直されない。中身を変えずに作り直したいとき (Node のメジャー内の最新や apt を取り直す) は、末尾の `cache-bust` の日付を正本で変えて貼る。画面の側だけで変えると、正本とずれるためである。
 
 CI (`claude-env-verify.yml`) は、正本が次を満たすことを検査する。通らない正本は、画面に貼る前に止める。
 

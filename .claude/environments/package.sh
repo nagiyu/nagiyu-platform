@@ -52,3 +52,7 @@ if ! grep -qxF "${marker}" "${HOME}/.bashrc" 2>/dev/null; then
 fi
 
 "${NODE_DIR}/bin/node" -v
+
+# 中身を変えずにキャッシュを作り直したいとき (Node のメジャー内の最新や apt を取り直す) に日付を変える。
+# 画面の側だけで変えると正本とずれるので、正本で変えてから貼る。
+# cache-bust 2026-12-13

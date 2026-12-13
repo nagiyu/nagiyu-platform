@@ -72,6 +72,9 @@ if ! grep -qxF "${marker}" "${HOME}/.bashrc" 2>/dev/null; then
 fi
 export PATH="${NODE_DIR}/bin:${PATH}"
 
+# 配布元のリリース情報が変わっていると、確認を求めて apt-get update が止まるため、変わったものとして受け入れる
+apt-get update --allow-releaseinfo-change
+
 # ベースイメージが global に持つ別の版の Playwright を呼ばないよう、版を指定する。
 # PLAYWRIGHT_BROWSERS_PATH はベースイメージの値のまま変えない (入っているブラウザを使えなくなるため)。
 npx --yes "playwright@${PLAYWRIGHT_VERSION}" install --with-deps chromium
@@ -141,3 +144,7 @@ role_session_name = claude-code-web
 region = us-east-1
 CONFIG
 chmod 600 "${HOME}/.aws/config"
+
+# 中身を変えずにキャッシュを作り直したいとき (Node のメジャー内の最新や apt を取り直す) に日付を変える。
+# 画面の側だけで変えると正本とずれるので、正本で変えてから貼る。
+# cache-bust 2026-12-13
