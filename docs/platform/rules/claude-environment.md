@@ -2,7 +2,7 @@
 sources:
   - scripts/claude-setup/package.sh
   - scripts/claude-setup/service.sh
-sources_hash: aad74d00454fc6b368bcc6c4a2eff3376b1f51084ee445aea08b99836f81d7aa
+sources_hash: 0d57503d2396437c5cc93b9c59d6330cba45434918caf0705e11f2e77e93144a
 ---
 
 # Claude の実行環境の規約

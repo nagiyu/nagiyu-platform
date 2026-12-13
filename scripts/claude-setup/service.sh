@@ -19,7 +19,7 @@ NAGIYU_CLAUDE_KEY_SECRET='__NAGIYU_CLAUDE_KEY_SECRET__'
 # .node-version と同じメジャー版にする
 NODE_MAJOR=26
 # ルートの package.json の @playwright/test と同じ版にする
-PLAYWRIGHT_VERSION=1.65.2
+PLAYWRIGHT_VERSION=1.66.0
 
 # 置き換え忘れを、壊れた credentials として後から気づくのではなく、ここで止める。
 # 鍵を扱う行のあいだは、xtrace を有効にしても出力に鍵が残らないよう切っておく。
