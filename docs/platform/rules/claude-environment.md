@@ -1,18 +1,48 @@
 ---
-sources: []
+sources:
+  - scripts/claude-setup/package.sh
+  - scripts/claude-setup/service.sh
+sources_hash: 0d57503d2396437c5cc93b9c59d6330cba45434918caf0705e11f2e77e93144a
 ---
 
 # Claude の実行環境の規約
 
-Claude Code on the web でこのリポジトリを扱うときの、環境固有の事情から導いた規則と、その理由。環境はベースイメージと claude.ai/code の設定 (リポジトリの外) にあり、リポジトリ側の設定ファイルで強制していないため、出典は持たない。
+Claude Code on the web でこのリポジトリを扱うときの、環境固有の事情から導いた規則と、その理由。環境のセットアップスクリプトは `scripts/claude-setup/` に正本を置く。ベースイメージと claude.ai/code の画面の設定はリポジトリの外にあり、ここで強制していないものは出典を持たない。
 
 ## 環境構築
 
-### セッション開始時の準備は Setup Script に置き、SessionStart hook は使わない
+### Setup Script の正本は `scripts/claude-setup/` に、種類ごとに置く
 
-Setup Script は claude.ai/code の環境設定にあり (リポジトリの外)、`claude code` の起動前に 1 度走って、ファイルシステムがキャッシュされる。キャッシュは約 7 日とされる (旧文書の記述。この環境では確かめられず、再測定していない)。重い処理を 1 度払って何度も使う形である。SessionStart hook (`.claude/settings.json`) は毎セッション走り、キャッシュがない。
+Setup Script は claude.ai/code の環境設定の画面にあり、`claude code` の起動前に 1 度走って、ファイルシステムがキャッシュされる。キャッシュは約 7 日とされる (旧文書の記述。この環境では確かめられず、再測定していない)。重い処理を 1 度払って何度も使う形である。SessionStart hook (`.claude/settings.json`) は毎セッション走り、キャッシュがない。
 
-このリポジトリはモノレポで、複数のサービスが共存する。毎回の前処理を一律に回すと、ほかのサービスの作業では無駄になる。`package-lock.json` とソースは頻繁に変わり、毎回判定すると重く、古い結果を信じると壊れる。そのため `.claude/settings.json` に SessionStart hook は置かない。
+画面にしか無いスクリプトは、中身を PR でレビューできず、変えた経緯も残らない。そこで正本をリポジトリに置き、画面にはそれを貼る。`.claude/` の下には置かない。Claude Code が読む名前が増え続けている場所で、環境の定義を読む機能が来れば、名前がぶつかるためである。
+
+| 種類 | 正本 | 対象のリポジトリ | 入れるもの |
+|---|---|---|---|
+| package | `scripts/claude-setup/package.sh` | パッケージ、テンプレート | Node 26 だけ。apt を使わない |
+| service | `scripts/claude-setup/service.sh` | サービス | Node 26、Playwright の Chromium (OS 依存込み)、日本語フォントの固定、AWS CLI とプロファイル |
+
+- 各ファイルは、画面に貼る 1 枚で完結させる。ほかのファイルを読みに行かず、画面から正本を取りに行く形にもしない。正本は頻繁には変わらず、手で貼る形で足りる。
+- 種類を分けるのは、パッケージのセッションで Playwright と apt を走らせないためである。Ubuntu のパッケージの配布元が不調なとき、要らない準備のせいでセッションの起動ごと失敗する。
+- SessionStart hook は使わない。毎回の前処理を一律に回すと、ほかの作業では無駄になる。
+
+### 画面に貼るときは、印を鍵に置き換え、正本を変えたら貼り直す
+
+service.sh は先頭に、AWS のアクセスキーの印 `__NAGIYU_CLAUDE_KEY_ID__` と `__NAGIYU_CLAUDE_KEY_SECRET__` を持つ。
+
+- 貼る前に、2 つの印を鍵に置き換える。置き換えた状態を正本へ戻さない。鍵を正本に書かないためで、環境変数から読む形は、うまく動かなくなったため使わない。
+- 印が置き換わっていなければ、スクリプトは何も書かずにエラーで止まる。置き換え忘れを、壊れた credentials として後から気づくのを避けるためである。
+- 鍵を扱う行のあいだは `set -x` を使わない。セットアップの出力 (`~/.claude/environment-manager/setup-script-output`) に鍵が残るためである。
+- 正本を変えたら、画面に貼り直す。画面は自動では追従しない。変更は頻繁ではないので、手で貼る形で足りる。
+- 正本のスクリプトは冪等に書く。何度走っても壊れない。
+- キャッシュは、貼った中身が変わらないと作り直されない。中身を変えずに作り直したいとき (Node のメジャー内の最新や apt を取り直す) は、末尾の `cache-bust` の日付を正本で変えて貼る。画面の側だけで変えると、正本とずれるためである。
+
+CI (`claude-env-verify.yml`) は、正本が次を満たすことを検査する。通らない正本は、画面に貼る前に止める。
+
+- `NODE_MAJOR` が `.node-version` のメジャーと一致する
+- `PLAYWRIGHT_VERSION` が、あれば、ルートの `package.json` の `@playwright/test` と一致する
+- AWS のアクセスキー ID の形の文字列が無い。`aws_secret_access_key` を書くファイルは、2 つの印を含む
+- `bash -n` と `shellcheck` が通る
 
 ### Setup Script には、コードに連動しないものだけを置く
 
@@ -20,15 +50,29 @@ Setup Script は claude.ai/code の環境設定にあり (リポジトリの外)
 
 | 置く場所 | 対象 | 理由 |
 |---|---|---|
-| Setup Script | Playwright 用の OS ライブラリ (apt)、Chromium のバイナリ | OS レベルで変わりにくく、毎セッション apt を回すのは重い。`playwright install` は冪等 |
+| Setup Script | Node、Playwright 用の OS ライブラリ (apt)、Chromium のバイナリ、フォント、AWS CLI とプロファイル | OS レベルで変わりにくく、毎セッション入れるのは重い。`playwright install` は冪等 |
 | 置かない (手動、必要なとき) | `npm ci`、core などのビルド | `package-lock.json` やソースの変更で、キャッシュが陳腐化する。古い `node_modules` や `dist/` で動き続ける |
 | on-demand | WebKit | 使う日が限られる。常駐させると容量と保守が釣り合わない |
 
+### Node 26 は環境で入れ、`~/.bashrc` で既定にする
+
+ベースイメージの Node は 22 で、`engines.node` が `>=26` のリポジトリでは `npm ci` とテストが動かない。セッションの中で Node を取りに行く操作は、Claude Code の自動の権限の判定に止められ、文書に「取ってよい」と書いても変わらない。窓口の対応がそこで止まるため、環境の側で入れておく。
+
+- 版は先頭の `NODE_MAJOR` に書く。nodejs.org の `latest-v<メジャー>.x` から linux-x64 を取り、同じ場所の `SHASUMS256.txt` の sha256 と突き合わせてから `/opt/node<メジャー>` に展開する。メジャー内の最新に追従する。
+- `~/.bashrc` の末尾に `/opt/node<メジャー>/bin` を PATH の先頭へ足す。ベースイメージの PATH は `/opt/node22/bin` が先にあり、Claude Code の Bash は起動時に `~/.bashrc` を読んだ結果の PATH を使うためである。印のコメント付きで、すでにあれば足さない。
+- `/opt/node22` などベースイメージのものは触らない。
+
+### 日本語フォントは Noto Sans CJK JP に固定する
+
+撮影する画面の画像が、どのセッションで撮っても同じになるようにするためである。Playwright の `--with-deps` が入れる WenQuanYi Zen Hei と IPA ゴシックがあると、`lang="ja"` の無いページや Noto を入れただけの状態では、日本語が中国語フォントの WenQuanYi で描かれる。service.sh は `fonts-noto-cjk` を入れ、`/etc/fonts/local.conf` で `lang` が ja のときの sans-serif・serif・monospace を Noto の JP に優先させ、WenQuanYi と IPA ゴシックを除外する。この設定で、`lang` の有無や locale によらず Noto Sans CJK JP になることを Chromium で確かめている。
+
+### AWS のプロファイルは名前つきだけを作り、`[default]` は作らない
+
+service.sh は、`~/.aws/credentials` にプロファイル `nagiyu-claude-key` を、`~/.aws/config` に `nagiyu-prod` と `nagiyu-dev` (どちらも `nagiyu-claude` ロールを `nagiyu-claude-key` から引き受ける) を書く。`[default]` を作らないのは、プロファイルを付け忘れた呼び出しが、既定の権限で通らず AccessDenied になるようにするためである。使い方は後述の「AWS」にある。
+
 ### ベースイメージのツールは、リポジトリのスクリプトで入れ直さない
 
-AWS CLI、Node、`apt-get` と `sudo` (root で実行できる)、Java などはベースイメージに入っている。版はイメージで変わるため、ここには書かない。確かめるときは `which aws node` と `node -v` を実行する。
-
-Node はルートの `package.json` の `engines` より古いことがある。2026-11-25 にこの環境で確かめたところ、`node -v` は `engines` の下限より古い版で、警告が出るだけで動いた。
+`apt-get` と `sudo` (root で実行できる)、Java などはベースイメージに入っている。版はイメージで変わるため、ここには書かない。確かめるときは `which aws node` と `node -v` を実行する。AWS CLI は、無いときだけ公式の zip で入れる。Node は上のとおり、必要な版を別の場所に入れて PATH で優先する。
 
 ## Playwright
 

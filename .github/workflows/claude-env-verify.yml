@@ -1,0 +1,81 @@
+name: Verify - Claude の環境のスクリプト
+
+# Claude Code on the web の Setup Script の正本は、Node と Playwright の版を直書きしている。
+# .node-version やルートの package.json を上げても追従漏れに気づけないため、食い違いと、
+# 鍵が正本に混ざる事故を、マージ前に止める。
+# 依存を足さずランナーの Node で動かすため、setup-node は使わない。
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - 'integration/**'
+    paths:
+      - 'scripts/claude-setup/**'
+      - '.node-version'
+      - 'package.json'
+      - '.github/workflows/scripts/check-claude-env.mjs'
+      - '.github/workflows/scripts/tests/check-claude-env.test.mjs'
+      - '.github/workflows/claude-env-verify.yml'
+
+env:
+  SERVICE_DISPLAY_NAME: Claude environment
+
+# 同じ PR の古いコミットに対する検証は不要なため、新しい run が来たら打ち切る。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 検査スクリプトのテスト
+        run: node --test .github/workflows/scripts/tests/check-claude-env.test.mjs
+
+      - name: 版と鍵の検査
+        run: node .github/workflows/scripts/check-claude-env.mjs
+
+      - name: シェルの構文を検査
+        run: |
+          for f in scripts/claude-setup/*.sh; do
+            bash -n "$f"
+          done
+
+      - name: shellcheck
+        run: shellcheck scripts/claude-setup/*.sh
+
+  report:
+    name: Report Results to PR
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [check]
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Create PR Comment
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const results = { 'Claude の環境のスクリプト': '${{ needs.check.result }}' };
+            const statusEmoji = { 'success': '✅', 'failure': '❌', 'cancelled': '⚠️', 'skipped': '⏭️' };
+            const allSuccess = Object.values(results).every(r => r === 'success');
+            const header = allSuccess
+              ? '## ✅ [${{ env.SERVICE_DISPLAY_NAME }}] Verification Passed'
+              : '## ❌ [${{ env.SERVICE_DISPLAY_NAME }}] Verification Failed';
+            let body = `${header}\n\n`;
+            body += '| Job | Status |\n';
+            body += '|-----|--------|\n';
+            for (const [job, result] of Object.entries(results)) {
+              const emoji = statusEmoji[result] || '❓';
+              body += `| ${job} | ${emoji} ${result} |\n`;
+            }
+            if (!allSuccess) {
+              body += '\n> Node や Playwright を上げるときは、`scripts/claude-setup/*.sh` の NODE_MAJOR と PLAYWRIGHT_VERSION もそろえてください。鍵は正本に書かず、印のままにしてください。\n';
+            }
+            body += `\n[View workflow run](${context.payload.repository.html_url}/actions/runs/${context.runId})`;
+            github.rest.issues.createComment({ issue_number: context.issue.number, owner: context.repo.owner, repo: context.repo.repo, body: body });
