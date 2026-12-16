@@ -38,7 +38,6 @@ description: nagiyu-platform と、外へ出したリポジトリの進捗会議
 - share-together
 - codec-converter
 - stock-tracker
-- kabu-biyori
 - quick-clip
 - livetalk
 - nagiyu-portal
