@@ -1,6 +1,6 @@
 ---
 name: pr-create
-description: Draft PR を作成する。実装単位の作業ブランチから、版の integration (integration/vX.Y.Z) または develop へ PR を出すとき、PR テンプレートを埋めて Draft で作成し CI をウォッチするとき。Ready 化・マージ・クローズは人手のため行わない。
+description: Draft PR を作成する。作業ブランチから、版の integration (integration/vX.Y.Z) または develop へ PR を出すとき、PR テンプレートを埋めて Draft で作成し CI をウォッチするとき。Ready 化・マージ・クローズは人手のため行わない。
 ---
 
 # PR 作成フロー

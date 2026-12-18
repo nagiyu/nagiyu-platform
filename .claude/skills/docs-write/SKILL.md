@@ -1,6 +1,6 @@
 ---
 name: docs-write
-description: docs/ 配下の文書を作成・更新する。docs を書く・直すとき、新規・大規模の対応で実装の前に要件と仕様を書くとき、変えたコードが文書の sources に含まれるとき、docs-structure の check や docs-sources の検査が落ちたとき、新しい画面・API・バッチ・経路・リソースなどを足したときに使う。対象は docs/ 配下のみで、コード実装は行わない (仕様を書くときもコードは読むだけ)。
+description: docs/ 配下の文書を作成・更新する。docs を書く・直すとき、Issue の対応で文書を作る担当になったとき、変えたコードが文書の sources に含まれるとき、docs-structure の check や docs-sources の検査が落ちたとき、新しい画面・API・バッチ・経路・リソースなどを足したときに使う。対象は docs/ 配下のみで、コード実装は行わない (コードは読むだけ)。
 ---
 
 # docs/ の書き方
