@@ -90,7 +90,7 @@ AWS へデプロイするリポジトリで行う。インフラの定義と、�
 1. 版の差分 (`git diff origin/develop...origin/integration/vX.Y.Z`) から、関わる文書を洗い出す。範囲は、開発の手順の規約の「関わる文書」である。変えたコードを `sources` に持つ文書は、これに当たる。要件 (ユースケース、機能要件) は出典を持たないので、変えた機能を述べている要件を、読んで探す。
 2. 関わる文書ごとに、`## 確かめること` の項目を一覧にする (成り立つこと、担保する場所、結果)。
 3. 担保する場所ごとに確かめる。
-    - ユニットテスト、E2E テスト、契約テスト: 版の資材を integration へ入れた各 PR の CI が通っていることを確かめ、確認済みとする。PR は `gh pr list --base integration/vX.Y.Z --state merged --limit 200 --json number,title` で並べ、CI は `gh pr checks <番号>` で見る。そろった状態での流し直しはしない。
+    - ユニットテスト、E2E テスト、契約テスト: 版の資材を integration へ入れた各 PR の CI が通っていることを確かめ、確認済みとする。PR は `gh api "repos/{owner}/{repo}/pulls?base=integration/vX.Y.Z&state=closed&per_page=100" --jq '.[] | select(.merged_at) | "\(.number) \(.head.sha) \(.title)"'` で並べ、CI は `gh api repos/{owner}/{repo}/commits/<head の SHA>/check-runs --jq '.check_runs[] | "\(.name) \(.conclusion)"'` で見る。そろった状態での流し直しはしない。
     - dev 結合環境: integration を載せた dev で確かめる。自分が触れないもの (ログインが要る画面操作など) だけ、人に頼む。頼むときは、自分で確かめられない理由を添える。
     - 担保なし: 確かめない。一覧には、「担保なし」のまま載せる。
 4. 関わる文書に `## 確かめること` の節が無い変更と、関わる文書が 1 本も無い変更は、その変更を入れた版の Issue の動作確認を通す。dev の環境に依存するものは dev で、環境に依存しないものは手元で確かめる。動作確認を通した Issue と結果を、2 の一覧に続けて控える。
