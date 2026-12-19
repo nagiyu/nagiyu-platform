@@ -56,7 +56,7 @@
 - 起票時はタイトルに種別プレフィックスを付ける。分類のためのラベルは付けない（ラベルは、窓口を呼ぶ合図の `claude` だけを使う）。マイルストーン・Assignee は **Claude が付与しない**（人力で付ける）（→ [Issue の分類](docs/platform/rules/issues-and-prs.md)）。
 - **Issue の本文に書く事実は、文書やコードを開いて確かめたものだけにする**。対応するセッションは Issue に書いてあるとおりに動くため、確かめていないことを事実として書かない（→ [Issue の分類](docs/platform/rules/issues-and-prs.md)）。
 - **integration の判断は Issue 本文に書かない**（ブランチが存在することで伝わる）。
-- **起票するか否かの判断**: develop に入る資材は、「どこで・どの資材が入ったか」を後から追えるよう **基本的に Issue を立てる**。ただし **既存 Issue の管轄内**（その Issue の対応中・dev 反映後に見つかったバグ等、混入源が同じもの）は、同じ Issue の対応の続きであり、元 Issue が対応スコープを持つため **新規起票しない**。起票は強制しない（規模ではなく「独立した資材か／既存 Issue の管轄内か」で判断する）。
+- **起票するか否かの判断**: develop に入る資材は、「どこで・どの資材が入ったか」を後から追えるよう **基本的に Issue を立てる**。ただし **既存 Issue の管轄内**（その Issue の対応中・dev 反映後に見つかったバグ等、混入源が同じもの）は、同じ Issue の対応の続きであり、元 Issue が対応スコープを持つため **新規起票しない**。リリースの版全体のレビューと最終確認で見つかったものは、これに当たらず、[リリースの規約](docs/platform/rules/release.md) のとおり起票する。起票は強制しない（規模ではなく「独立した資材か／既存 Issue の管轄内か」で判断する）。
 
 ### 継ぎ目モデル（コンテキストの引き継ぎ）
 
@@ -132,7 +132,7 @@ Issue の対応は、次の段を順に踏む。**どの段も省かない。変
 ### 人ゲートと PR
 
 - PR は **必ず Draft で作成**し、`.github/pull_request_template.md` を埋める。
-- 各 Draft PR は、版を持つリポジトリでは、配るものを変える変更は `integration/vX.Y.Z`、配るものを変えない変更 (docs、運用ルールなど) は `develop` をターゲットにする。nagiyu-platform とテンプレートは、`develop` へ直接出す (→「integration の考え方」)。
+- 各 Draft PR は、版を持つリポジトリでは、配るものを変える変更は `integration/vX.Y.Z`、配るものを変えない変更 (docs、運用ルールなど) は `develop` をターゲットにする。リリースを中断して起票した Issue の変更は、文書だけでも、中断した版の `integration/vX.Y.Z` をターゲットにする (→ [`docs/platform/rules/branching.md`](docs/platform/rules/branching.md))。nagiyu-platform とテンプレートは、`develop` へ直接出す (→「integration の考え方」)。
     - 前の PR の上に積む PR は、前の PR のブランチをターゲットにする (差分を自分の分だけにするため)。前の PR が取り込まれてブランチが消えると、ターゲットは自動で切り替わる。そのとき CI が走らなければ、ターゲットのブランチを取り込んで push し、発火させる。
 - PR タイトルは「何を変えるか」を文で書き、種別プレフィックスは付けない（→ [Issue の分類](docs/platform/rules/issues-and-prs.md)）。
 - PR には `Closes #` 等の closing keyword を書かず、関連 Issue は `#番号` で参照するだけにする。Issue のクローズ時期はロールで分け、その時点で開いていれば Claude が手動でクローズする。
