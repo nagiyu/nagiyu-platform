@@ -90,10 +90,10 @@ AWS へデプロイするリポジトリで行う。インフラの定義と、�
 1. 版の差分 (`git diff origin/develop...origin/integration/vX.Y.Z`) から、関わる文書を洗い出す。範囲と探し方は、開発の手順の規約の「受け入れ」にある。
 2. 関わる文書ごとに、`## 確かめること` の項目を一覧にする (成り立つこと、担保する場所、結果)。
 3. 担保する場所ごとに確かめる。
-    - ユニットテスト、E2E テスト、契約テスト: 版の資材を integration へ入れた各 PR の CI が通っていることを確かめ、確認済みとする。PR は `gh api "repos/{owner}/{repo}/pulls?base=integration/vX.Y.Z&state=closed&per_page=100" --jq '.[] | select(.merged_at) | "\(.number) \(.head.sha) \(.title)"'` で並べ、CI は `gh api repos/{owner}/{repo}/commits/<head の SHA>/check-runs --jq '.check_runs[] | "\(.name) \(.conclusion)"'` で見る。閉じた PR が 100 件を超えるときは、`&page=2` から、空のページが返るまで続けて引く。そろった状態での流し直しはしない。
+    - ユニットテスト、E2E テスト、契約テスト: 版の資材を integration へ入れた各 PR の CI が通っていることを確かめ、確認済みとする。PR は `gh api "repos/{owner}/{repo}/pulls?base=integration/vX.Y.Z&state=closed&per_page=100" --jq '.[] | select(.merged_at) | "\(.number) \(.head.sha) \(.title)"'` で並べ、CI は `gh api repos/{owner}/{repo}/commits/<head の SHA>/check-runs --jq '.check_runs[] | "\(.name) \(.conclusion)"'` で見る。閉じた PR が 100 件を超えるときは、`&page=2` から、`--jq` を外した結果が空の配列になるまで続けて引く。そろった状態での流し直しはしない。
     - dev 結合環境: integration を載せた dev で確かめる。自分が触れないもの (ログインが要る画面操作など) だけ、人に頼む。頼むときは、自分で確かめられない理由を添える。
     - 担保なし: 確かめない。一覧には、「担保なし」のまま載せる。
-4. 関わる文書から、その変更に当たる項目が 1 つも出なかった変更 (関わる文書に節が無い、関わる文書が無い) は、その変更を入れた版の Issue の動作確認を通す。dev の環境に依存するものは dev で、環境に依存しないものは手元で確かめる。動作確認を通した Issue と結果を、2 の一覧に続けて控える。
+4. 版の Issue ごとに見て、その Issue が変えた機能に当たる項目が、2 の一覧に 1 つも無ければ、その Issue の動作確認を通す。dev の環境に依存するものは dev で、環境に依存しないものは手元で確かめる。動作確認を通した Issue と結果を、2 の一覧に続けて控える。
 
 ### ロックと、問題が出たとき
 
@@ -165,7 +165,7 @@ master 向けの PR がマージされたら、規約の「リリースのあと
 1. 直す Issue を、そのリポジトリに起票する。本文には、指摘 (または問題) と、その根拠、見つけたリリースの Issue を書く。着手可能タイミングは「すぐ」と書く。
 2. マイルストーンに、中断した版を付ける。直すものが文書だけでも付ける。
 3. ラベル `claude` を付ける。ほかの操作と分けて、最後に付ける。ラベルが無ければ、同じ名前で作ってから付ける (コマンドは [`release-check`](../release-check/SKILL.md) の「2. リリースの Issue を立てる」と同じ)。
-4. 手順 6 で中断したときは、自分の最終確認のロックを消す。`.hold` に付け替えたあとなら、キーの末尾に `.hold` を付ける。ほかのロックは消さない。
+4. 手順 6 で中断したときは、自分の最終確認のロックを消す。`<PR 番号>` は、最終確認のデプロイを走らせた PR (ふつうは版の更新の PR) の番号である。`.hold` に付け替えたあとなら、キーの末尾に `.hold` を付ける。ほかのロックは消さない。
 
     ```bash
     aws s3 rm --profile nagiyu-dev s3://nagiyu-dev-lock/<リポジトリ名>/integration/vX.Y.Z/pr-<PR 番号>
