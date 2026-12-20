@@ -99,7 +99,7 @@ dev へデプロイするリポジトリでは、最終確認を始めるとき�
     gh api -X POST repos/{owner}/{repo}/actions/workflows/<デプロイのワークフローのファイル名>/dispatches -f ref=integration/vX.Y.Z -f 'inputs[environment]=dev' -f 'inputs[mode]=deploy' -f 'inputs[pr-number]=<1 の番号>' -f 'inputs[hold]=true'
     ```
 
-3. デプロイの成功と、`{リポジトリ名}/current` に integration の最新のコミットが載っていること、各サービスが応答することを確かめる。止まったかどうかは、run の結果ではなく、`current` に integration の最新のコミットが載っているかで見分ける。ほかのブランチのロックで止まったら (ロックは取れておらず、dev にも載っていない)、ロックが消えるのを見て、2 と同じ入力で手動実行で流し直す ([ブランチの規約](../../../docs/platform/rules/branching.md) の「dev 環境」)。
+3. ロックを取れたこと (`aws s3 ls --profile nagiyu-dev s3://nagiyu-dev-lock/<リポジトリ名>/integration/vX.Y.Z/` に `pr-<1 の番号>.hold` があること) と、`{リポジトリ名}/current` に integration の最新のコミットが載っていること、各サービスが応答することを確かめる。run が成功で終わっていても、ほかのブランチのロックで止まっていることがある。止まっていたら (ロックは取れておらず、dev にも載っていない)、ロックが消えるのを見て、2 と同じ入力で手動実行で流し直す ([ブランチの規約](../../../docs/platform/rules/branching.md) の「dev 環境」)。
 
 反映確認を終えてから、確かめることの確認を始める。
 
