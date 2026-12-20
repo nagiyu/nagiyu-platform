@@ -3,7 +3,8 @@
 週次npm管理レポート Issue の本文を生成するスクリプト
 
 各チェックスクリプト（check-npm-audit.sh / check-npm-outdated.sh /
-check-duplicates.sh / check-version-inconsistency.sh / check-toolchain-range.mjs）は「再実行で得られる
+check-duplicates.sh / check-version-inconsistency.sh / check-toolchain-range.mjs /
+check-ci-image-tag.mjs）は「再実行で得られる
 情報は載せない」方針のもと、markdown ではなく単一行JSON（事実のみ）を出力する。
 本スクリプトはそれらをBase64デコード・JSONパースしたうえでテンプレートに
 埋め込み、本文レイアウトを一元管理する。
@@ -14,6 +15,7 @@ check-duplicates.sh / check-version-inconsistency.sh / check-toolchain-range.mjs
   DUPLICATES - check-duplicates.sh の出力（Base64エンコード済みJSON）
   INCONSISTENCY - check-version-inconsistency.sh の出力（Base64エンコード済みJSON）
   TOOLCHAIN_RANGE - check-toolchain-range.mjs の出力（Base64エンコード済みJSON）
+  CI_IMAGE_TAG - check-ci-image-tag.mjs の出力（Base64エンコード済みJSON）
   NEXT_DATE - 次回チェック予定日
   CREATE_TIME - 作成日時
 """
@@ -133,6 +135,35 @@ def build_toolchain_range_summary(count: int, failed: bool) -> str:
     return FAILED_CELL if failed else str(count)
 
 
+def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
+    """CI の共通イメージの古いタグの節を組み立てる。
+
+    該当も判定できない参照も失敗も無ければセクションごと省略する。
+    """
+    if not stale and not invalid and not errors:
+        return ''
+
+    lines = []
+    for item in stale:
+        lines.append(f"- `{item.get('file')}`: `ci:{item.get('tag')}` → v{item.get('latest')}")
+    for item in invalid:
+        lines.append(
+            f"- `{item.get('file')}`: `ci:{item.get('text')}` を判定できません（{item.get('reason')}）"
+        )
+    for message in errors:
+        lines.append(f'- {FAILED_CELL}: {message}')
+
+    return '\n## CI の共通イメージの古いタグ\n\n' + '\n'.join(lines) + '\n'
+
+
+def build_ci_image_tag_summary(stale_count: int, invalid_count: int, failed: bool) -> str:
+    """判定できない参照だけの週に、表が 0 で問題なしに見えないよう件数を添える。"""
+    base = FAILED_CELL if failed else str(stale_count)
+    if invalid_count > 0:
+        return f'{base}（ほか判定できない参照 {invalid_count}）'
+    return base
+
+
 def count_cell(value: int, failed: bool) -> str:
     """取得に失敗したチェックの件数セルは 0 と区別できる表記にする。"""
     return FAILED_CELL if failed else str(value)
@@ -143,6 +174,8 @@ def build_policy_line(
     high: int,
     failed_sources: list,
     toolchain_range_count: int = 0,
+    ci_image_stale_count: int = 0,
+    ci_image_invalid_count: int = 0,
 ) -> str:
     """対応方針の行を組み立てる。
 
@@ -167,6 +200,16 @@ def build_policy_line(
             '範囲を上げる Issue を、ラベルを付けずに nagiyu-platform に起票してください。'
             '同じ道具の Issue がもう開いていれば、立てません。'
         )
+    if ci_image_stale_count > 0:
+        lines.append(
+            '📌 CI の共通イメージに新しい版が出ています。'
+            'workflow の `container:` のタグを、節に書いた版に替えてください。'
+        )
+    if ci_image_invalid_count > 0:
+        lines.append(
+            '📌 CI の共通イメージのタグに、判定できない参照があります。'
+            '節に書いた参照を、公開済みのタグを指す読める形に直してください。'
+        )
     return '\n'.join(lines)
 
 
@@ -188,6 +231,12 @@ def main():
     if toolchain_range_failed:
         failed_sources.append('@nagiyu/toolchain の範囲')
     toolchain_out_of_range = toolchain_range.get('outOfRange', [])
+    ci_image_tag = decode_json_env('CI_IMAGE_TAG', {})
+    ci_image_failed = bool(ci_image_tag.get('error', False))
+    if ci_image_failed:
+        failed_sources.append('CI の共通イメージのタグ')
+    ci_image_stale = ci_image_tag.get('stale', [])
+    ci_image_invalid = ci_image_tag.get('invalid', [])
 
     critical = audit.get('critical', 0)
     high = audit.get('high', 0)
@@ -250,8 +299,23 @@ def main():
         build_toolchain_range_section(toolchain_out_of_range, toolchain_range.get('errors', [])),
     )
     result = result.replace(
+        '{{CI_IMAGE_TAG_COUNT}}',
+        build_ci_image_tag_summary(len(ci_image_stale), len(ci_image_invalid), ci_image_failed),
+    )
+    result = result.replace(
+        '{{CI_IMAGE_TAG_SECTION}}',
+        build_ci_image_tag_section(ci_image_stale, ci_image_invalid, ci_image_tag.get('errors', [])),
+    )
+    result = result.replace(
         '{{POLICY_LINE}}',
-        build_policy_line(critical, high, failed_sources, len(toolchain_out_of_range)),
+        build_policy_line(
+            critical,
+            high,
+            failed_sources,
+            len(toolchain_out_of_range),
+            len(ci_image_stale),
+            len(ci_image_invalid),
+        ),
     )
 
     # テンプレート自身の末尾の改行をそのまま保つ

@@ -1,0 +1,29 @@
+name: Verify - 週次の npm チェックのスクリプト
+
+# 週次の npm チェックのうち、単独で動く検査スクリプトのテストを流す。
+# 依存を足さずランナーの Node で動かすため、setup-node は使わない。
+# GHCR など外部には触れない。
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - 'integration/**'
+    paths:
+      - '.github/workflows/scripts/check-ci-image-tag.mjs'
+      - '.github/workflows/scripts/tests/check-ci-image-tag.test.mjs'
+      - '.github/workflows/weekly-npm-check-verify.yml'
+
+# 同じ PR の古いコミットに対する検証は不要なため、新しい run が来たら打ち切る。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: CI の共通イメージのタグの検査スクリプトのテスト
+        run: node --test .github/workflows/scripts/tests/check-ci-image-tag.test.mjs
