@@ -135,6 +135,13 @@ def build_toolchain_range_summary(count: int, failed: bool) -> str:
     return FAILED_CELL if failed else str(count)
 
 
+def code_span(text: str) -> str:
+    """Markdown のコード表記にする。中のバッククォートで表記が崩れないよう、囲む数を増やす。"""
+    if '`' not in text:
+        return f'`{text}`'
+    return f'`` {text} ``'
+
+
 def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
     """CI の共通のイメージの古いタグの節を組み立てる。
 
@@ -148,7 +155,7 @@ def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
         lines.append(f"- `{item.get('file')}`: `ci:{item.get('tag')}` → v{item.get('latest')}")
     for item in invalid:
         lines.append(
-            f"- `{item.get('file')}`: `ci:{item.get('text')}` を判定できません（{item.get('reason')}）"
+            f"- `{item.get('file')}`: {code_span('ci:' + str(item.get('text')))} を判定できません（{item.get('reason')}）"
         )
     for message in errors:
         lines.append(f'- {FAILED_CELL}: {message}')

@@ -45,9 +45,10 @@ export const MAX_TAG_PAGES = 100;
 const EXPRESSION = String.raw`\$\{\{(?:(?!\}\}).)*\}\}`;
 // 版は先頭に 0 を付けない。公開されるタグの版は整数をそのまま書いたもので、`v03` は別のタグになるため
 const VERSION = String.raw`(0|[1-9]\d*)`;
-// 参照の終わりになる文字。フロー形式の並びやシェルの括弧・区切りの中に書かれた参照で、
-// 閉じる記号や区切りまで参照に含めないよう、空白・引用符に加えて、これらの記号でも切る
-const REFERENCE_END = String.raw`\s'"\`,\])};&|<>`;
+// 参照の終わりになる文字。参照はフロー形式の並び (`,` `]`)、シェルの括弧 (`)` `}`)・
+// コマンド置換 (`` ` ``)・区切り (`;` `&` `|`)・リダイレクト (`<` `>`) の直前にも書かれるので、
+// それらの記号を参照に含めないよう、半角の空白とタブ、引用符に加えて、これらでも切る
+const REFERENCE_END = String.raw` \t'"\`,\])};&|<>`;
 // 版の直後は参照の終わりに限る。ほかの文字が続くもの (`base-v4-rc`、`base-v4.1`、
 // `base-v3${{ x }}` など) は、どのタグを指すかを版の数だけで決められないので、読める参照にしない
 const REFERENCE_PATTERN = new RegExp(
@@ -156,7 +157,7 @@ function versionsByKind(tags) {
  * どちらのコメントかを行から決められず、文法を追うと読み違いが増えるためである。
  */
 function stripComment(line) {
-  const match = line.match(/(^|\s)#/);
+  const match = line.match(/(^|[ \t])#/);
   return match ? line.slice(0, match.index) : line;
 }
 

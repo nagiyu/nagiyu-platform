@@ -57,21 +57,35 @@ test('フローの並びやシェルの括弧の中の参照も読む', () => {
   );
 });
 
-test('シェルの区切りや括弧の直前の参照も読む', () => {
+test('参照の終わりの記号の直前の参照も読む', () => {
   const content = [
-    `run: docker pull ${IMAGE}:base-v1;echo`,
-    `run: docker pull ${IMAGE}:base-v2&&echo`,
-    `run: echo ${IMAGE}:base-v3|cat`,
-    `run: echo ${IMAGE}:base-v4>f`,
-    'run: x=`echo ' + IMAGE + ':base-v5`',
+    `a: ${IMAGE}:base-v1;echo`,
+    `b: ${IMAGE}:base-v2&&echo`,
+    `c: ${IMAGE}:base-v3|cat`,
+    `d: ${IMAGE}:base-v4>f`,
+    `e: ${IMAGE}:base-v5<f`,
+    'f: x=`echo ' + IMAGE + ':base-v6`',
+    `g: '${IMAGE}:base-v7'`,
+    `h: "${IMAGE}:base-v8"`,
+    `i: ${IMAGE}:base-v9\tx`,
+    `j: [${IMAGE}:base-v10]`,
   ].join('\n');
   assert.deepEqual(
     findReferences([file('a.yml', content)]).map((r) => r.version),
-    [1, 2, 3, 4, 5]
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   );
 });
 
-test('判定できない参照の文字列は、参照の終わりで切る', async () => {
+test('全角の空白は参照の終わりにしない', async () => {
+  const result = await run([file('a.yml', `a: ${IMAGE}:base-v3\u3000x`)], ['base-v3', 'base-v4']);
+  assert.deepEqual(result.stale, []);
+  assert.deepEqual(
+    result.invalid.map((i) => i.text),
+    ['base-v3\u3000x']
+  );
+});
+
+test('判定できない参照の文字列は、式の外の参照の終わりで切り、式の中では切らない', async () => {
   const content = [
     `a: [${IMAGE}:x-rc1, y]`,
     `b: $(echo ${IMAGE}:x-rc2)`,
@@ -82,11 +96,19 @@ test('判定できない参照の文字列は、参照の終わりで切る', as
     `g: ${IMAGE}:x-rc7\tg`,
     `h: ${IMAGE}:x-rc8;g`,
     `i: ${IMAGE}:\${{ matrix.a b }}-v\${{ x }} g`,
+    `j: [${IMAGE}:x-rc9]`,
+    `k: ${IMAGE}:x-rca&g`,
+    `l: ${IMAGE}:x-rcb|g`,
+    `m: ${IMAGE}:x-rcc<g`,
+    `n: ${IMAGE}:x-rcd>g`,
+    'o: `' + IMAGE + ':x-rce`',
+    `p: ${IMAGE}:\${{ matrix.kind-v1`,
   ].join('\n');
   const result = await run([file('a.yml', content)], ['base-v1']);
   assert.deepEqual(
     result.invalid.map((i) => i.text),
     [
+      '${{',
       '${{ matrix.a b }}-v${{ x }}',
       'x-rc1',
       'x-rc2',
@@ -96,11 +118,17 @@ test('判定できない参照の文字列は、参照の終わりで切る', as
       'x-rc6',
       'x-rc7',
       'x-rc8',
+      'x-rc9',
+      'x-rca',
+      'x-rcb',
+      'x-rcc',
+      'x-rcd',
+      'x-rce',
     ]
   );
 });
 
-test('-v<整数> が複数あるときは、直後に続く文字が無いものを版とする', async () => {
+test('-v<整数> が複数あるときは、末尾のものを版とする', async () => {
   const refs = findReferences([file('a.yml', `${IMAGE}:a-v1-v2`)]);
   assert.deepEqual(
     refs.map(({ kind, version }) => ({ kind, version })),
@@ -391,6 +419,10 @@ test('タグの一覧のうち、式を含むタグは除く', async () => {
     result.invalid.map((i) => i.reason),
     [INVALID_REASONS.VERSION_NOT_FOUND]
   );
+  // 文字列の種類の参照も、式を含むタグに影響されない
+  const literal = await run([file('a.yml', `${IMAGE}:base-v3`)], ['base-v3', '${{ x }}-v9']);
+  assert.deepEqual(literal.stale, []);
+  assert.deepEqual(literal.invalid, []);
 });
 
 test('版の先頭に 0 を付けた参照は、読めない書き方として扱う', async () => {
@@ -648,6 +680,28 @@ test('タグの一覧が null のページは、タグが無いとして読む',
 
 const withToken = (tagsResponse) =>
   fakeFetch({ [TOKEN_URL]: { body: { token: 't' } }, [TAGS_URL]: tagsResponse }).impl;
+
+test('取得の失敗の理由には、失敗の中身が入る', async () => {
+  await assert.rejects(fetchTags(fakeFetch({ [TOKEN_URL]: { status: 500 } }).impl), /500/);
+  await assert.rejects(fetchTags(withToken({ status: 404 })), /404/);
+  await assert.rejects(
+    fetchTags(withToken({ body: { tags: [] }, link: '<https://example.com/x>; rel="next"' })),
+    /example\.com/
+  );
+  const result = await checkCiImageTag({
+    readFiles: async () => [],
+    getTags: async () => {
+      throw new Error('元の失敗');
+    },
+  });
+  assert.match(result.errors[0], /元の失敗/);
+});
+
+test('形の合うタグが無いときと、それ以外の一覧の失敗とで、理由を書き分ける', async () => {
+  const noShape = await run([], ['latest']);
+  const notArray = await run([], 'x');
+  assert.notEqual(noShape.errors[0], notArray.errors[0]);
+});
 
 test('トークンの取得に失敗したら、理由を添えて失敗にする', async () => {
   await assert.rejects(fetchTags(fakeFetch({ [TOKEN_URL]: { status: 500 } }).impl), {
