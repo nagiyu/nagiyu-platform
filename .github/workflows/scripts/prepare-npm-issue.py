@@ -42,15 +42,20 @@ ERROR_MESSAGES = {
 
 TEMPLATE_PATH = '.github/workflows/templates/weekly-npm-body.md'
 
-# 検査の出力が無いことを、空のオブジェクトと区別するための印
+# 検査の出力が無いことを、空のオブジェクトと区別するための印。CI の共通のイメージのタグの検査は、
+# 出力が無いことを、何も見つからなかったことと取り違えないよう、取得の失敗として扱う
 NO_OUTPUT = object()
 
 # チェックの実行自体に失敗した項目の件数セルに入れる表記
 FAILED_CELL = '取得失敗'
 
 
-def decode_json_env(name: str, default):
-    """環境変数からBase64エンコードされたJSONを取得してデコードする。"""
+def decode_json_env(name: str, default: object) -> object:
+    """環境変数からBase64エンコードされたJSONを取得してデコードする。
+
+    環境変数が無いか、デコードした中身が空白だけのときは default を返す。
+    戻り値は JSON の任意の値か default で、オブジェクトとは限らない。
+    """
     encoded = os.environ.get(name, '')
     if not encoded:
         return default
@@ -77,6 +82,7 @@ def read_ci_image_tag(output: object) -> tuple:
     並びが `null` か欠けていれば空にし、`null` の要素は除く。それ以外の形の違いは、
     検査の誤りを崩れた本文で隠さず、ほかの検査の結果の起票も止めないよう、
     この検査の取得の失敗として扱う。形が違えば、出力のほかの部分も信じずに捨てる。
+    出力が無いとき (NO_OUTPUT) も、形の違いと同じく取得の失敗とする。空のオブジェクトは失敗にしない。
     `error` は `null` か欠けていれば偽とし、空白だけの理由は除く。サマリーと節が食い違わないよう、
     `error` が真か理由が 1 つでもあれば失敗とし、`error` が真で理由が 1 つも無いときは、
     理由が出ていない旨を `errors` に入れて返す。
