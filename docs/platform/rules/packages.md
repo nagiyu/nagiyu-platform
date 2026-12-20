@@ -107,7 +107,7 @@ Node のメジャーや Playwright を上げるときは、nagiyu-platform が�
 
 イメージは、`@nagiyu/toolchain` の版を変えずに作り直されることがある (Node のパッチだけを上げる作り直しなど)。各リポジトリは、新しい版のタグが公開されたら、`@nagiyu/toolchain` の更新を待たずに、workflow が指すイメージのタグを新しい版に替える。Node のメジャーや Playwright を上げたイメージは、上のとおり `@nagiyu/toolchain` を上げる PR の中で替える。
 
-タグを替える機会を `@nagiyu/toolchain` の更新に限ると、`@nagiyu/toolchain` の版が動かない間に作り直されたイメージが使われず、古いイメージのまま動き続けるためである。どちらの作り直しに当たるかを見分ける手順は書かない。Node のメジャーのずれは `engine-strict=true` の `npm install` で、Playwright の版のずれは E2E で落ち、替えた PR の CI で気づけるためである。
+タグを替える機会を `@nagiyu/toolchain` の更新に限ると、`@nagiyu/toolchain` の版が動かない間に作り直されたイメージが使われず、古いイメージのまま動き続けるためである。新しい版がどちらの作り直しに当たるかは、替えた PR の CI で分かる。Node のメジャーのずれは `engine-strict=true` の `npm install` で落ち、Playwright の版のずれはブラウザを使う E2E で落ちる。
 
 ### `@types/node` の主版は、Node のランタイムの主版に合わせる
 
