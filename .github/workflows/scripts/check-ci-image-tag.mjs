@@ -1,5 +1,5 @@
 /**
- * workflow が指す CI の共通イメージのタグが、公開済みの最新の版より古いことを見つけるスクリプト。
+ * workflow が指す CI の共通のイメージのタグが、公開済みの最新の版より古いことを見つけるスクリプト。
  *
  * イメージは `@nagiyu/toolchain` の版を変えずに作り直されることがあり、
  * 使う側のタグは自分で替えない限り古いまま残る。替える機会を `@nagiyu/toolchain` の更新に
@@ -35,20 +35,33 @@ const WORKFLOWS_DIR = '.github/workflows';
 const IMAGE_PREFIX = 'ghcr.io/nagiyu/nagiyu-platform/ci:';
 const GHCR_TOKEN_URL =
   'https://ghcr.io/token?scope=repository:nagiyu/nagiyu-platform/ci:pull';
-const GHCR_TAGS_URL = 'https://ghcr.io/v2/nagiyu/nagiyu-platform/ci/tags/list?n=1000';
+const GHCR_ORIGIN = 'https://ghcr.io';
+const GHCR_TAGS_PATH = '/v2/nagiyu/nagiyu-platform/ci/tags/list';
+// トークンの取得と、タグの一覧のすべてのページの取得を合わせた上限
 const FETCH_TIMEOUT_MS = 30_000;
+// Link が循環しても止まるようにする上限
+const MAX_TAG_PAGES = 100;
 
-// 種類の部分は文字列か `${{ ... }}` の式。版の後ろに文字が続くもの (`base-v4-rc` など) は当てない
-const REFERENCE_PATTERN =
-  /((?:\$\{\{[^}]*\}\}|[A-Za-z0-9_.-])+?)-v(\d+)(?![A-Za-z0-9_.-])/y;
-const REFERENCE_TEXT_PATTERN = /(?:\$\{\{[^}]*\}\}|[^\s'"])*/y;
+// 式は `}}` までを 1 つのまとまりとし、中の `}` や空白で切らない
+const EXPRESSION = String.raw`\$\{\{.*?\}\}`;
+// 種類の部分は文字列か式。版の直後が空白・引用符・行末でないもの (`base-v4-rc`、`base-v4@sha256:...` など) は当てない
+const REFERENCE_PATTERN = new RegExp(
+  String.raw`((?:${EXPRESSION}|[A-Za-z0-9_.-])+?)-v(\d+)(?=$|[\s'"])`,
+  'y',
+);
+const REFERENCE_TEXT_PATTERN = new RegExp(String.raw`(?:${EXPRESSION}|[^\s'"])*`, 'y');
+const EXPRESSION_PATTERN = new RegExp(EXPRESSION, 'g');
 const PUBLISHED_TAG_PATTERN = /^([A-Za-z0-9_.-]+?)-v(\d+)$/;
 
 const ERROR_MESSAGES = {
-  TAGS_FETCH_FAILED: (reason) => `CI の共通イメージのタグの一覧を取得できません: ${reason}`,
-  NO_VERSIONED_TAGS: 'CI の共通イメージのタグの一覧に、<種類>-v<整数> の形のタグがありません',
+  TAGS_FETCH_FAILED: (reason) => `CI の共通のイメージのタグの一覧を取得できません: ${reason}`,
+  NO_VERSIONED_TAGS: 'CI の共通のイメージのタグの一覧に、<種類>-v<整数> の形のタグがありません',
   WORKFLOWS_READ_FAILED: (reason) => `workflow を読めません: ${reason}`,
   TAGS_FIXTURE_NULL: 'フィクスチャがタグの一覧の取得失敗を示しています',
+  TAGS_NOT_STRING_ARRAY: 'タグの一覧が文字列の配列ではありません',
+  TOKEN_HTTP: (status) => `GHCR のトークンの取得が HTTP ${status} で失敗しました`,
+  TAGS_HTTP: (status) => `GHCR のタグの一覧の取得が HTTP ${status} で失敗しました`,
+  TOO_MANY_PAGES: `GHCR のタグの一覧が ${MAX_TAG_PAGES} ページを超えました`,
 };
 
 const INVALID_REASONS = {
@@ -65,7 +78,11 @@ function compareStrings(a, b) {
   return a > b ? 1 : 0;
 }
 
-/** 同じ key を 1 つにまとめ、file、second の順に並べる。 */
+/**
+ * file と `secondKey` の値の組みが同じものを 1 つにまとめ、file、`secondKey` の値の順に並べる。
+ * @param {object[]} items
+ * @param {string} secondKey
+ */
 function uniqueSorted(items, secondKey) {
   const seen = new Set();
   const unique = [];
@@ -87,9 +104,12 @@ function uniqueSorted(items, secondKey) {
  * @returns {Map<string, Set<number>>}
  */
 function versionsByKind(tags) {
+  if (!Array.isArray(tags) || !tags.every((tag) => typeof tag === 'string')) {
+    throw new Error(ERROR_MESSAGES.TAGS_NOT_STRING_ARRAY);
+  }
   const kinds = new Map();
   for (const tag of tags) {
-    const match = typeof tag === 'string' ? tag.match(PUBLISHED_TAG_PATTERN) : null;
+    const match = tag.match(PUBLISHED_TAG_PATTERN);
     if (!match) {
       continue;
     }
@@ -105,9 +125,10 @@ function versionsByKind(tags) {
 }
 
 /**
- * タグの一覧から、種類ごとの最大の版を返す。
+ * タグの一覧から、種類ごとの最大の版を返す。`<種類>-v<整数>` の形でないタグは無視する。
  * @param {string[]} tags
  * @returns {Map<string, number>}
+ * @throws 文字列の配列でないとき、または形の合うタグが 1 つも無いとき
  */
 export function latestByKind(tags) {
   const latest = new Map();
@@ -115,6 +136,33 @@ export function latestByKind(tags) {
     latest.set(kind, Math.max(...versions));
   }
   return latest;
+}
+
+/** YAML の行末のコメントを除く。引用符の中の `#` と、空白の直後でない `#` はコメントにしない。 */
+function stripComment(line) {
+  let quote = null;
+  for (let i = 0; i < line.length; i += 1) {
+    const c = line[i];
+    if (quote) {
+      if (c === quote) {
+        quote = null;
+      }
+    } else if (c === "'" || c === '"') {
+      quote = c;
+    } else if (c === '#' && (i === 0 || /\s/.test(line[i - 1]))) {
+      return line.slice(0, i);
+    }
+  }
+  return line;
+}
+
+/** 式を含む種類の部分を、当てはまる種類の名前の正規表現にする (式の部分は 1 文字以上の何か)。 */
+function kindMatcher(kindPart) {
+  const pattern = kindPart
+    .split(EXPRESSION_PATTERN)
+    .map((literal) => literal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('.+');
+  return new RegExp(`^${pattern}$`);
 }
 
 /**
@@ -125,10 +173,7 @@ function scanReferences(files) {
   const matched = [];
   const unreadable = [];
   for (const { file, content } of files) {
-    for (const line of content.split(/\r?\n/)) {
-      if (line.trimStart().startsWith('#')) {
-        continue;
-      }
+    for (const line of content.split(/\r?\n/).map(stripComment)) {
       let from = line.indexOf(IMAGE_PREFIX);
       while (from !== -1) {
         const start = from + IMAGE_PREFIX.length;
@@ -139,7 +184,8 @@ function scanReferences(files) {
           matched.push({
             file,
             tag,
-            kind: tag.includes('${{') ? null : match[1],
+            kind: match[1],
+            isExpression: match[1].includes('${{'),
             version: Number(match[2]),
           });
         } else {
@@ -159,40 +205,52 @@ function scanReferences(files) {
 }
 
 /**
- * workflow の中の、CI の共通イメージの参照のうち、読めるものを集める。
+ * workflow の中の、CI の共通のイメージの参照のうち、読めるものを集める。
+ * `kind` は文字列の種類なら種類の名前、式を含む種類なら `null`。
  * @param {{ file: string, content: string }[]} files
  * @returns {{ file: string, tag: string, kind: string | null, version: number }[]}
  */
 export function findReferences(files) {
-  return scanReferences(files).matched;
+  return scanReferences(files).matched.map(({ file, tag, kind, isExpression, version }) => ({
+    file,
+    tag,
+    kind: isExpression ? null : kind,
+    version,
+  }));
 }
 
 /**
  * 参照ごとに最新の版と比べ、古いものと判定できないものを集める。
- * 式の種類の最新は、参照の版のタグを持つ種類の最大の版の最小 (その版のときにあった種類が、
- * そろって出ている版) とし、作るのをやめた古い種類に引きずられないようにする。
+ * 式を含む種類は、どの種類を指すかが分からないので、式の外の文字列が合い、参照の版のタグを持つ
+ * 種類に絞る。そのうち参照の版より新しい版を持つ種類の最大の版の最小を、最新とする。
+ * 参照の版で止まった種類 (作るのをやめた種類) は、新しい版を知らせない理由にしない。
+ * @param {ReturnType<typeof scanReferences>['matched']} references
+ * @param {string[]} tags 形が合うタグを含むことを確かめ済みの一覧
  */
-function evaluateReferences(references, kinds) {
+function evaluateReferences(references, tags) {
+  const versions = versionsByKind(tags);
+  const latestOf = latestByKind(tags);
   const stale = [];
   const invalid = [];
   for (const ref of references) {
     let latest;
-    if (ref.kind === null) {
-      const maxima = [...kinds.values()]
-        .filter((versions) => versions.has(ref.version))
-        .map((versions) => Math.max(...versions));
-      if (maxima.length === 0) {
+    if (ref.isExpression) {
+      const matcher = kindMatcher(ref.kind);
+      const candidates = [...versions]
+        .filter(([kind, set]) => matcher.test(kind) && set.has(ref.version))
+        .map(([kind]) => latestOf.get(kind));
+      if (candidates.length === 0) {
         invalid.push({ file: ref.file, text: ref.tag, reason: INVALID_REASONS.VERSION_NOT_FOUND });
         continue;
       }
-      latest = Math.min(...maxima);
+      const continuing = candidates.filter((max) => max > ref.version);
+      latest = continuing.length > 0 ? Math.min(...continuing) : ref.version;
     } else {
-      const versions = kinds.get(ref.kind);
-      if (!versions) {
+      if (!latestOf.has(ref.kind)) {
         invalid.push({ file: ref.file, text: ref.tag, reason: INVALID_REASONS.KIND_NOT_FOUND });
         continue;
       }
-      latest = Math.max(...versions);
+      latest = latestOf.get(ref.kind);
     }
     if (ref.version < latest) {
       stale.push({ file: ref.file, tag: ref.tag, version: ref.version, latest });
@@ -216,14 +274,16 @@ export async function checkCiImageTag({ readFiles, getTags }) {
     errors.push(ERROR_MESSAGES.WORKFLOWS_READ_FAILED(filesResult.reason?.message ?? filesResult.reason));
   }
 
-  let kinds = null;
+  let tags = null;
   if (tagsResult.status === 'rejected') {
     errors.push(
       ERROR_MESSAGES.TAGS_FETCH_FAILED(tagsResult.reason?.message ?? tagsResult.reason),
     );
   } else {
     try {
-      kinds = versionsByKind(tagsResult.value);
+      // 形を先に確かめ、評価の途中で失敗しないようにする
+      versionsByKind(tagsResult.value);
+      tags = tagsResult.value;
     } catch (error) {
       errors.push(error.message);
     }
@@ -236,8 +296,8 @@ export async function checkCiImageTag({ readFiles, getTags }) {
   const { matched, unreadable } = scanReferences(filesResult.value);
   let stale = [];
   let invalid = unreadable;
-  if (kinds) {
-    const evaluated = evaluateReferences(matched, kinds);
+  if (tags) {
+    const evaluated = evaluateReferences(matched, tags);
     stale = evaluated.stale;
     invalid = [...unreadable, ...evaluated.invalid];
   }
@@ -250,30 +310,41 @@ export async function checkCiImageTag({ readFiles, getTags }) {
   };
 }
 
-/** GHCR の匿名トークンでタグの一覧を取る。 */
+/** `Link` ヘッダーの `rel="next"` の URL を返す。無ければ null。 */
+function nextPageUrl(link) {
+  const match = link?.match(/<([^>]+)>\s*;\s*rel="next"/);
+  return match ? new URL(match[1], GHCR_ORIGIN).toString() : null;
+}
+
+/**
+ * GHCR の匿名トークンでタグの一覧を取る。一覧はページに分かれうるので、`Link` を辿ってすべて読む。
+ * @returns {Promise<string[]>}
+ */
 async function fetchTags() {
-  try {
-    const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
-    const tokenResponse = await fetch(GHCR_TOKEN_URL, { signal });
-    if (!tokenResponse.ok) {
-      throw new Error(`トークン取得 HTTP ${tokenResponse.status}`);
-    }
-    const { token } = await tokenResponse.json();
-    const response = await fetch(GHCR_TAGS_URL, {
-      headers: { Authorization: `Bearer ${token}` },
-      signal,
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    const { tags } = await response.json();
-    if (!Array.isArray(tags)) {
-      throw new Error('tags が配列ではありません');
-    }
-    return tags;
-  } catch (error) {
-    throw new Error(error.message);
+  const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+  const tokenResponse = await fetch(GHCR_TOKEN_URL, { signal });
+  if (!tokenResponse.ok) {
+    throw new Error(ERROR_MESSAGES.TOKEN_HTTP(tokenResponse.status));
   }
+  const { token } = await tokenResponse.json();
+  const tags = [];
+  let url = new URL(GHCR_TAGS_PATH, GHCR_ORIGIN).toString();
+  for (let page = 0; url; page += 1) {
+    if (page >= MAX_TAG_PAGES) {
+      throw new Error(ERROR_MESSAGES.TOO_MANY_PAGES);
+    }
+    const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal });
+    if (!response.ok) {
+      throw new Error(ERROR_MESSAGES.TAGS_HTTP(response.status));
+    }
+    const body = await response.json();
+    if (!Array.isArray(body.tags)) {
+      throw new Error(ERROR_MESSAGES.TAGS_NOT_STRING_ARRAY);
+    }
+    tags.push(...body.tags);
+    url = nextPageUrl(response.headers.get('link'));
+  }
+  return tags;
 }
 
 /** 環境変数のフィクスチャがあれば、外部呼び出しと探す場所をそれに差し替える。 */
@@ -294,7 +365,8 @@ function resolveSources(env) {
       : fetchTags,
     readFiles: async () =>
       readdirSync(dir, { withFileTypes: true })
-        .filter((entry) => entry.isFile() && /\.ya?ml$/.test(entry.name))
+        // シンボリックリンクも中身を読む。読めなければ失敗にして、0 件に見せない
+        .filter((entry) => (entry.isFile() || entry.isSymbolicLink()) && /\.ya?ml$/.test(entry.name))
         .map((entry) => resolve(dir, entry.name))
         .map((path) => ({
           file: relative(root, path).split('\\').join('/'),

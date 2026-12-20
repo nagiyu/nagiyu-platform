@@ -15,7 +15,7 @@ check-ci-image-tag.mjs）は「再実行で得られる
   DUPLICATES - check-duplicates.sh の出力（Base64エンコード済みJSON）
   INCONSISTENCY - check-version-inconsistency.sh の出力（Base64エンコード済みJSON）
   TOOLCHAIN_RANGE - check-toolchain-range.mjs の出力（Base64エンコード済みJSON）
-  CI_IMAGE_TAG - check-ci-image-tag.mjs の出力（Base64エンコード済みJSON）
+  CI_IMAGE_TAG - check-ci-image-tag.mjs の出力 (Base64 エンコード済み JSON)
   NEXT_DATE - 次回チェック予定日
   CREATE_TIME - 作成日時
 """
@@ -136,7 +136,7 @@ def build_toolchain_range_summary(count: int, failed: bool) -> str:
 
 
 def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
-    """CI の共通イメージの古いタグの節を組み立てる。
+    """CI の共通のイメージの古いタグの節を組み立てる。
 
     該当も判定できない参照も失敗も無ければセクションごと省略する。
     """
@@ -153,7 +153,7 @@ def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
     for message in errors:
         lines.append(f'- {FAILED_CELL}: {message}')
 
-    return '\n## CI の共通イメージの古いタグ\n\n' + '\n'.join(lines) + '\n'
+    return '\n## CI の共通のイメージの古いタグ\n\n' + '\n'.join(lines) + '\n'
 
 
 def build_ci_image_tag_summary(stale_count: int, invalid_count: int, failed: bool) -> str:
@@ -202,12 +202,12 @@ def build_policy_line(
         )
     if ci_image_stale_count > 0:
         lines.append(
-            '📌 CI の共通イメージに新しい版が出ています。'
-            'workflow の `container:` のタグを、節に書いた版に替えてください。'
+            '📌 CI の共通のイメージに新しい版が出ています。'
+            'workflow の、節に書いた箇所のタグを、節に書いた版に替えてください。'
         )
     if ci_image_invalid_count > 0:
         lines.append(
-            '📌 CI の共通イメージのタグに、判定できない参照があります。'
+            '📌 CI の共通のイメージのタグに、判定できない参照があります。'
             '節に書いた参照を、公開済みのタグを指す読める形に直してください。'
         )
     return '\n'.join(lines)
@@ -234,7 +234,7 @@ def main():
     ci_image_tag = decode_json_env('CI_IMAGE_TAG', {})
     ci_image_failed = bool(ci_image_tag.get('error', False))
     if ci_image_failed:
-        failed_sources.append('CI の共通イメージのタグ')
+        failed_sources.append('CI の共通のイメージのタグ')
     ci_image_stale = ci_image_tag.get('stale', [])
     ci_image_invalid = ci_image_tag.get('invalid', [])
 

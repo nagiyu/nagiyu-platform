@@ -8,7 +8,7 @@ sources_hash: 39f3b0cba73924003fa384517d012a7683f0a6b538effa765e58a224d6f3e8d4
 
 # npm パッケージの管理の規約
 
-npm パッケージの更新・置き場所・上書き (`overrides`) と、開発の道具の版と、Node と Playwright の版と、CI の共通のイメージの持ち主の規則。ルートの `package.json`、`packages/toolchain/package.json`、`.node-version` が実物である。
+npm パッケージの更新・置き場所・上書き (`overrides`) と、開発の道具の版と、Node と Playwright の版と、CI の共通のイメージの持ち主と使い方の規則。ルートの `package.json`、`packages/toolchain/package.json`、`.node-version` が実物である。
 
 ## 更新
 
@@ -103,9 +103,9 @@ CI の共通のイメージ (`.github/ci-image/`、`ghcr.io/nagiyu/nagiyu-platfo
 
 Node や Playwright を上げるときは、nagiyu-platform が、イメージと `@nagiyu/toolchain` の新しい版を先に出す。各リポジトリは、`@nagiyu/toolchain` を上げる PR の中で、自分の指定 (版のファイル、Dockerfile、イメージのタグ、`@playwright/test`) を直す。
 
-### イメージの新しい版が出たら、`@nagiyu/toolchain` の更新を待たずにタグを替える
+### `@nagiyu/toolchain` を変えない作り直しでは、その更新を待たずにタグを替える
 
-イメージは、`@nagiyu/toolchain` の版を変えずに作り直されることがある (Node のパッチだけを上げる作り直しなど)。各リポジトリは、イメージの新しい版が出たら、`@nagiyu/toolchain` の更新を待たずに、workflow の `container:` のタグを新しい版に替える。
+イメージは、`@nagiyu/toolchain` の版を変えずに作り直されることがある (Node のパッチだけを上げる作り直しなど)。各リポジトリは、そうした作り直しで新しい版のタグが公開されたら、`@nagiyu/toolchain` の更新を待たずに、workflow が指すイメージのタグを新しい版に替える。Node のメジャーや Playwright の版が変わる作り直しは、上のとおり `@nagiyu/toolchain` を上げる PR の中で替える。
 
 タグを替える機会を `@nagiyu/toolchain` の更新に限ると、`@nagiyu/toolchain` の版が動かない間に作り直されたイメージが使われず、古いイメージのまま動き続けるためである。
 
