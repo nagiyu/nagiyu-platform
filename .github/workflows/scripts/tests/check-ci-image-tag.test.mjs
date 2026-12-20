@@ -76,6 +76,23 @@ test('参照の終わりの記号の直前の参照も読む', () => {
   );
 });
 
+test('NBSP は参照の終わりにしない', async () => {
+  const result = await run([file('a.yml', `a: ${IMAGE}:base-v3\u00a0x`)], ['base-v3', 'base-v4']);
+  assert.deepEqual(result.stale, []);
+  assert.deepEqual(
+    result.invalid.map((i) => i.text),
+    ['base-v3\u00a0x']
+  );
+});
+
+test('式の中に U+2028 があっても、1 つの式として読む', async () => {
+  const result = await run(
+    [file('a.yml', `a: ${IMAGE}:\${{ a\u2028 }}-v3`)],
+    ['base-v3', 'base-v4']
+  );
+  assert.deepEqual(tagsOf(result), ['${{ a\u2028 }}-v3->4']);
+});
+
 test('全角の空白は参照の終わりにしない', async () => {
   const result = await run([file('a.yml', `a: ${IMAGE}:base-v3\u3000x`)], ['base-v3', 'base-v4']);
   assert.deepEqual(result.stale, []);
@@ -173,7 +190,7 @@ test('半角の空白・タブの直後でない # は、コメントの始ま�
   );
 });
 
-test('引用符の中でも、空白の直後の # から後ろはコメントとして除く', () => {
+test('引用符の中でも、半角の空白の直後の # から後ろはコメントとして除く', () => {
   const content = `run: echo "a # ${IMAGE}:base-v3"`;
   assert.deepEqual(findReferences([file('a.yml', content)]), []);
 });

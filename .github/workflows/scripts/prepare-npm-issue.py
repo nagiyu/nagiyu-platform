@@ -152,7 +152,7 @@ def code_span(text: str) -> str:
     コード表記にならないので、空白を 1 つ入れる。
     """
     if text.strip(' ') == '':
-        return f'` {text}`' if text == '' else f'`{text}`'
+        return '` `' if text == '' else f'`{text}`'
     longest = max((len(run) for run in re.findall('`+', text)), default=0)
     fence = '`' * (longest + 1)
     pad = ' ' if longest > 0 or (text.startswith(' ') and text.endswith(' ')) else ''
@@ -179,7 +179,7 @@ def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
             f" を判定できません（{shown(item.get('reason'))}）"
         )
     for message in errors:
-        lines.append(f'- {FAILED_CELL}: {message}')
+        lines.append(f'- {FAILED_CELL}: {shown(message)}')
 
     return '\n## CI の共通のイメージの古いタグ\n\n' + '\n'.join(lines) + '\n'
 
