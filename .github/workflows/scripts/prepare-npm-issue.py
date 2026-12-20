@@ -32,6 +32,7 @@ ERROR_MESSAGES = {
     'DECODE_FAILED': 'Base64のデコードに失敗しました（{name}）: {error}',
     'JSON_PARSE_FAILED': 'JSONの解析に失敗しました（{name}）: {error}',
     'TEMPLATE_NOT_FOUND': 'テンプレートファイルが見つかりません: {path}',
+    'CI_IMAGE_TAG_SHAPE': 'CI の共通のイメージのタグの検査の出力の形が合いません: {detail}',
 }
 
 TEMPLATE_PATH = '.github/workflows/templates/weekly-npm-body.md'
@@ -60,6 +61,25 @@ def decode_json_env(name: str, default: dict) -> dict:
     except Exception as e:
         print(ERROR_MESSAGES['JSON_PARSE_FAILED'].format(name=name, error=e), file=sys.stderr)
         sys.exit(1)
+
+
+def read_ci_image_tag_list(output: dict, key: str, item_type: type) -> list:
+    """CI の共通のイメージのタグの検査の出力から、並びを取り出す。
+
+    並びが `null` か欠けていれば空にし、`null` の要素は除く。それ以外の形の違いは、
+    検査の誤りを崩れた本文で隠さないよう、run を失敗させる。
+    """
+    items = output.get(key)
+    if items is None:
+        return []
+    if not isinstance(items, list):
+        print(ERROR_MESSAGES['CI_IMAGE_TAG_SHAPE'].format(detail=key), file=sys.stderr)
+        sys.exit(1)
+    kept = [i for i in items if i is not None]
+    if not all(isinstance(i, item_type) for i in kept):
+        print(ERROR_MESSAGES['CI_IMAGE_TAG_SHAPE'].format(detail=key), file=sys.stderr)
+        sys.exit(1)
+    return kept
 
 
 def format_package_list(packages: list) -> str:
@@ -265,12 +285,15 @@ def main():
         failed_sources.append('@nagiyu/toolchain の範囲')
     toolchain_out_of_range = toolchain_range.get('outOfRange', [])
     ci_image_tag = decode_json_env('CI_IMAGE_TAG', {})
+    if not isinstance(ci_image_tag, dict):
+        print(ERROR_MESSAGES['CI_IMAGE_TAG_SHAPE'].format(detail='全体'), file=sys.stderr)
+        sys.exit(1)
     ci_image_failed = bool(ci_image_tag.get('error', False))
     if ci_image_failed:
         failed_sources.append('CI の共通のイメージのタグ')
-    ci_image_stale = [i for i in ci_image_tag.get('stale') or [] if i is not None]
-    ci_image_invalid = [i for i in ci_image_tag.get('invalid') or [] if i is not None]
-    ci_image_errors = [m for m in ci_image_tag.get('errors') or [] if m is not None]
+    ci_image_stale = read_ci_image_tag_list(ci_image_tag, 'stale', dict)
+    ci_image_invalid = read_ci_image_tag_list(ci_image_tag, 'invalid', dict)
+    ci_image_errors = read_ci_image_tag_list(ci_image_tag, 'errors', str)
 
     critical = audit.get('critical', 0)
     high = audit.get('high', 0)
