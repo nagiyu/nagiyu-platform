@@ -95,12 +95,31 @@ test('U+2028・U+2029 は参照の終わりにしない', async () => {
   );
 });
 
-test('ASCII でない英数字は、種類として読まない', async () => {
-  const result = await run([file('a.yml', `a: ${IMAGE}:\uff42\uff41\uff53\uff45-v1`)], ['base-v1']);
+test('ASCII でない英数字は、種類としても版としても読まない', async () => {
+  const content = [
+    `a: ${IMAGE}:\uff42\uff41\uff53\uff45-v1`,
+    `b: ${IMAGE}:base\uff11-v1`,
+    `c: ${IMAGE}:ba\uff53e-v1`,
+    `d: ${IMAGE}:caf\u00e9-v1`,
+    `e: ${IMAGE}:base-v\uff11`,
+  ].join('\n');
+  const result = await run([file('a.yml', content)], ['base-v1', 'base1-v1', 'cafe-v1']);
   assert.deepEqual(result.stale, []);
   assert.deepEqual(
-    result.invalid.map((i) => `${i.text}|${i.reason}`),
-    [`\uff42\uff41\uff53\uff45-v1|${INVALID_REASONS.UNREADABLE}`]
+    result.invalid.map((i) => i.reason),
+    Array(5).fill(INVALID_REASONS.UNREADABLE)
+  );
+});
+
+test('タグの一覧のうち、ASCII でない英数字を含むタグは除く', async () => {
+  const result = await run(
+    [file('a.yml', `${IMAGE}:\${{ matrix.k }}-v9`)],
+    ['base-v3', '\uff42\uff41\uff53\uff45-v9']
+  );
+  assert.deepEqual(result.stale, []);
+  assert.deepEqual(
+    result.invalid.map((i) => i.reason),
+    [INVALID_REASONS.VERSION_NOT_FOUND]
   );
 });
 

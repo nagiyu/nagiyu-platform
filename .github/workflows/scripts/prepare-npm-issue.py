@@ -163,7 +163,9 @@ def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
     """CI の共通のイメージの古いタグの節を組み立てる。
 
     該当も判定できない参照も失敗も無ければセクションごと省略する。
-    並びの `None` の要素は、件数と合わせるため呼び出し側で除いてから渡す。
+    stale・invalid・errors の `None` の要素は、呼び出し側で除いてから渡す。stale と invalid は、
+    サマリーの件数を除いたあとの並びで数えるので、節も同じ並びで組み立てて食い違わないようにする。
+    errors も、本文に空の失敗の行を出さないよう、同じく除く。
     """
     if not stale and not invalid and not errors:
         return ''
