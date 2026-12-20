@@ -45,16 +45,16 @@ export const MAX_TAG_PAGES = 100;
 const EXPRESSION = String.raw`\$\{\{(?:(?!\}\}).)*\}\}`;
 // 版は先頭に 0 を付けない。公開されるタグの版は整数をそのまま書いたもので、`v03` は別のタグになるため
 const VERSION = String.raw`(0|[1-9]\d*)`;
-// 参照の終わりになる文字。フロー形式の並びやシェルの括弧の中に書かれた参照で、
-// 閉じる記号まで参照に含めないよう、空白・引用符に加えて `,` `]` `)` `}` でも切る
-const REFERENCE_END = String.raw`\s'",\])}`;
+// 参照の終わりになる文字。フロー形式の並びやシェルの括弧・区切りの中に書かれた参照で、
+// 閉じる記号や区切りまで参照に含めないよう、空白・引用符に加えて、これらの記号でも切る
+const REFERENCE_END = String.raw`\s'"\`,\])};&|<>`;
 // 版の直後は参照の終わりに限る。ほかの文字が続くもの (`base-v4-rc`、`base-v4.1`、
-// `base-v3${{ x }}` など) は別のタグを指しているので、読める参照にしない
+// `base-v3${{ x }}` など) は、どのタグを指すかを版の数だけで決められないので、読める参照にしない
 const REFERENCE_PATTERN = new RegExp(
   String.raw`((?:${EXPRESSION}|[A-Za-z0-9_.-])*?)-v${VERSION}(?=$|[${REFERENCE_END}])`,
   'y'
 );
-// 判定できない参照を本文に出すときの切り出し。式の中の空白や `}` では切らない
+// 判定できない参照を本文に出すときの切り出し。式は全体で 1 つの値になるので、式の中の空白や `}` では切らない
 const REFERENCE_TEXT_PATTERN = new RegExp(String.raw`(?:${EXPRESSION}|[^${REFERENCE_END}])*`, 'y');
 const EXPRESSION_PATTERN = new RegExp(EXPRESSION, 'g');
 const PUBLISHED_TAG_PATTERN = new RegExp(String.raw`^([A-Za-z0-9_.-]+?)-v${VERSION}$`);
@@ -79,8 +79,10 @@ export const ERROR_MESSAGES = {
 
 export const INVALID_REASONS = {
   UNREADABLE: '参照の書き方を読めません。<種類>-v<整数> の形で書いてください',
-  KIND_NOT_FOUND: '指す種類のタグが、公開済みのタグの一覧にありません',
-  VERSION_NOT_FOUND: '指す版のタグが、公開済みのタグの一覧にありません',
+  KIND_NOT_FOUND:
+    '指す種類のタグが、公開済みのタグの一覧にありません。公開済みのタグを指すように直してください',
+  VERSION_NOT_FOUND:
+    '指す版のタグが、公開済みのタグの一覧にありません。公開済みのタグを指すように直してください',
   NO_COMMON_NEWER:
     '指しうる種類のすべてにそろって出ている、より新しい版がありません。公開の結果を確かめるか、種類の書き方を絞ってください',
 };

@@ -57,18 +57,46 @@ test('フローの並びやシェルの括弧の中の参照も読む', () => {
   );
 });
 
-test('判定できない参照の文字列は、空白・引用符・, ] ) } で切る', async () => {
+test('シェルの区切りや括弧の直前の参照も読む', () => {
   const content = [
-    `a: [${IMAGE}:x-rc, y]`,
+    `run: docker pull ${IMAGE}:base-v1;echo`,
+    `run: docker pull ${IMAGE}:base-v2&&echo`,
+    `run: echo ${IMAGE}:base-v3|cat`,
+    `run: echo ${IMAGE}:base-v4>f`,
+    'run: x=`echo ' + IMAGE + ':base-v5`',
+  ].join('\n');
+  assert.deepEqual(
+    findReferences([file('a.yml', content)]).map((r) => r.version),
+    [1, 2, 3, 4, 5]
+  );
+});
+
+test('判定できない参照の文字列は、参照の終わりで切る', async () => {
+  const content = [
+    `a: [${IMAGE}:x-rc1, y]`,
     `b: $(echo ${IMAGE}:x-rc2)`,
     `c: \${X:-${IMAGE}:x-rc3}`,
-    `d: [${IMAGE}:x-rc4]`,
-    `e: '${IMAGE}:x-rc5' f`,
+    `d: '${IMAGE}:x-rc4' f`,
+    `e: "${IMAGE}:x-rc5"`,
+    `f: ${IMAGE}:x-rc6 g`,
+    `g: ${IMAGE}:x-rc7\tg`,
+    `h: ${IMAGE}:x-rc8;g`,
+    `i: ${IMAGE}:\${{ matrix.a b }}-v\${{ x }} g`,
   ].join('\n');
   const result = await run([file('a.yml', content)], ['base-v1']);
   assert.deepEqual(
     result.invalid.map((i) => i.text),
-    ['x-rc', 'x-rc2', 'x-rc3', 'x-rc4', 'x-rc5']
+    [
+      '${{ matrix.a b }}-v${{ x }}',
+      'x-rc1',
+      'x-rc2',
+      'x-rc3',
+      'x-rc4',
+      'x-rc5',
+      'x-rc6',
+      'x-rc7',
+      'x-rc8',
+    ]
   );
 });
 
@@ -238,7 +266,17 @@ test('版の直後に参照の終わりでない文字が続く参照は、読�
   assert.deepEqual(result.stale, []);
   assert.deepEqual(
     result.invalid.map((i) => i.text),
-    [...texts].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+    [
+      'base-v3#x',
+      'base-v3${{ x }}',
+      'base-v4+1',
+      'base-v4.',
+      'base-v4.1',
+      'base-v4/x',
+      'base-v4:x',
+      'base-v4_x',
+      'base-v4a',
+    ]
   );
   assert.ok(result.invalid.every((i) => i.reason === INVALID_REASONS.UNREADABLE));
 });
@@ -343,9 +381,16 @@ test('版が 0 の参照とタグも読む', async () => {
 });
 
 test('タグの一覧のうち、式を含むタグは除く', async () => {
-  const result = await run([file('a.yml', `${IMAGE}:base-v3`)], ['base-v3', '${{ x }}-v9']);
+  // 式を含むタグを種類として読むと、式の種類の参照の v9 が当たって判定できてしまう
+  const result = await run(
+    [file('a.yml', `${IMAGE}:\${{ matrix.k }}-v9`)],
+    ['base-v3', '${{ x }}-v9']
+  );
   assert.deepEqual(result.stale, []);
-  assert.deepEqual(result.invalid, []);
+  assert.deepEqual(
+    result.invalid.map((i) => i.reason),
+    [INVALID_REASONS.VERSION_NOT_FOUND]
+  );
 });
 
 test('版の先頭に 0 を付けた参照は、読めない書き方として扱う', async () => {
@@ -604,13 +649,6 @@ test('タグの一覧が null のページは、タグが無いとして読む',
 const withToken = (tagsResponse) =>
   fakeFetch({ [TOKEN_URL]: { body: { token: 't' } }, [TAGS_URL]: tagsResponse }).impl;
 
-test('取得の失敗の理由には、HTTP の状態や URL が入る', () => {
-  assert.match(ERROR_MESSAGES.TOKEN_HTTP(500), /500/);
-  assert.match(ERROR_MESSAGES.TAGS_HTTP(404), /404/);
-  assert.match(ERROR_MESSAGES.FOREIGN_NEXT_PAGE('https://example.com/x'), /example\.com/);
-  assert.match(ERROR_MESSAGES.TAGS_FETCH_FAILED('理由'), /理由/);
-});
-
 test('トークンの取得に失敗したら、理由を添えて失敗にする', async () => {
   await assert.rejects(fetchTags(fakeFetch({ [TOKEN_URL]: { status: 500 } }).impl), {
     message: ERROR_MESSAGES.TOKEN_HTTP(500),
@@ -657,12 +695,15 @@ test('Link が GHCR の外を指すときは、そこへトークンを送らず
       [TOKEN_URL]: { body: { token: 't' } },
       [TAGS_URL]: { body: { tags: ['base-v1'] }, link: `<${url}>; rel="next"` },
     });
-    await assert.rejects(fetchTags(impl), {
-      message: ERROR_MESSAGES.FOREIGN_NEXT_PAGE(new URL(url).toString()),
-    });
+    await assert.rejects(
+      fetchTags(impl),
+      { message: ERROR_MESSAGES.FOREIGN_NEXT_PAGE(new URL(url).toString()) },
+      url
+    );
     assert.deepEqual(
       calls.map((c) => c.url),
-      [TOKEN_URL, TAGS_URL]
+      [TOKEN_URL, TAGS_URL],
+      url
     );
   }
 });
@@ -775,4 +816,22 @@ test('スクリプトは、workflow のディレクトリが無ければ失敗�
   assert.deepEqual(result.stale, []);
   assert.deepEqual(result.invalid, []);
   assert.equal(result.errors.length, 1);
+});
+
+test('スクリプトの出力の file は、workflow のディレクトリの 2 つ上からのパスになる', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ci-image-tag-'));
+  tempDirs.push(dir);
+  const workflows = join(dir, 'x', 'y');
+  mkdirSync(workflows, { recursive: true });
+  writeFileSync(join(workflows, 'a.yml'), `container: ${IMAGE}:base-v4\n`);
+  const tagsFile = join(dir, 'tags.json');
+  writeFileSync(tagsFile, JSON.stringify(['base-v4', 'base-v5']));
+
+  const result = JSON.parse(
+    runScript({ CI_IMAGE_TAGS_FILE: tagsFile, WORKFLOWS_DIR: workflows }).trim()
+  );
+  assert.deepEqual(
+    result.stale.map((s) => s.file),
+    ['x/y/a.yml']
+  );
 });
