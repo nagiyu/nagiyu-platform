@@ -85,14 +85,6 @@ test('NBSP は参照の終わりにしない', async () => {
   );
 });
 
-test('式の中に U+2028 があっても、1 つの式として読む', async () => {
-  const result = await run(
-    [file('a.yml', `a: ${IMAGE}:\${{ a\u2028 }}-v3`)],
-    ['base-v3', 'base-v4']
-  );
-  assert.deepEqual(tagsOf(result), ['${{ a\u2028 }}-v3->4']);
-});
-
 test('全角の空白は参照の終わりにしない', async () => {
   const result = await run([file('a.yml', `a: ${IMAGE}:base-v3\u3000x`)], ['base-v3', 'base-v4']);
   assert.deepEqual(result.stale, []);
@@ -282,6 +274,12 @@ test('中に } を含む式も、1 つの式として読む', async () => {
   const files = [file('a.yml', `image: ${IMAGE}:\${{ fromJSON('{"a":"base"}').a }}-v4`)];
   const result = await run(files, ['base-v4', 'base-v5']);
   assert.deepEqual(tagsOf(result), [`\${{ fromJSON('{"a":"base"}').a }}-v4->5`]);
+});
+
+test('式の中に U+2028・U+2029 があっても、1 つの式として読む', async () => {
+  const content = [`a: ${IMAGE}:\${{ a\u2028 }}-v3`, `b: ${IMAGE}:\${{ b\u2029 }}-v3`].join('\n');
+  const result = await run([file('a.yml', content)], ['base-v3', 'base-v4']);
+  assert.deepEqual(tagsOf(result), ['${{ a\u2028 }}-v3->4', '${{ b\u2029 }}-v3->4']);
 });
 
 test('2 つの式とその間を、1 つの式として読まない', async () => {
@@ -922,6 +920,24 @@ test('形の合うタグが無いときも、読めない書き方の参照は i
   assert.deepEqual(
     result.invalid.map((i) => i.text),
     ['base-v4-rc']
+  );
+});
+
+test('NBSP の直後の # は、コメントの始まりにしない', () => {
+  const content = `run: echo x\u00a0#${IMAGE}:base-v1`;
+  assert.deepEqual(
+    findReferences([file('a.yml', content)]).map((r) => r.version),
+    [1]
+  );
+});
+
+test('U+2028 は行を分けず、参照の終わりにもしない', async () => {
+  const content = [`a: x\u2028# ${IMAGE}:base-v1`, `b: ${IMAGE}:base-v3\u2028x`].join('\n');
+  const result = await run([file('a.yml', content)], ['base-v1', 'base-v3', 'base-v4']);
+  assert.deepEqual(tagsOf(result), ['base-v1->4']);
+  assert.deepEqual(
+    result.invalid.map((i) => i.text),
+    ['base-v3\u2028x']
   );
 });
 

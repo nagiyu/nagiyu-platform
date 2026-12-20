@@ -178,7 +178,7 @@ def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
             f"- {code_span(shown(item.get('file')))}: {code_span('ci:' + shown(item.get('text')))}"
             f" を判定できません（{shown(item.get('reason'))}）"
         )
-    for message in errors:
+    for message in (m for m in errors if m is not None):
         lines.append(f'- {FAILED_CELL}: {shown(message)}')
 
     return '\n## CI の共通のイメージの古いタグ\n\n' + '\n'.join(lines) + '\n'
@@ -265,8 +265,8 @@ def main():
     ci_image_failed = bool(ci_image_tag.get('error', False))
     if ci_image_failed:
         failed_sources.append('CI の共通のイメージのタグ')
-    ci_image_stale = ci_image_tag.get('stale', [])
-    ci_image_invalid = ci_image_tag.get('invalid', [])
+    ci_image_stale = [i for i in ci_image_tag.get('stale') or [] if i is not None]
+    ci_image_invalid = [i for i in ci_image_tag.get('invalid') or [] if i is not None]
 
     critical = audit.get('critical', 0)
     high = audit.get('high', 0)
@@ -334,7 +334,7 @@ def main():
     )
     result = result.replace(
         '{{CI_IMAGE_TAG_SECTION}}',
-        build_ci_image_tag_section(ci_image_stale, ci_image_invalid, ci_image_tag.get('errors', [])),
+        build_ci_image_tag_section(ci_image_stale, ci_image_invalid, ci_image_tag.get('errors') or []),
     )
     result = result.replace(
         '{{POLICY_LINE}}',
