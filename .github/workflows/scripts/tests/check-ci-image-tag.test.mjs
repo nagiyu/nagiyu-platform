@@ -122,7 +122,7 @@ test('式の中の ASCII でない英数字は、式の一部として読む', a
   assert.deepEqual(tagsOf(result), ['${{ matrix.\uff4b }}-v1->2']);
 });
 
-test('式の中の、半角の空白かタブの直後の # から後ろはコメントとして除き、残った閉じない ${{ は判定できない参照に積む', async () => {
+test('${{ のあとの、半角の空白かタブの直後の # から後ろはコメントとして除き、残った閉じない ${{ は判定できない参照に積む', async () => {
   const result = await run(
     [file('a.yml', `a: ${IMAGE}:\${{ a #b }}-v1`), file('b.yml', `b: ${IMAGE}:\${{ a\t#b }}-v1`)],
     ['base-v1', 'base-v2']
@@ -140,9 +140,9 @@ test('式の中の、半角の空白かタブの直後の # から後ろはコ�
 test('タグの一覧のうち、ASCII でない英数字を含むタグは除く', async () => {
   const result = await run(
     [file('a.yml', `${IMAGE}:\${{ matrix.k }}-v9`)],
-    // 種類が全角の英字のタグと、ASCII の外のラテン文字のタグを、どちらも除くことを見る。
+    // 種類が全角の英字か数字のタグと、ASCII の外のラテン文字のタグを、どれも除くことを見る。
     // 形の合うタグが 1 つも無いと一覧の失敗になるので、ASCII のタグを 1 つ置く。
-    ['base-v3', '\uff42\uff41\uff53\uff45-v9', 'caf\u00e9-v9']
+    ['base-v3', '\uff42\uff41\uff53\uff45-v9', 'base\uff11-v9', 'caf\u00e9-v9']
   );
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.stale, []);
@@ -150,14 +150,13 @@ test('タグの一覧のうち、ASCII でない英数字を含むタグは除�
     result.invalid.map((i) => i.reason),
     [INVALID_REASONS.VERSION_NOT_FOUND]
   );
-  // 版が全角の数字のタグは、数に直して読む作りなら v9 として当たるので、別に見る
-  const digit = await run(
-    [file('a.yml', `${IMAGE}:\${{ matrix.k }}-v9`)],
-    ['base-v3', 'base-v\uff19']
-  );
+  // 版が全角の数字のタグを除かず残す作りでは、種類があるので理由が「版が無い」になる。除けば種類が無い
+  const digit = await run([file('a.yml', `${IMAGE}:other-v1`)], ['base-v1', 'other-v\uff19']);
+  assert.deepEqual(digit.errors, []);
+  assert.deepEqual(digit.stale, []);
   assert.deepEqual(
     digit.invalid.map((i) => i.reason),
-    [INVALID_REASONS.VERSION_NOT_FOUND]
+    [INVALID_REASONS.KIND_NOT_FOUND]
   );
 });
 

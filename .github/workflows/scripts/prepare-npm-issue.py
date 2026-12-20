@@ -35,8 +35,8 @@ ERROR_MESSAGES = {
     'CI_IMAGE_TAG_NO_REASON': 'CI の共通のイメージのタグの検査が失敗を返しましたが、理由が出ていません。check-ci-image-tag.mjs の出力を確かめてください',
     'CI_IMAGE_TAG_NOT_OBJECT': 'CI の共通のイメージのタグの検査の出力がオブジェクトではありません。check-ci-image-tag.mjs の出力を確かめてください',
     'CI_IMAGE_TAG_ERROR_NOT_BOOL': 'CI の共通のイメージのタグの検査の出力の error が真偽値でも null でもありません。check-ci-image-tag.mjs の出力を確かめてください',
-    'CI_IMAGE_TAG_NOT_LIST': 'CI の共通のイメージのタグの検査の出力の {key} が配列ではありません。check-ci-image-tag.mjs の出力を確かめてください',
-    'CI_IMAGE_TAG_ITEM_TYPE_INVALID': 'CI の共通のイメージのタグの検査の出力の {key} の要素が{expected}ではありません。check-ci-image-tag.mjs の出力を確かめてください',
+    'CI_IMAGE_TAG_NOT_LIST': 'CI の共通のイメージのタグの検査の出力の {key} が配列でも null でもありません。check-ci-image-tag.mjs の出力を確かめてください',
+    'CI_IMAGE_TAG_ITEM_TYPE_INVALID': 'CI の共通のイメージのタグの検査の出力の {key} の要素が{expected}でも null でもありません。check-ci-image-tag.mjs の出力を確かめてください',
 }
 
 TEMPLATE_PATH = '.github/workflows/templates/weekly-npm-body.md'
@@ -73,6 +73,9 @@ def read_ci_image_tag(output: object) -> tuple:
     並びが `null` か欠けていれば空にし、`null` の要素は除く。それ以外の形の違いは、
     検査の誤りを崩れた本文で隠さず、ほかの検査の結果の起票も止めないよう、
     この検査の取得の失敗として扱う。形が違えば、出力のほかの部分も信じずに捨てる。
+    `error` は `null` か欠けていれば偽とし、空白だけの理由は除く。サマリーと節が食い違わないよう、
+    `error` が真か理由が 1 つでもあれば失敗とし、`error` が真で理由が 1 つも無いときは、
+    理由が出ていない旨を errors に入れて返す。
     """
     def shape_error(message_key: str, **values) -> tuple:
         message = ERROR_MESSAGES[message_key].format(**values)
@@ -103,9 +106,11 @@ def read_ci_image_tag(output: object) -> tuple:
             return shape_error('CI_IMAGE_TAG_ITEM_TYPE_INVALID', key=key, expected=expected)
         lists.append(kept)
     stale, invalid, errors = lists
+    errors = [m for m in errors if m.strip()]
     if error and not errors:
         errors = [ERROR_MESSAGES['CI_IMAGE_TAG_NO_REASON']]
-    return error, stale, invalid, errors
+        print(errors[0], file=sys.stderr)
+    return error or bool(errors), stale, invalid, errors
 
 
 def format_package_list(packages: list) -> str:
