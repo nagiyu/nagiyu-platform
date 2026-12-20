@@ -103,6 +103,12 @@ CI の共通のイメージ (`.github/ci-image/`、`ghcr.io/nagiyu/nagiyu-platfo
 
 Node や Playwright を上げるときは、nagiyu-platform が、イメージと `@nagiyu/toolchain` の新しい版を先に出す。各リポジトリは、`@nagiyu/toolchain` を上げる PR の中で、自分の指定 (版のファイル、Dockerfile、イメージのタグ、`@playwright/test`) を直す。
 
+### イメージの新しい版が出たら、`@nagiyu/toolchain` の更新を待たずにタグを替える
+
+イメージは、`@nagiyu/toolchain` の版を変えずに作り直されることがある (Node のパッチだけを上げる作り直しなど)。各リポジトリは、イメージの新しい版が出たら、`@nagiyu/toolchain` の更新を待たずに、workflow の `container:` のタグを新しい版に替える。
+
+タグを替える機会を `@nagiyu/toolchain` の更新に限ると、`@nagiyu/toolchain` の版が動かない間に作り直されたイメージが使われず、古いイメージのまま動き続けるためである。
+
 ### `@types/node` の主版は、Node のランタイムの主版に合わせる
 
 ランタイムより新しい `@types/node` を使うと、そのランタイムにない API の型が参照できてしまう。型チェックは通っても実行時に落ちる。

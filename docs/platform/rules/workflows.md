@@ -34,7 +34,7 @@ sources: []
 - `needs` に全ジョブを並べる。結果を渡すためではなく、全ジョブの終了を待つため。
 - `permissions` に `actions: read` を付ける。action が同じ試行のジョブ一覧を API で読むため。
 
-PR コメントで報告する verify に適用する。報告するのは `all-verify.yml` である。ほかの verify (`docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`workflow-paths-verify.yml`) は報告しない。
+PR コメントで報告する verify に適用する。報告するのは `all-verify.yml` である。ほかの verify (`docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`weekly-npm-check-verify.yml`、`workflow-paths-verify.yml`) は報告しない。
 
 ## トリガーと paths
 
@@ -55,7 +55,7 @@ on:
 | ワークフロー | 向き先 |
 |---|---|
 | `all-verify.yml` | `develop` (`integration/**` は対象外) |
-| `docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`workflow-paths-verify.yml` | `integration/**`、`develop` |
+| `docs-structure-verify.yml`、`docs-verify.yml`、`node-version-verify.yml`、`weekly-npm-check-verify.yml`、`workflow-paths-verify.yml` | `integration/**`、`develop` |
 | `ci-image-build.yml` | PR は `integration/**` と `develop`。`develop` への push と手動実行でも動く (イメージの公開のため) |
 
 
