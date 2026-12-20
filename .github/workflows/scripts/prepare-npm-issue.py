@@ -136,14 +136,23 @@ def build_toolchain_range_summary(count: int, failed: bool) -> str:
     return FAILED_CELL if failed else str(count)
 
 
+def shown(value) -> str:
+    """本文に出す値にする。値が無いときに `None` の文字を出さない。"""
+    return '' if value is None else str(value)
+
+
 def code_span(text: str) -> str:
     """Markdown のコード表記にする。
 
     中のバッククォートの並びで表記が閉じないよう、いちばん長い並びより 1 つ多い数で囲む。
-    中にバッククォートがあるときと、両端が空白のときは、前後に空白を 1 つずつ挟む。
-    CommonMark は、両端の空白を 1 つずつ取り除いて表示するので、挟んだ空白は見えず、
+    CommonMark は、中身が半角の空白だけでなければ、両端の半角の空白を 1 つずつ取り除いて表示する。
+    そのため、中にバッククォートがあるときと、両端が半角の空白のときに挟む空白は見えず、
     囲みと中身の先頭・末尾のバッククォートがつながることと、中身の両端の空白が消えることを防げる。
+    中身が半角の空白だけのときは取り除かれないので挟まない。空のときは、囲みがつながって
+    コード表記にならないので、空白を 1 つ入れる。
     """
+    if text.strip(' ') == '':
+        return f'` {text}`' if text == '' else f'`{text}`'
     longest = max((len(run) for run in re.findall('`+', text)), default=0)
     fence = '`' * (longest + 1)
     pad = ' ' if longest > 0 or (text.startswith(' ') and text.endswith(' ')) else ''
@@ -161,13 +170,13 @@ def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
     lines = []
     for item in stale:
         lines.append(
-            f"- {code_span(str(item.get('file') or ''))}: {code_span('ci:' + str(item.get('tag') or ''))}"
-            f" → v{item.get('latest')}"
+            f"- {code_span(shown(item.get('file')))}: {code_span('ci:' + shown(item.get('tag')))}"
+            f" → v{shown(item.get('latest'))}"
         )
     for item in invalid:
         lines.append(
-            f"- {code_span(str(item.get('file') or ''))}: {code_span('ci:' + str(item.get('text') or ''))}"
-            f" を判定できません（{item.get('reason')}）"
+            f"- {code_span(shown(item.get('file')))}: {code_span('ci:' + shown(item.get('text')))}"
+            f" を判定できません（{shown(item.get('reason'))}）"
         )
     for message in errors:
         lines.append(f'- {FAILED_CELL}: {message}')

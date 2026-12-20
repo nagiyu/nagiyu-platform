@@ -105,7 +105,7 @@ Node のメジャーや Playwright を上げるときは、nagiyu-platform が�
 
 ### イメージの新しい版が出たら、`@nagiyu/toolchain` の更新を待たずにタグを替える
 
-イメージは、`@nagiyu/toolchain` の版を変えずに作り直されることがある (Node のパッチだけを上げる作り直しなど)。各リポジトリは、新しい版のタグが公開されたら、`@nagiyu/toolchain` の更新を待たずに、workflow が指すイメージのタグを新しい版に替える。Node のメジャーや Playwright を上げたイメージは、上のとおり `@nagiyu/toolchain` を上げる PR の中で替える。
+イメージは、`@nagiyu/toolchain` の版を変えずに作り直されることがある (Node のパッチだけを上げる作り直しなど)。各リポジトリは、workflow が指す種類の新しい版のタグが公開されたら、`@nagiyu/toolchain` の更新を待たずに、workflow が指すイメージのタグを新しい版に替える。Node のメジャーや Playwright を上げたイメージは、上のとおり `@nagiyu/toolchain` を上げる PR の中で替える。
 
 タグを替える機会を `@nagiyu/toolchain` の更新に限ると、`@nagiyu/toolchain` の版が動かない間に作り直されたイメージが使われず、古いイメージのまま動き続けるためである。
 
