@@ -941,7 +941,7 @@ test('NBSP の直後の # は、コメントの始まりにしない', () => {
   );
 });
 
-test('U+2028・U+2029 では行を分けず、その直後の # もコメントの始まりにしない', () => {
+test('U+2028・U+2029 では行を分けない', () => {
   const content = [`a: x\u2028# ${IMAGE}:base-v1`, `b: x\u2029# ${IMAGE}:base-v2`].join('\n');
   assert.deepEqual(
     findReferences([file('a.yml', content)]).map((r) => r.version),

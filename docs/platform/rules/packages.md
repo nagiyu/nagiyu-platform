@@ -103,7 +103,7 @@ CI の共通のイメージ (`.github/ci-image/`、`ghcr.io/nagiyu/nagiyu-platfo
 
 Node のメジャーや Playwright を上げるときは、nagiyu-platform が、イメージと `@nagiyu/toolchain` の新しい版を先に出す。各リポジトリは、`@nagiyu/toolchain` を上げる PR の中で、自分の指定 (版のファイル、Dockerfile、イメージのタグ、`@playwright/test`) を直す。
 
-### イメージの新しい版が出たら、Node のメジャーと Playwright のほかは `@nagiyu/toolchain` の更新を待たずにタグを替える
+### イメージの新しい版が出たら、`@nagiyu/toolchain` の更新を待たずにタグを替える (Node のメジャーや Playwright を上げたイメージを除く)
 
 イメージは、`@nagiyu/toolchain` の版を変えずに作り直されることがある (Node のパッチだけを上げる作り直しなど)。各リポジトリは、workflow が指す種類 (`base` など。[CI 共通イメージのビルドと公開](../specs/ci/ci-image-build.md)) の新しい版のタグが公開されたら、`@nagiyu/toolchain` の更新を待たずに、workflow が指すイメージのタグを新しい版に替える。Node のメジャーや Playwright を上げたイメージは、上のとおり `@nagiyu/toolchain` を上げる PR の中で替える。
 
