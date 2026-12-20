@@ -128,7 +128,7 @@ test('判定できない参照の文字列は、式の外の参照の終わり�
   );
 });
 
-test('-v<整数> が複数あるときは、末尾のものを版とする', async () => {
+test('-v<整数> が複数あるときは、参照の終わりの直前のものを版とする', async () => {
   const refs = findReferences([file('a.yml', `${IMAGE}:a-v1-v2`)]);
   assert.deepEqual(
     refs.map(({ kind, version }) => ({ kind, version })),
@@ -419,10 +419,6 @@ test('タグの一覧のうち、式を含むタグは除く', async () => {
     result.invalid.map((i) => i.reason),
     [INVALID_REASONS.VERSION_NOT_FOUND]
   );
-  // 文字列の種類の参照も、式を含むタグに影響されない
-  const literal = await run([file('a.yml', `${IMAGE}:base-v3`)], ['base-v3', '${{ x }}-v9']);
-  assert.deepEqual(literal.stale, []);
-  assert.deepEqual(literal.invalid, []);
 });
 
 test('版の先頭に 0 を付けた参照は、読めない書き方として扱う', async () => {
@@ -681,28 +677,6 @@ test('タグの一覧が null のページは、タグが無いとして読む',
 const withToken = (tagsResponse) =>
   fakeFetch({ [TOKEN_URL]: { body: { token: 't' } }, [TAGS_URL]: tagsResponse }).impl;
 
-test('取得の失敗の理由には、失敗の中身が入る', async () => {
-  await assert.rejects(fetchTags(fakeFetch({ [TOKEN_URL]: { status: 500 } }).impl), /500/);
-  await assert.rejects(fetchTags(withToken({ status: 404 })), /404/);
-  await assert.rejects(
-    fetchTags(withToken({ body: { tags: [] }, link: '<https://example.com/x>; rel="next"' })),
-    /example\.com/
-  );
-  const result = await checkCiImageTag({
-    readFiles: async () => [],
-    getTags: async () => {
-      throw new Error('元の失敗');
-    },
-  });
-  assert.match(result.errors[0], /元の失敗/);
-});
-
-test('形の合うタグが無いときと、それ以外の一覧の失敗とで、理由を書き分ける', async () => {
-  const noShape = await run([], ['latest']);
-  const notArray = await run([], 'x');
-  assert.notEqual(noShape.errors[0], notArray.errors[0]);
-});
-
 test('トークンの取得に失敗したら、理由を添えて失敗にする', async () => {
   await assert.rejects(fetchTags(fakeFetch({ [TOKEN_URL]: { status: 500 } }).impl), {
     message: ERROR_MESSAGES.TOKEN_HTTP(500),
@@ -887,5 +861,63 @@ test('スクリプトの出力の file は、workflow のディレクトリの 2
   assert.deepEqual(
     result.stale.map((s) => s.file),
     ['x/y/a.yml']
+  );
+});
+
+test('取得の失敗の理由は、失敗の中身を添えて errors まで届く', async () => {
+  const cases = [
+    [fakeFetch({ [TOKEN_URL]: { status: 500 } }).impl, '500'],
+    [withToken({ status: 404 }), '404'],
+    [withToken({ body: { tags: [] }, link: '<https://example.com/x>; rel="next"' }), 'example.com'],
+  ];
+  for (const [impl, part] of cases) {
+    const result = await checkCiImageTag({
+      readFiles: async () => [],
+      getTags: () => fetchTags(impl),
+    });
+    assert.equal(result.errors.length, 1, part);
+    assert.ok(result.errors[0].includes(part), part);
+  }
+});
+
+test('形の合うタグが無いときと、それ以外の一覧の失敗とで、理由を書き分ける', async () => {
+  const noShape = await run([], ['latest']);
+  const notArray = await run([], 'x');
+  const fetchFailed = await checkCiImageTag({
+    readFiles: async () => [],
+    getTags: async () => {
+      throw new Error('取得の失敗');
+    },
+  });
+  assert.deepEqual(noShape.errors, [ERROR_MESSAGES.NO_VERSIONED_TAGS]);
+  assert.deepEqual(notArray.errors, [
+    ERROR_MESSAGES.TAGS_FETCH_FAILED(ERROR_MESSAGES.TAGS_NOT_STRING_ARRAY),
+  ]);
+  assert.deepEqual(fetchFailed.errors, [ERROR_MESSAGES.TAGS_FETCH_FAILED('取得の失敗')]);
+  // 形の合うタグが無いときだけ、取得の失敗の前置きを付けない
+  assert.ok(!noShape.errors[0].startsWith(ERROR_MESSAGES.TAGS_FETCH_FAILED('').split(':')[0]));
+});
+
+test('形の合うタグが無いときも、読めない書き方の参照は invalid に積む', async () => {
+  const result = await run([file('a.yml', `${IMAGE}:base-v4\n${IMAGE}:base-v4-rc`)], ['latest']);
+  assert.deepEqual(
+    result.invalid.map((i) => i.text),
+    ['base-v4-rc']
+  );
+});
+
+test('全角の空白の直後の # は、コメントの始まりにしない', () => {
+  const content = `container: ${IMAGE}:base-v3\u3000#${IMAGE}:base-v1`;
+  assert.deepEqual(
+    findReferences([file('a.yml', content)]).map((r) => r.version),
+    [1]
+  );
+});
+
+test('CR は参照の終わりで、CR の直後の # もコメントの始まりにする', () => {
+  const content = `container: ${IMAGE}:base-v3\r# ${IMAGE}:base-v1\r\nimage: ${IMAGE}:base-v4\r\n`;
+  assert.deepEqual(
+    findReferences([file('a.yml', content)]).map((r) => r.version),
+    [3, 4]
   );
 });

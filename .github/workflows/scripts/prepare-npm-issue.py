@@ -23,6 +23,7 @@ check-ci-image-tag.mjs）は「再実行で得られる
 import base64
 import json
 import os
+import re
 import sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -136,10 +137,14 @@ def build_toolchain_range_summary(count: int, failed: bool) -> str:
 
 
 def code_span(text: str) -> str:
-    """Markdown のコード表記にする。中のバッククォートで表記が崩れないよう、囲む数を増やす。"""
-    if '`' not in text:
-        return f'`{text}`'
-    return f'`` {text} ``'
+    """Markdown のコード表記にする。
+
+    中にあるバッククォートの並びで表記が閉じないよう、いちばん長い並びより 1 つ多い数で囲む。
+    """
+    longest = max((len(run) for run in re.findall('`+', text)), default=0)
+    fence = '`' * (longest + 1)
+    pad = ' ' if longest > 0 else ''
+    return f'{fence}{pad}{text}{pad}{fence}'
 
 
 def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
@@ -152,10 +157,14 @@ def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
 
     lines = []
     for item in stale:
-        lines.append(f"- `{item.get('file')}`: `ci:{item.get('tag')}` → v{item.get('latest')}")
+        lines.append(
+            f"- {code_span(str(item.get('file')))}: {code_span('ci:' + str(item.get('tag')))}"
+            f" → v{item.get('latest')}"
+        )
     for item in invalid:
         lines.append(
-            f"- `{item.get('file')}`: {code_span('ci:' + str(item.get('text')))} を判定できません（{item.get('reason')}）"
+            f"- {code_span(str(item.get('file')))}: {code_span('ci:' + str(item.get('text')))}"
+            f" を判定できません（{item.get('reason')}）"
         )
     for message in errors:
         lines.append(f'- {FAILED_CELL}: {message}')

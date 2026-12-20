@@ -47,8 +47,8 @@ const EXPRESSION = String.raw`\$\{\{(?:(?!\}\}).)*\}\}`;
 const VERSION = String.raw`(0|[1-9]\d*)`;
 // 参照の終わりになる文字。参照はフロー形式の並び (`,` `]`)、シェルの括弧 (`)` `}`)・
 // コマンド置換 (`` ` ``)・区切り (`;` `&` `|`)・リダイレクト (`<` `>`) の直前にも書かれるので、
-// それらの記号を参照に含めないよう、半角の空白とタブ、引用符に加えて、これらでも切る
-const REFERENCE_END = String.raw` \t'"\`,\])};&|<>`;
+// それらの記号を参照に含めないよう、半角の空白・タブ・CR、引用符に加えて、これらでも切る
+const REFERENCE_END = String.raw` \t\r'"\`,\])};&|<>`;
 // 版の直後は参照の終わりに限る。ほかの文字が続くもの (`base-v4-rc`、`base-v4.1`、
 // `base-v3${{ x }}` など) は、どのタグを指すかを版の数だけで決められないので、読める参照にしない
 const REFERENCE_PATTERN = new RegExp(
@@ -157,7 +157,7 @@ function versionsByKind(tags) {
  * どちらのコメントかを行から決められず、文法を追うと読み違いが増えるためである。
  */
 function stripComment(line) {
-  const match = line.match(/(^|[ \t])#/);
+  const match = line.match(/(^|[ \t\r])#/);
   return match ? line.slice(0, match.index) : line;
 }
 
