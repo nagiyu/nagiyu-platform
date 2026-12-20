@@ -32,7 +32,10 @@ ERROR_MESSAGES = {
     'DECODE_FAILED': 'Base64のデコードに失敗しました（{name}）: {error}',
     'JSON_PARSE_FAILED': 'JSONの解析に失敗しました（{name}）: {error}',
     'TEMPLATE_NOT_FOUND': 'テンプレートファイルが見つかりません: {path}',
-    'CI_IMAGE_TAG_INVALID_SHAPE': 'CI の共通のイメージのタグの検査の出力の形が合いません ({detail})。check-ci-image-tag.mjs の出力の形と、その変更を確かめてください',
+    'CI_IMAGE_TAG_NOT_OBJECT': 'CI の共通のイメージのタグの検査の出力がオブジェクトではありません。check-ci-image-tag.mjs の出力を確かめてください',
+    'CI_IMAGE_TAG_ERROR_NOT_BOOL': 'CI の共通のイメージのタグの検査の出力の error が真偽値ではありません。check-ci-image-tag.mjs の出力を確かめてください',
+    'CI_IMAGE_TAG_NOT_LIST': 'CI の共通のイメージのタグの検査の出力の {key} が配列ではありません。check-ci-image-tag.mjs の出力を確かめてください',
+    'CI_IMAGE_TAG_ITEM_TYPE': 'CI の共通のイメージのタグの検査の出力の {key} の要素の型が違います。check-ci-image-tag.mjs の出力を確かめてください',
 }
 
 TEMPLATE_PATH = '.github/workflows/templates/weekly-npm-body.md'
@@ -63,18 +66,23 @@ def decode_json_env(name: str, default: dict) -> dict:
         sys.exit(1)
 
 
-def read_ci_image_tag(output) -> tuple:
-    """CI の共通のイメージのタグの検査の出力から、失敗の有無と 3 つの並びを取り出す。
+def read_ci_image_tag(output: object) -> tuple:
+    """CI の共通のイメージのタグの検査の出力から、(失敗の有無, stale, invalid, errors) を取り出す。
 
     並びが `null` か欠けていれば空にし、`null` の要素は除く。それ以外の形の違いは、
     検査の誤りを崩れた本文で隠さず、ほかの検査の結果の起票も止めないよう、
-    この検査の取得の失敗として扱う。
+    この検査の取得の失敗として扱う。形が違えば、出力のほかの部分も信じずに捨てる。
     """
-    def shape_error(detail: str) -> tuple:
-        return True, [], [], [ERROR_MESSAGES['CI_IMAGE_TAG_INVALID_SHAPE'].format(detail=detail)]
+    def shape_error(message_key: str, **values) -> tuple:
+        message = ERROR_MESSAGES[message_key].format(**values)
+        print(message, file=sys.stderr)
+        return True, [], [], [message]
 
     if not isinstance(output, dict):
-        return shape_error('出力がオブジェクトでない')
+        return shape_error('CI_IMAGE_TAG_NOT_OBJECT')
+    error = output.get('error', False)
+    if not isinstance(error, bool):
+        return shape_error('CI_IMAGE_TAG_ERROR_NOT_BOOL')
     lists = []
     for key, item_type in (('stale', dict), ('invalid', dict), ('errors', str)):
         items = output.get(key)
@@ -82,12 +90,12 @@ def read_ci_image_tag(output) -> tuple:
             lists.append([])
             continue
         if not isinstance(items, list):
-            return shape_error(f'{key} が配列でない')
+            return shape_error('CI_IMAGE_TAG_NOT_LIST', key=key)
         kept = [i for i in items if i is not None]
         if not all(isinstance(i, item_type) for i in kept):
-            return shape_error(f'{key} の要素の型が違う')
+            return shape_error('CI_IMAGE_TAG_ITEM_TYPE', key=key)
         lists.append(kept)
-    return (bool(output.get('error', False)), *lists)
+    return (error, *lists)
 
 
 def format_package_list(packages: list) -> str:
