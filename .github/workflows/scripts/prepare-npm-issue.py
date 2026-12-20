@@ -32,10 +32,11 @@ ERROR_MESSAGES = {
     'DECODE_FAILED': 'Base64のデコードに失敗しました（{name}）: {error}',
     'JSON_PARSE_FAILED': 'JSONの解析に失敗しました（{name}）: {error}',
     'TEMPLATE_NOT_FOUND': 'テンプレートファイルが見つかりません: {path}',
+    'CI_IMAGE_TAG_NO_REASON': 'CI の共通のイメージのタグの検査が失敗を返しましたが、理由が出ていません。check-ci-image-tag.mjs の出力を確かめてください',
     'CI_IMAGE_TAG_NOT_OBJECT': 'CI の共通のイメージのタグの検査の出力がオブジェクトではありません。check-ci-image-tag.mjs の出力を確かめてください',
-    'CI_IMAGE_TAG_ERROR_NOT_BOOL': 'CI の共通のイメージのタグの検査の出力の error が真偽値ではありません。check-ci-image-tag.mjs の出力を確かめてください',
+    'CI_IMAGE_TAG_ERROR_NOT_BOOL': 'CI の共通のイメージのタグの検査の出力の error が真偽値でも null でもありません。check-ci-image-tag.mjs の出力を確かめてください',
     'CI_IMAGE_TAG_NOT_LIST': 'CI の共通のイメージのタグの検査の出力の {key} が配列ではありません。check-ci-image-tag.mjs の出力を確かめてください',
-    'CI_IMAGE_TAG_ITEM_TYPE': 'CI の共通のイメージのタグの検査の出力の {key} の要素の型が違います。check-ci-image-tag.mjs の出力を確かめてください',
+    'CI_IMAGE_TAG_ITEM_TYPE_INVALID': 'CI の共通のイメージのタグの検査の出力の {key} の要素が{expected}ではありません。check-ci-image-tag.mjs の出力を確かめてください',
 }
 
 TEMPLATE_PATH = '.github/workflows/templates/weekly-npm-body.md'
@@ -80,11 +81,17 @@ def read_ci_image_tag(output: object) -> tuple:
 
     if not isinstance(output, dict):
         return shape_error('CI_IMAGE_TAG_NOT_OBJECT')
-    error = output.get('error', False)
+    error = output.get('error')
+    if error is None:
+        error = False
     if not isinstance(error, bool):
         return shape_error('CI_IMAGE_TAG_ERROR_NOT_BOOL')
     lists = []
-    for key, item_type in (('stale', dict), ('invalid', dict), ('errors', str)):
+    for key, item_type, expected in (
+        ('stale', dict, 'オブジェクト'),
+        ('invalid', dict, 'オブジェクト'),
+        ('errors', str, '文字列'),
+    ):
         items = output.get(key)
         if items is None:
             lists.append([])
@@ -93,9 +100,12 @@ def read_ci_image_tag(output: object) -> tuple:
             return shape_error('CI_IMAGE_TAG_NOT_LIST', key=key)
         kept = [i for i in items if i is not None]
         if not all(isinstance(i, item_type) for i in kept):
-            return shape_error('CI_IMAGE_TAG_ITEM_TYPE', key=key)
+            return shape_error('CI_IMAGE_TAG_ITEM_TYPE_INVALID', key=key, expected=expected)
         lists.append(kept)
-    return (error, *lists)
+    stale, invalid, errors = lists
+    if error and not errors:
+        errors = [ERROR_MESSAGES['CI_IMAGE_TAG_NO_REASON']]
+    return error, stale, invalid, errors
 
 
 def format_package_list(packages: list) -> str:
