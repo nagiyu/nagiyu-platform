@@ -75,7 +75,7 @@ def read_ci_image_tag(output: object) -> tuple:
     この検査の取得の失敗として扱う。形が違えば、出力のほかの部分も信じずに捨てる。
     `error` は `null` か欠けていれば偽とし、空白だけの理由は除く。サマリーと節が食い違わないよう、
     `error` が真か理由が 1 つでもあれば失敗とし、`error` が真で理由が 1 つも無いときは、
-    理由が出ていない旨を errors に入れて返す。
+    理由が出ていない旨を `errors` に入れて返す。
     """
     def shape_error(message_key: str, **values) -> tuple:
         message = ERROR_MESSAGES[message_key].format(**values)
