@@ -210,7 +210,7 @@ def build_policy_line(
     if ci_image_invalid_count > 0:
         lines.append(
             '📌 CI の共通のイメージのタグに、判定できない参照があります。'
-            '節に書いた参照を、公開済みのタグを指す読める形に直してください。'
+            '節に書いた理由に沿って、参照を直すか、公開の結果を確かめてください。'
         )
     return '\n'.join(lines)
 

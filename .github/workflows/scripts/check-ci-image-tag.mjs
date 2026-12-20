@@ -43,23 +43,25 @@ export const MAX_TAG_PAGES = 100;
 
 // 式は最初の `}}` までを 1 つとする。2 つの式とその間を 1 つに読まないよう、`}}` をまたがない
 const EXPRESSION = String.raw`\$\{\{(?:(?!\}\}).)*\}\}`;
-// タグに続くと、別のタグの一部とみなす文字 (`base-v4-rc`、`base-v4@sha256:...`、`base-v4.1` など)
-const TAG_CONTINUATION = String.raw`[A-Za-z0-9_.@:/+-]`;
 // 版は先頭に 0 を付けない。公開されるタグの版は整数をそのまま書いたもので、`v03` は別のタグになるため
 const VERSION = String.raw`(0|[1-9]\d*)`;
+// 参照の終わりになる文字。フロー形式の並びやシェルの括弧の中に書かれた参照で、
+// 閉じる記号まで参照に含めないよう、空白・引用符に加えて `,` `]` `)` `}` でも切る
+const REFERENCE_END = String.raw`\s'",\])}`;
+// 版の直後は参照の終わりに限る。ほかの文字が続くもの (`base-v4-rc`、`base-v4.1`、
+// `base-v3${{ x }}` など) は別のタグを指しているので、読める参照にしない
 const REFERENCE_PATTERN = new RegExp(
-  String.raw`((?:${EXPRESSION}|[A-Za-z0-9_.-])*?)-v${VERSION}(?!${TAG_CONTINUATION})`,
+  String.raw`((?:${EXPRESSION}|[A-Za-z0-9_.-])*?)-v${VERSION}(?=$|[${REFERENCE_END}])`,
   'y'
 );
-// 判定できない参照を本文に出すときの切り出し。フロー形式の並びやシェルの括弧の中に書かれた参照で、
-// 閉じる記号まで参照の文字列に含めないよう、`,` `]` `)` `}` でも切る
-const REFERENCE_TEXT_PATTERN = new RegExp(String.raw`(?:${EXPRESSION}|[^\s'",\])}])*`, 'y');
+// 判定できない参照を本文に出すときの切り出し。式の中の空白や `}` では切らない
+const REFERENCE_TEXT_PATTERN = new RegExp(String.raw`(?:${EXPRESSION}|[^${REFERENCE_END}])*`, 'y');
 const EXPRESSION_PATTERN = new RegExp(EXPRESSION, 'g');
 const PUBLISHED_TAG_PATTERN = new RegExp(String.raw`^([A-Za-z0-9_.-]+?)-v${VERSION}$`);
 const RETRY_HINT =
   'この Issue を閉じてから週次のワークフローを再実行するか、次の週の実行を待ってください。続くときは GHCR の状態を確かめてください';
 
-export const ERROR_MESSAGES = Object.freeze({
+export const ERROR_MESSAGES = {
   TAGS_FETCH_FAILED: (reason) =>
     `CI の共通のイメージのタグの一覧を取得できません (${RETRY_HINT}): ${reason}`,
   NO_VERSIONED_TAGS:
@@ -73,17 +75,15 @@ export const ERROR_MESSAGES = Object.freeze({
   TAGS_HTTP: (status) => `タグの一覧の取得が HTTP ${status} で失敗しました`,
   FOREIGN_NEXT_PAGE: (url) => `次のページの URL が GHCR の外を指しています: ${url}`,
   TOO_MANY_PAGES: `タグの一覧が ${MAX_TAG_PAGES} ページを超えました`,
-});
+};
 
-export const INVALID_REASONS = Object.freeze({
+export const INVALID_REASONS = {
   UNREADABLE: '参照の書き方を読めません。<種類>-v<整数> の形で書いてください',
-  KIND_NOT_FOUND:
-    '指す種類のタグが、公開済みのタグの一覧にありません。公開済みのタグを指すように直してください',
-  VERSION_NOT_FOUND:
-    '指す版のタグが、公開済みのタグの一覧にありません。公開済みのタグを指すように直してください',
-  PARTIALLY_PUBLISHED:
-    '指しうる種類の一部にしか、新しい版が出ていません。公開の結果を確かめるか、種類の書き方を絞ってください',
-});
+  KIND_NOT_FOUND: '指す種類のタグが、公開済みのタグの一覧にありません',
+  VERSION_NOT_FOUND: '指す版のタグが、公開済みのタグの一覧にありません',
+  NO_COMMON_NEWER:
+    '指しうる種類のすべてにそろって出ている、より新しい版がありません。公開の結果を確かめるか、種類の書き方を絞ってください',
+};
 
 /** UTF-16 のコード単位の順で比べる。 */
 function compareStrings(a, b) {
@@ -113,6 +113,14 @@ function uniqueSorted(items, secondKey) {
   );
 }
 
+/** 形の合うタグが 1 つも無いこと。公開の結果を確かめるという、取得の失敗と別の対処になる。 */
+class NoVersionedTagsError extends Error {
+  constructor() {
+    super(ERROR_MESSAGES.NO_VERSIONED_TAGS);
+    this.name = 'NoVersionedTagsError';
+  }
+}
+
 /**
  * タグの一覧を、種類ごとの公開済みの版の集合にまとめる。`<種類>-v<整数>` の形でないタグは無視する。
  * @param {unknown} tags
@@ -135,7 +143,7 @@ function versionsByKind(tags) {
     kinds.get(match[1]).add(Number(match[2]));
   }
   if (kinds.size === 0) {
-    throw new Error(ERROR_MESSAGES.NO_VERSIONED_TAGS);
+    throw new NoVersionedTagsError();
   }
   return kinds;
 }
@@ -216,7 +224,7 @@ export function findReferences(files) {
  * 参照ごとに最新の版と比べ、古いものと判定できないものを集める。
  * 式を含む種類は、どの種類を指すかが分からないので、式の外の文字列が合い、参照の版のタグを持つ
  * 種類に絞り、それらすべてに出ている最大の版を最新とする。出ていないタグへ替えるよう知らせないため。
- * 最新の版が参照の版と同じで、一部の種類にだけもっと新しい版があるときは、公開の遅れか
+ * 最新の版が参照の版と同じで、比べる種類のどれかにもっと新しい版があるときは、公開の遅れか
  * 作るのをやめた種類かを見分けられないので、判定できない参照として出す。
  * @param {ReturnType<typeof scanReferences>['matched']} references
  * @param {Map<string, Set<number>>} versions
@@ -255,7 +263,7 @@ function evaluateReferences(references, versions) {
     if (ref.version < latest) {
       stale.push({ file: ref.file, tag: ref.tag, version: ref.version, latest });
     } else if (candidates.some((set) => Math.max(...set) > ref.version)) {
-      invalid.push({ file: ref.file, text: ref.tag, reason: INVALID_REASONS.PARTIALLY_PUBLISHED });
+      invalid.push({ file: ref.file, text: ref.tag, reason: INVALID_REASONS.NO_COMMON_NEWER });
     }
   }
   return { stale, invalid };
@@ -285,9 +293,8 @@ export async function checkCiImageTag({ readFiles, getTags }) {
     try {
       versions = versionsByKind(tagsResult.value);
     } catch (error) {
-      // 形の合うタグが無いことは、公開の結果を確かめるという別の対処になるので包まない
       errors.push(
-        error.message === ERROR_MESSAGES.NO_VERSIONED_TAGS
+        error instanceof NoVersionedTagsError
           ? error.message
           : ERROR_MESSAGES.TAGS_FETCH_FAILED(error.message)
       );

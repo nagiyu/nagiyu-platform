@@ -45,7 +45,7 @@ test('文字列の種類と式の種類の参照を集める', () => {
   assert.ok(refs.every((r) => r.file === '.github/workflows/a.yml'));
 });
 
-test('フローの並びやシェルの括弧の中の参照も読む', async () => {
+test('フローの並びやシェルの括弧の中の参照も読む', () => {
   const content = [
     `image: [${IMAGE}:base-v1, ${IMAGE}:base-v2]`,
     `run: x=$(echo ${IMAGE}:base-v3)`,
@@ -54,6 +54,21 @@ test('フローの並びやシェルの括弧の中の参照も読む', async ()
   assert.deepEqual(
     findReferences([file('a.yml', content)]).map((r) => r.version),
     [1, 2, 3, 4]
+  );
+});
+
+test('判定できない参照の文字列は、空白・引用符・, ] ) } で切る', async () => {
+  const content = [
+    `a: [${IMAGE}:x-rc, y]`,
+    `b: $(echo ${IMAGE}:x-rc2)`,
+    `c: \${X:-${IMAGE}:x-rc3}`,
+    `d: [${IMAGE}:x-rc4]`,
+    `e: '${IMAGE}:x-rc5' f`,
+  ].join('\n');
+  const result = await run([file('a.yml', content)], ['base-v1']);
+  assert.deepEqual(
+    result.invalid.map((i) => i.text),
+    ['x-rc', 'x-rc2', 'x-rc3', 'x-rc4', 'x-rc5']
   );
 });
 
@@ -125,6 +140,7 @@ test('一部の種類だけが新しい版に出ているとき、ほかの種�
   const files = [file('a.yml', `container: ${IMAGE}:base-v4\ncontainer: ${IMAGE}:e2e-v4`)];
   const result = await run(files, ['base-v4', 'base-v5', 'e2e-v4']);
   assert.deepEqual(tagsOf(result), ['base-v4->5']);
+  assert.deepEqual(result.invalid, []);
 });
 
 test('式の種類は、絞った種類すべてに出ている最大の版と比べる', async () => {
@@ -143,9 +159,19 @@ test('式の種類は、一部の種類にしか出ていない版を知らせ�
     {
       file: '.github/workflows/a.yml',
       text: '${{ matrix.kind }}-v4',
-      reason: INVALID_REASONS.PARTIALLY_PUBLISHED,
+      reason: INVALID_REASONS.NO_COMMON_NEWER,
     },
   ]);
+});
+
+test('式の種類は、どの種類にも新しい版があっても、そろって出ている版が無ければ判定できない参照として出す', async () => {
+  const files = [file('a.yml', `image: ${IMAGE}:\${{ matrix.k }}-v1`)];
+  const result = await run(files, ['a-v1', 'a-v2', 'b-v1', 'b-v3']);
+  assert.deepEqual(result.stale, []);
+  assert.deepEqual(
+    result.invalid.map((i) => i.reason),
+    [INVALID_REASONS.NO_COMMON_NEWER]
+  );
 });
 
 test('式の種類は、すべての種類に出ている版のうち最大のものを知らせる', async () => {
@@ -195,13 +221,26 @@ test('2 つの式とその間を、1 つの式として読まない', async () =
   );
 });
 
-test('版の直後に . と文字が続く参照は、読めない書き方として扱う', async () => {
-  const result = await run([file('a.yml', `${IMAGE}:base-v4.1`)], ['base-v4', 'base-v5']);
+test('版の直後に参照の終わりでない文字が続く参照は、読めない書き方として扱う', async () => {
+  const texts = [
+    'base-v4.1',
+    'base-v4.',
+    'base-v4:x',
+    'base-v4+1',
+    'base-v4a',
+    'base-v4_x',
+    'base-v4/x',
+    'base-v3${{ x }}',
+    'base-v3#x',
+  ];
+  const content = texts.map((t) => `run: echo ${IMAGE}:${t}`).join('\n');
+  const result = await run([file('a.yml', content)], ['base-v3', 'base-v4', 'base-v5']);
   assert.deepEqual(result.stale, []);
   assert.deepEqual(
-    result.invalid.map((i) => `${i.text}|${i.reason}`),
-    [`base-v4.1|${INVALID_REASONS.UNREADABLE}`]
+    result.invalid.map((i) => i.text),
+    [...texts].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
   );
+  assert.ok(result.invalid.every((i) => i.reason === INVALID_REASONS.UNREADABLE));
 });
 
 test('stale と invalid は、同じものを 1 つにまとめ、ファイル、タグの順にコード単位の順で並べる', async () => {
@@ -298,6 +337,17 @@ test('タグの一覧のうち、種類と版の形に合わないタグは除�
   assert.deepEqual(tagsOf(result), ['base-v3->4']);
 });
 
+test('版が 0 の参照とタグも読む', async () => {
+  const result = await run([file('a.yml', `${IMAGE}:base-v0`)], ['base-v0', 'base-v1']);
+  assert.deepEqual(tagsOf(result), ['base-v0->1']);
+});
+
+test('タグの一覧のうち、式を含むタグは除く', async () => {
+  const result = await run([file('a.yml', `${IMAGE}:base-v3`)], ['base-v3', '${{ x }}-v9']);
+  assert.deepEqual(result.stale, []);
+  assert.deepEqual(result.invalid, []);
+});
+
 test('版の先頭に 0 を付けた参照は、読めない書き方として扱う', async () => {
   const result = await run([file('a.yml', `${IMAGE}:base-v03`)], ['base-v3', 'base-v5']);
   assert.deepEqual(result.stale, []);
@@ -356,6 +406,11 @@ test('式の種類の参照で、式の外の文字列に合う種類が無け�
     result.invalid.map((i) => i.reason),
     [INVALID_REASONS.KIND_NOT_FOUND]
   );
+});
+
+test('判定できない参照の理由は、場面ごとに違う', () => {
+  assert.equal(new Set(Object.values(INVALID_REASONS)).size, Object.keys(INVALID_REASONS).length);
+  assert.ok(Object.values(INVALID_REASONS).every((r) => typeof r === 'string' && r.length > 0));
 });
 
 test('判定できない参照には、理由が付く', async () => {
@@ -549,6 +604,13 @@ test('タグの一覧が null のページは、タグが無いとして読む',
 const withToken = (tagsResponse) =>
   fakeFetch({ [TOKEN_URL]: { body: { token: 't' } }, [TAGS_URL]: tagsResponse }).impl;
 
+test('取得の失敗の理由には、HTTP の状態や URL が入る', () => {
+  assert.match(ERROR_MESSAGES.TOKEN_HTTP(500), /500/);
+  assert.match(ERROR_MESSAGES.TAGS_HTTP(404), /404/);
+  assert.match(ERROR_MESSAGES.FOREIGN_NEXT_PAGE('https://example.com/x'), /example\.com/);
+  assert.match(ERROR_MESSAGES.TAGS_FETCH_FAILED('理由'), /理由/);
+});
+
 test('トークンの取得に失敗したら、理由を添えて失敗にする', async () => {
   await assert.rejects(fetchTags(fakeFetch({ [TOKEN_URL]: { status: 500 } }).impl), {
     message: ERROR_MESSAGES.TOKEN_HTTP(500),
@@ -584,14 +646,25 @@ test('一覧の tags が配列でなければ、理由を添えて失敗にす�
 });
 
 test('Link が GHCR の外を指すときは、そこへトークンを送らずに失敗にする', async () => {
-  const { impl, calls } = fakeFetch({
-    [TOKEN_URL]: { body: { token: 't' } },
-    [TAGS_URL]: { body: { tags: ['base-v1'] }, link: '<https://example.com/x>; rel="next"' },
-  });
-  await assert.rejects(fetchTags(impl), {
-    message: ERROR_MESSAGES.FOREIGN_NEXT_PAGE('https://example.com/x'),
-  });
-  assert.ok(calls.every((c) => c.url.startsWith('https://ghcr.io/')));
+  for (const url of [
+    'https://example.com/x',
+    'https://ghcr.io.example.com/x',
+    'http://ghcr.io/x',
+    'https://ghcr.io:8443/x',
+    'https://ghcr.io@example.com/x',
+  ]) {
+    const { impl, calls } = fakeFetch({
+      [TOKEN_URL]: { body: { token: 't' } },
+      [TAGS_URL]: { body: { tags: ['base-v1'] }, link: `<${url}>; rel="next"` },
+    });
+    await assert.rejects(fetchTags(impl), {
+      message: ERROR_MESSAGES.FOREIGN_NEXT_PAGE(new URL(url).toString()),
+    });
+    assert.deepEqual(
+      calls.map((c) => c.url),
+      [TOKEN_URL, TAGS_URL]
+    );
+  }
 });
 
 test('ページが 100 を超えたら、101 ページ目を取りに行く前に失敗にする', async () => {
@@ -605,7 +678,7 @@ test('ページが 100 を超えたら、101 ページ目を取りに行く前�
 });
 
 test('ちょうど 100 ページで終わる一覧は、すべて読む', async () => {
-  const { impl } = fakeFetch((url) => {
+  const { impl, calls } = fakeFetch((url) => {
     if (url === TOKEN_URL) {
       return { body: { token: 't' } };
     }
@@ -619,7 +692,11 @@ test('ちょうど 100 ページで終わる一覧は、すべて読む', async 
     };
   });
   const tags = await fetchTags(impl);
-  assert.equal(tags.length, 100);
+  assert.deepEqual(
+    tags,
+    Array.from({ length: 100 }, (_, i) => `base-v${i + 1}`)
+  );
+  assert.equal(calls.length, 1 + 100);
 });
 
 const tempDirs = [];
@@ -638,6 +715,7 @@ test('スクリプトは exit 0 で 1 行の JSON を出し、直下の *.yml �
   tempDirs.push(dir);
   const workflows = join(dir, '.github', 'workflows');
   mkdirSync(join(workflows, 'scripts'), { recursive: true });
+  mkdirSync(join(workflows, 'g.yml'));
   writeFileSync(join(workflows, 'a.yml'), `container: ${IMAGE}:base-v4\n`);
   writeFileSync(join(workflows, 'b.yaml'), `container: ${IMAGE}:base-v3\n`);
   writeFileSync(join(workflows, 'c.md'), `${IMAGE}:base-v1\n`);
