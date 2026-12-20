@@ -33,6 +33,7 @@ ERROR_MESSAGES = {
     'JSON_PARSE_FAILED': 'JSONの解析に失敗しました（{name}）: {error}',
     'TEMPLATE_NOT_FOUND': 'テンプレートファイルが見つかりません: {path}',
     'CI_IMAGE_TAG_NO_REASON': 'CI の共通のイメージのタグの検査が失敗を返しましたが、理由が出ていません。check-ci-image-tag.mjs の出力を確かめてください',
+    'CI_IMAGE_TAG_EMPTY': 'CI の共通のイメージのタグの検査の出力がありません。check-ci-image-tag.mjs の実行のログを確かめてください',
     'CI_IMAGE_TAG_NOT_OBJECT': 'CI の共通のイメージのタグの検査の出力がオブジェクトではありません。check-ci-image-tag.mjs の出力を確かめてください',
     'CI_IMAGE_TAG_ERROR_NOT_BOOL': 'CI の共通のイメージのタグの検査の出力の error が真偽値でも null でもありません。check-ci-image-tag.mjs の出力を確かめてください',
     'CI_IMAGE_TAG_NOT_LIST': 'CI の共通のイメージのタグの検査の出力の {key} が配列でも null でもありません。check-ci-image-tag.mjs の出力を確かめてください',
@@ -41,11 +42,14 @@ ERROR_MESSAGES = {
 
 TEMPLATE_PATH = '.github/workflows/templates/weekly-npm-body.md'
 
+# 検査の出力が無いことを、空のオブジェクトと区別するための印
+NO_OUTPUT = object()
+
 # チェックの実行自体に失敗した項目の件数セルに入れる表記
 FAILED_CELL = '取得失敗'
 
 
-def decode_json_env(name: str, default: dict) -> dict:
+def decode_json_env(name: str, default):
     """環境変数からBase64エンコードされたJSONを取得してデコードする。"""
     encoded = os.environ.get(name, '')
     if not encoded:
@@ -68,7 +72,7 @@ def decode_json_env(name: str, default: dict) -> dict:
 
 
 def read_ci_image_tag(output: object) -> tuple:
-    """CI の共通のイメージのタグの検査の出力から、(失敗の有無, stale, invalid, errors) を取り出す。
+    """CI の共通のイメージのタグの検査の出力から、(失敗の有無, `stale`, `invalid`, `errors`) を取り出す。
 
     並びが `null` か欠けていれば空にし、`null` の要素は除く。それ以外の形の違いは、
     検査の誤りを崩れた本文で隠さず、ほかの検査の結果の起票も止めないよう、
@@ -82,6 +86,8 @@ def read_ci_image_tag(output: object) -> tuple:
         print(message, file=sys.stderr)
         return True, [], [], [message]
 
+    if output is NO_OUTPUT:
+        return shape_error('CI_IMAGE_TAG_EMPTY')
     if not isinstance(output, dict):
         return shape_error('CI_IMAGE_TAG_NOT_OBJECT')
     error = output.get('error')
@@ -214,9 +220,9 @@ def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
     """CI の共通のイメージの古いタグの節を組み立てる。
 
     該当も判定できない参照も失敗も無ければセクションごと省略する。
-    stale・invalid・errors の `None` の要素は、呼び出し側で除いてから渡す。サマリーの件数は、
-    stale と invalid から `None` を除いた並びで数えるので、節も同じ並びで組み立てて食い違わないようにする。
-    errors も、本文に空の失敗の行を出さないよう、同じく除く。
+    `stale`・`invalid`・`errors` の `None` の要素は、呼び出し側で除いてから渡す。サマリーの件数は、
+    `stale` と `invalid` から `None` を除いた並びで数えるので、節も同じ並びで組み立てて食い違わないようにする。
+    `errors` も、本文に空の失敗の行を出さないよう、同じく除く。
     """
     if not stale and not invalid and not errors:
         return ''
@@ -316,7 +322,7 @@ def main():
         failed_sources.append('@nagiyu/toolchain の範囲')
     toolchain_out_of_range = toolchain_range.get('outOfRange', [])
     ci_image_failed, ci_image_stale, ci_image_invalid, ci_image_errors = read_ci_image_tag(
-        decode_json_env('CI_IMAGE_TAG', {})
+        decode_json_env('CI_IMAGE_TAG', NO_OUTPUT)
     )
     if ci_image_failed:
         failed_sources.append('CI の共通のイメージのタグ')

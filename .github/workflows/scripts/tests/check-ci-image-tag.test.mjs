@@ -140,8 +140,8 @@ test('式の途中の、半角の空白かタブの直後の # から後ろも�
 test('タグの一覧のうち、ASCII でない英数字を含むタグは除く', async () => {
   const result = await run(
     [file('a.yml', `${IMAGE}:\${{ matrix.k }}-v9`)],
-    // 種類が全角の英字か数字のタグと、ASCII の外のラテン文字のタグを、どれも除くことを見る。
-    // 形の合うタグが 1 つも無いと一覧の失敗になるので、ASCII のタグを 1 つ置く。
+    // 種類が全角の英字か数字のタグと、ASCII の外のラテン文字のタグを、どれも除くことを見る
+    // 形の合うタグが 1 つも無いと一覧の失敗になるので、ASCII のタグを 1 つ置く
     ['base-v3', '\uff42\uff41\uff53\uff45-v9', 'base\uff11-v9', 'caf\u00e9-v9']
   );
   assert.deepEqual(result.errors, []);
@@ -150,7 +150,7 @@ test('タグの一覧のうち、ASCII でない英数字を含むタグは除�
     result.invalid.map((i) => i.reason),
     [INVALID_REASONS.VERSION_NOT_FOUND]
   );
-  // 版が全角の数字のタグを除かず残す作りでは、種類があるので理由が「版が無い」になる。除けば種類が無い。
+  // 版が全角の数字のタグを除かず残す作りでは、種類があるので理由が「版が無い」になる。除けば種類が無い
   const digit = await run([file('a.yml', `${IMAGE}:other-v1`)], ['base-v1', 'other-v\uff19']);
   assert.deepEqual(digit.errors, []);
   assert.deepEqual(digit.stale, []);
