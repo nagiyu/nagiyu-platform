@@ -32,7 +32,7 @@ ERROR_MESSAGES = {
     'DECODE_FAILED': 'Base64のデコードに失敗しました（{name}）: {error}',
     'JSON_PARSE_FAILED': 'JSONの解析に失敗しました（{name}）: {error}',
     'TEMPLATE_NOT_FOUND': 'テンプレートファイルが見つかりません: {path}',
-    'CI_IMAGE_TAG_SHAPE': 'CI の共通のイメージのタグの検査の出力の形が合いません: {detail}',
+    'CI_IMAGE_TAG_INVALID_SHAPE': 'CI の共通のイメージのタグの検査の出力の形が合いません ({detail})。check-ci-image-tag.mjs の出力の形と、その変更を確かめてください',
 }
 
 TEMPLATE_PATH = '.github/workflows/templates/weekly-npm-body.md'
@@ -63,23 +63,31 @@ def decode_json_env(name: str, default: dict) -> dict:
         sys.exit(1)
 
 
-def read_ci_image_tag_list(output: dict, key: str, item_type: type) -> list:
-    """CI の共通のイメージのタグの検査の出力から、並びを取り出す。
+def read_ci_image_tag(output) -> tuple:
+    """CI の共通のイメージのタグの検査の出力から、失敗の有無と 3 つの並びを取り出す。
 
     並びが `null` か欠けていれば空にし、`null` の要素は除く。それ以外の形の違いは、
-    検査の誤りを崩れた本文で隠さないよう、run を失敗させる。
+    検査の誤りを崩れた本文で隠さず、ほかの検査の結果の起票も止めないよう、
+    この検査の取得の失敗として扱う。
     """
-    items = output.get(key)
-    if items is None:
-        return []
-    if not isinstance(items, list):
-        print(ERROR_MESSAGES['CI_IMAGE_TAG_SHAPE'].format(detail=key), file=sys.stderr)
-        sys.exit(1)
-    kept = [i for i in items if i is not None]
-    if not all(isinstance(i, item_type) for i in kept):
-        print(ERROR_MESSAGES['CI_IMAGE_TAG_SHAPE'].format(detail=key), file=sys.stderr)
-        sys.exit(1)
-    return kept
+    def shape_error(detail: str) -> tuple:
+        return True, [], [], [ERROR_MESSAGES['CI_IMAGE_TAG_INVALID_SHAPE'].format(detail=detail)]
+
+    if not isinstance(output, dict):
+        return shape_error('出力がオブジェクトでない')
+    lists = []
+    for key, item_type in (('stale', dict), ('invalid', dict), ('errors', str)):
+        items = output.get(key)
+        if items is None:
+            lists.append([])
+            continue
+        if not isinstance(items, list):
+            return shape_error(f'{key} が配列でない')
+        kept = [i for i in items if i is not None]
+        if not all(isinstance(i, item_type) for i in kept):
+            return shape_error(f'{key} の要素の型が違う')
+        lists.append(kept)
+    return (bool(output.get('error', False)), *lists)
 
 
 def format_package_list(packages: list) -> str:
@@ -183,8 +191,8 @@ def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
     """CI の共通のイメージの古いタグの節を組み立てる。
 
     該当も判定できない参照も失敗も無ければセクションごと省略する。
-    stale・invalid・errors の `None` の要素は、呼び出し側で除いてから渡す。stale と invalid は、
-    サマリーの件数を除いたあとの並びで数えるので、節も同じ並びで組み立てて食い違わないようにする。
+    stale・invalid・errors の `None` の要素は、呼び出し側で除いてから渡す。サマリーの件数は、
+    stale と invalid から `None` を除いた並びで数えるので、節も同じ並びで組み立てて食い違わないようにする。
     errors も、本文に空の失敗の行を出さないよう、同じく除く。
     """
     if not stale and not invalid and not errors:
@@ -284,16 +292,11 @@ def main():
     if toolchain_range_failed:
         failed_sources.append('@nagiyu/toolchain の範囲')
     toolchain_out_of_range = toolchain_range.get('outOfRange', [])
-    ci_image_tag = decode_json_env('CI_IMAGE_TAG', {})
-    if not isinstance(ci_image_tag, dict):
-        print(ERROR_MESSAGES['CI_IMAGE_TAG_SHAPE'].format(detail='全体'), file=sys.stderr)
-        sys.exit(1)
-    ci_image_failed = bool(ci_image_tag.get('error', False))
+    ci_image_failed, ci_image_stale, ci_image_invalid, ci_image_errors = read_ci_image_tag(
+        decode_json_env('CI_IMAGE_TAG', {})
+    )
     if ci_image_failed:
         failed_sources.append('CI の共通のイメージのタグ')
-    ci_image_stale = read_ci_image_tag_list(ci_image_tag, 'stale', dict)
-    ci_image_invalid = read_ci_image_tag_list(ci_image_tag, 'invalid', dict)
-    ci_image_errors = read_ci_image_tag_list(ci_image_tag, 'errors', str)
 
     critical = audit.get('critical', 0)
     high = audit.get('high', 0)

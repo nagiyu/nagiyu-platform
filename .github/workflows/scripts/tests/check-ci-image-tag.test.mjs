@@ -103,19 +103,41 @@ test('ASCII でない英数字は、種類としても版としても読まな�
     `d: ${IMAGE}:caf\u00e9-v1`,
     `e: ${IMAGE}:base-v\uff11`,
   ].join('\n');
+  // ASCII に寄せて読む作り (NFKC など) なら一覧のタグに当たるよう、寄せた先のタグを一覧に置く
   const result = await run([file('a.yml', content)], ['base-v1', 'base1-v1', 'cafe-v1']);
   assert.deepEqual(result.stale, []);
   assert.deepEqual(
-    result.invalid.map((i) => i.reason),
-    Array(5).fill(INVALID_REASONS.UNREADABLE)
+    result.invalid.map((i) => `${i.text}|${i.reason}`).sort(),
+    ['\uff42\uff41\uff53\uff45-v1', 'base\uff11-v1', 'ba\uff53e-v1', 'caf\u00e9-v1', 'base-v\uff11']
+      .map((text) => `${text}|${INVALID_REASONS.UNREADABLE}`)
+      .sort()
+  );
+});
+
+test('式の中の ASCII でない英数字は、式の一部として読む', async () => {
+  const result = await run(
+    [file('a.yml', `a: ${IMAGE}:\${{ matrix.\uff4b }}-v1`)],
+    ['base-v1', 'base-v2']
+  );
+  assert.deepEqual(tagsOf(result), ['${{ matrix.\uff4b }}-v1->2']);
+});
+
+test('式の中の、半角の空白の直後の # から後ろはコメントとして除き、閉じない ${{ は式として扱わない', async () => {
+  const result = await run([file('a.yml', `a: ${IMAGE}:\${{ a #b }}-v1`)], ['base-v1', 'base-v2']);
+  assert.deepEqual(result.stale, []);
+  assert.deepEqual(
+    result.invalid.map((i) => `${i.text}|${i.reason}`),
+    [`\${{|${INVALID_REASONS.UNREADABLE}`]
   );
 });
 
 test('タグの一覧のうち、ASCII でない英数字を含むタグは除く', async () => {
   const result = await run(
     [file('a.yml', `${IMAGE}:\${{ matrix.k }}-v9`)],
-    ['base-v3', '\uff42\uff41\uff53\uff45-v9']
+    // 形の合うタグが 1 つも無いと一覧の失敗になるので、ASCII のタグを 1 つ置く
+    ['base-v3', '\uff42\uff41\uff53\uff45-v9', 'base-v\uff19', 'caf\u00e9-v9']
   );
+  assert.deepEqual(result.errors, []);
   assert.deepEqual(result.stale, []);
   assert.deepEqual(
     result.invalid.map((i) => i.reason),
