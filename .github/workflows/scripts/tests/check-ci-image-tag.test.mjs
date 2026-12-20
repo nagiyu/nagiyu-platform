@@ -95,6 +95,15 @@ test('U+2028・U+2029 は参照の終わりにしない', async () => {
   );
 });
 
+test('ASCII でない英数字は、種類として読まない', async () => {
+  const result = await run([file('a.yml', `a: ${IMAGE}:\uff42\uff41\uff53\uff45-v1`)], ['base-v1']);
+  assert.deepEqual(result.stale, []);
+  assert.deepEqual(
+    result.invalid.map((i) => `${i.text}|${i.reason}`),
+    [`\uff42\uff41\uff53\uff45-v1|${INVALID_REASONS.UNREADABLE}`]
+  );
+});
+
 test('全角の空白は参照の終わりにしない', async () => {
   const result = await run([file('a.yml', `a: ${IMAGE}:base-v3\u3000x`)], ['base-v3', 'base-v4']);
   assert.deepEqual(result.stale, []);
