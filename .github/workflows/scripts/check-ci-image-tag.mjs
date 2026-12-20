@@ -5,7 +5,7 @@
  * 使う側のタグは自分で替えない限り古いまま残る。替える機会を `@nagiyu/toolchain` の更新に
  * 限らないため、週次チェックで古さを知らせる。
  * 最新の版は、使う側が替えられる公開済みのタグ (GHCR のタグの一覧) から取る。
- * 公開は種類ごとに成否が分かれるため、種類ごとに見て、出ていないタグへ替えるよう知らせない。
+ * 公開は種類ごとに成否が分かれるため、出ていないタグへ替えるよう知らせない。
  * 取得や読み取りに失敗したものを 0 件として報告すると「古い参照は無い」に見えてしまうため、
  * 失敗は errors に積んで 0 件と区別する。workflow の参照ごとの問題 (読めない書き方、
  * 指す種類や版が一覧に無い) は実行の失敗ではないので invalid に積み、黙って飛ばさない。
@@ -33,41 +33,47 @@ const REPO_ROOT = resolve(SCRIPT_DIR, '..', '..', '..');
 
 const WORKFLOWS_DIR = '.github/workflows';
 const IMAGE_PREFIX = 'ghcr.io/nagiyu/nagiyu-platform/ci:';
-const GHCR_TOKEN_URL =
-  'https://ghcr.io/token?scope=repository:nagiyu/nagiyu-platform/ci:pull';
 const GHCR_ORIGIN = 'https://ghcr.io';
-const GHCR_TAGS_PATH = '/v2/nagiyu/nagiyu-platform/ci/tags/list';
+const GHCR_TOKEN_URL = `${GHCR_ORIGIN}/token?scope=repository:nagiyu/nagiyu-platform/ci:pull`;
+const GHCR_TAGS_URL = `${GHCR_ORIGIN}/v2/nagiyu/nagiyu-platform/ci/tags/list`;
 // トークンの取得と、タグの一覧のすべてのページの取得を合わせた上限
 const FETCH_TIMEOUT_MS = 30_000;
 // Link が循環しても止まるようにする上限
-const MAX_TAG_PAGES = 100;
+export const MAX_TAG_PAGES = 100;
 
-// 式は `}}` までを 1 つのまとまりとし、中の `}` や空白で切らない
-const EXPRESSION = String.raw`\$\{\{.*?\}\}`;
-// 種類の部分は文字列か式。版の直後が空白・引用符・行末でないもの (`base-v4-rc`、`base-v4@sha256:...` など) は当てない
+// 式は最初の `}}` までを 1 つとする。2 つの式とその間を 1 つに読まないよう、`}}` をまたがない
+const EXPRESSION = String.raw`\$\{\{(?:(?!\}\}).)*\}\}`;
+// タグに続くと、別のタグの一部とみなす文字 (`base-v4-rc`、`base-v4@sha256:...` など)
+const TAG_CONTINUATION = String.raw`[A-Za-z0-9_.@:/+-]`;
 const REFERENCE_PATTERN = new RegExp(
-  String.raw`((?:${EXPRESSION}|[A-Za-z0-9_.-])+?)-v(\d+)(?=$|[\s'"])`,
+  String.raw`((?:${EXPRESSION}|[A-Za-z0-9_.-])*?)-v(\d+)(?!${TAG_CONTINUATION})`,
   'y',
 );
-const REFERENCE_TEXT_PATTERN = new RegExp(String.raw`(?:${EXPRESSION}|[^\s'"])*`, 'y');
+// 判定できない参照を本文に出すときの切り出し。式の外の空白・引用符・区切りの手前まで
+const REFERENCE_TEXT_PATTERN = new RegExp(String.raw`(?:${EXPRESSION}|[^\s'",\])}])*`, 'y');
 const EXPRESSION_PATTERN = new RegExp(EXPRESSION, 'g');
 const PUBLISHED_TAG_PATTERN = /^([A-Za-z0-9_.-]+?)-v(\d+)$/;
+const RETRY_HINT = '次の週の実行で取り直します。続くときは GHCR の状態を確かめてください';
 
 const ERROR_MESSAGES = {
-  TAGS_FETCH_FAILED: (reason) => `CI の共通のイメージのタグの一覧を取得できません: ${reason}`,
-  NO_VERSIONED_TAGS: 'CI の共通のイメージのタグの一覧に、<種類>-v<整数> の形のタグがありません',
+  TAGS_FETCH_FAILED: (reason) =>
+    `CI の共通のイメージのタグの一覧を取得できません (${RETRY_HINT}): ${reason}`,
+  NO_VERSIONED_TAGS:
+    'CI の共通のイメージのタグの一覧に、<種類>-v<整数> の形のタグがありません。公開のワークフローの結果を確かめてください',
   WORKFLOWS_READ_FAILED: (reason) => `workflow を読めません: ${reason}`,
   TAGS_FIXTURE_NULL: 'フィクスチャがタグの一覧の取得失敗を示しています',
   TAGS_NOT_STRING_ARRAY: 'タグの一覧が文字列の配列ではありません',
-  TOKEN_HTTP: (status) => `GHCR のトークンの取得が HTTP ${status} で失敗しました`,
-  TAGS_HTTP: (status) => `GHCR のタグの一覧の取得が HTTP ${status} で失敗しました`,
-  TOO_MANY_PAGES: `GHCR のタグの一覧が ${MAX_TAG_PAGES} ページを超えました`,
+  TOKEN_HTTP: (status) => `トークンの取得が HTTP ${status} で失敗しました`,
+  TOKEN_MISSING: 'トークンの応答に token がありません',
+  TAGS_HTTP: (status) => `タグの一覧の取得が HTTP ${status} で失敗しました`,
+  FOREIGN_NEXT_PAGE: (url) => `次のページの URL が GHCR の外を指しています: ${url}`,
+  TOO_MANY_PAGES: `タグの一覧が ${MAX_TAG_PAGES} ページを超えました`,
 };
 
 const INVALID_REASONS = {
   UNREADABLE: '参照の書き方を読めません。<種類>-v<整数> の形で書いてください',
   KIND_NOT_FOUND: '指す種類のタグが、公開済みのタグの一覧にありません',
-  VERSION_NOT_FOUND: '参照の版のタグを持つ種類が、公開済みのタグの一覧にありません',
+  VERSION_NOT_FOUND: '指す版のタグが、公開済みのタグの一覧にありません',
 };
 
 /** UTF-16 のコード単位の順で比べる。 */
@@ -99,9 +105,10 @@ function uniqueSorted(items, secondKey) {
 }
 
 /**
- * タグの一覧を、種類ごとの公開済みの版の集合にまとめる。
- * @param {string[]} tags
+ * タグの一覧を、種類ごとの公開済みの版の集合にまとめる。`<種類>-v<整数>` の形でないタグは無視する。
+ * @param {unknown} tags
  * @returns {Map<string, Set<number>>}
+ * @throws 文字列の配列でないとき、または形の合うタグが 1 つも無いとき
  */
 function versionsByKind(tags) {
   if (!Array.isArray(tags) || !tags.every((tag) => typeof tag === 'string')) {
@@ -126,42 +133,30 @@ function versionsByKind(tags) {
 
 /**
  * タグの一覧から、種類ごとの最大の版を返す。`<種類>-v<整数>` の形でないタグは無視する。
- * @param {string[]} tags
+ * @param {unknown} tags
  * @returns {Map<string, number>}
  * @throws 文字列の配列でないとき、または形の合うタグが 1 つも無いとき
  */
 export function latestByKind(tags) {
-  const latest = new Map();
-  for (const [kind, versions] of versionsByKind(tags)) {
-    latest.set(kind, Math.max(...versions));
-  }
-  return latest;
+  return new Map([...versionsByKind(tags)].map(([kind, set]) => [kind, Math.max(...set)]));
 }
 
-/** YAML の行末のコメントを除く。引用符の中の `#` と、空白の直後でない `#` はコメントにしない。 */
+/**
+ * 行のコメント (行頭か空白の直後の `#` から行末まで) を除く。
+ * 引用符やブロックスカラーは見ない。YAML とシェルのどちらのコメントでも、
+ * 経緯として書かれた古いタグを、替えるべき参照として拾わないためである。
+ */
 function stripComment(line) {
-  let quote = null;
-  for (let i = 0; i < line.length; i += 1) {
-    const c = line[i];
-    if (quote) {
-      if (c === quote) {
-        quote = null;
-      }
-    } else if (c === "'" || c === '"') {
-      quote = c;
-    } else if (c === '#' && (i === 0 || /\s/.test(line[i - 1]))) {
-      return line.slice(0, i);
-    }
-  }
-  return line;
+  const match = line.match(/(^|\s)#/);
+  return match ? line.slice(0, match.index) : line;
 }
 
-/** 式を含む種類の部分を、当てはまる種類の名前の正規表現にする (式の部分は 1 文字以上の何か)。 */
+/** 式を含む種類の部分を、当てはまる種類の名前の正規表現にする (式の部分は空を含む任意の文字列)。 */
 function kindMatcher(kindPart) {
   const pattern = kindPart
     .split(EXPRESSION_PATTERN)
     .map((literal) => literal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    .join('.+');
+    .join('.*');
   return new RegExp(`^${pattern}$`);
 }
 
@@ -179,11 +174,10 @@ function scanReferences(files) {
         const start = from + IMAGE_PREFIX.length;
         REFERENCE_PATTERN.lastIndex = start;
         const match = REFERENCE_PATTERN.exec(line);
-        if (match) {
-          const tag = line.slice(start, REFERENCE_PATTERN.lastIndex);
+        if (match && match[1] !== '') {
           matched.push({
             file,
-            tag,
+            tag: line.slice(start, REFERENCE_PATTERN.lastIndex),
             kind: match[1],
             isExpression: match[1].includes('${{'),
             version: Number(match[2]),
@@ -222,36 +216,38 @@ export function findReferences(files) {
 /**
  * 参照ごとに最新の版と比べ、古いものと判定できないものを集める。
  * 式を含む種類は、どの種類を指すかが分からないので、式の外の文字列が合い、参照の版のタグを持つ
- * 種類に絞る。そのうち参照の版より新しい版を持つ種類の最大の版の最小を、最新とする。
- * 参照の版で止まった種類 (作るのをやめた種類) は、新しい版を知らせない理由にしない。
+ * 種類に絞り、それらすべてに出ている最大の版を最新とする。出ていないタグへ替えるよう知らせないため。
  * @param {ReturnType<typeof scanReferences>['matched']} references
- * @param {string[]} tags 形が合うタグを含むことを確かめ済みの一覧
+ * @param {Map<string, Set<number>>} versions
  */
-function evaluateReferences(references, tags) {
-  const versions = versionsByKind(tags);
-  const latestOf = latestByKind(tags);
+function evaluateReferences(references, versions) {
   const stale = [];
   const invalid = [];
   for (const ref of references) {
-    let latest;
+    let candidates;
     if (ref.isExpression) {
       const matcher = kindMatcher(ref.kind);
-      const candidates = [...versions]
+      candidates = [...versions]
         .filter(([kind, set]) => matcher.test(kind) && set.has(ref.version))
-        .map(([kind]) => latestOf.get(kind));
+        .map(([, set]) => set);
       if (candidates.length === 0) {
         invalid.push({ file: ref.file, text: ref.tag, reason: INVALID_REASONS.VERSION_NOT_FOUND });
         continue;
       }
-      const continuing = candidates.filter((max) => max > ref.version);
-      latest = continuing.length > 0 ? Math.min(...continuing) : ref.version;
     } else {
-      if (!latestOf.has(ref.kind)) {
+      const set = versions.get(ref.kind);
+      if (!set) {
         invalid.push({ file: ref.file, text: ref.tag, reason: INVALID_REASONS.KIND_NOT_FOUND });
         continue;
       }
-      latest = latestOf.get(ref.kind);
+      if (!set.has(ref.version)) {
+        invalid.push({ file: ref.file, text: ref.tag, reason: INVALID_REASONS.VERSION_NOT_FOUND });
+        continue;
+      }
+      candidates = [set];
     }
+    const common = [...candidates[0]].filter((v) => candidates.every((set) => set.has(v)));
+    const latest = Math.max(...common);
     if (ref.version < latest) {
       stale.push({ file: ref.file, tag: ref.tag, version: ref.version, latest });
     }
@@ -271,19 +267,19 @@ export async function checkCiImageTag({ readFiles, getTags }) {
   const errors = [];
 
   if (filesResult.status === 'rejected') {
-    errors.push(ERROR_MESSAGES.WORKFLOWS_READ_FAILED(filesResult.reason?.message ?? filesResult.reason));
+    errors.push(
+      ERROR_MESSAGES.WORKFLOWS_READ_FAILED(filesResult.reason?.message ?? filesResult.reason),
+    );
   }
 
-  let tags = null;
+  let versions = null;
   if (tagsResult.status === 'rejected') {
     errors.push(
       ERROR_MESSAGES.TAGS_FETCH_FAILED(tagsResult.reason?.message ?? tagsResult.reason),
     );
   } else {
     try {
-      // 形を先に確かめ、評価の途中で失敗しないようにする
-      versionsByKind(tagsResult.value);
-      tags = tagsResult.value;
+      versions = versionsByKind(tagsResult.value);
     } catch (error) {
       errors.push(error.message);
     }
@@ -296,8 +292,8 @@ export async function checkCiImageTag({ readFiles, getTags }) {
   const { matched, unreadable } = scanReferences(filesResult.value);
   let stale = [];
   let invalid = unreadable;
-  if (tags) {
-    const evaluated = evaluateReferences(matched, tags);
+  if (versions) {
+    const evaluated = evaluateReferences(matched, versions);
     stale = evaluated.stale;
     invalid = [...unreadable, ...evaluated.invalid];
   }
@@ -310,38 +306,59 @@ export async function checkCiImageTag({ readFiles, getTags }) {
   };
 }
 
-/** `Link` ヘッダーの `rel="next"` の URL を返す。無ければ null。 */
-function nextPageUrl(link) {
-  const match = link?.match(/<([^>]+)>\s*;\s*rel="next"/);
-  return match ? new URL(match[1], GHCR_ORIGIN).toString() : null;
+/**
+ * `Link` ヘッダーから `rel` に `next` を含む URL を返す。無ければ null。
+ * GHCR の外を指すときは、トークンを渡さないよう失敗にする。
+ * @param {string | null} link
+ */
+export function nextPageUrl(link) {
+  for (const part of (link ?? '').split(',')) {
+    const match = part.match(/<([^>]*)>(.*)/);
+    const rel = match?.[2].match(/;\s*rel\s*=\s*(?:"([^"]*)"|([^\s;]+))/);
+    const rels = (rel?.[1] ?? rel?.[2] ?? '').split(/\s+/);
+    if (match && rels.includes('next')) {
+      const url = new URL(match[1], GHCR_ORIGIN);
+      if (url.origin !== GHCR_ORIGIN) {
+        throw new Error(ERROR_MESSAGES.FOREIGN_NEXT_PAGE(url.toString()));
+      }
+      return url.toString();
+    }
+  }
+  return null;
 }
 
 /**
  * GHCR の匿名トークンでタグの一覧を取る。一覧はページに分かれうるので、`Link` を辿ってすべて読む。
+ * @param {typeof fetch} fetchImpl
  * @returns {Promise<string[]>}
  */
-async function fetchTags() {
+export async function fetchTags(fetchImpl = fetch) {
   const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
-  const tokenResponse = await fetch(GHCR_TOKEN_URL, { signal });
+  const tokenResponse = await fetchImpl(GHCR_TOKEN_URL, { signal });
   if (!tokenResponse.ok) {
     throw new Error(ERROR_MESSAGES.TOKEN_HTTP(tokenResponse.status));
   }
   const { token } = await tokenResponse.json();
+  if (typeof token !== 'string' || token === '') {
+    throw new Error(ERROR_MESSAGES.TOKEN_MISSING);
+  }
   const tags = [];
-  let url = new URL(GHCR_TAGS_PATH, GHCR_ORIGIN).toString();
+  let url = GHCR_TAGS_URL;
   for (let page = 0; url; page += 1) {
     if (page >= MAX_TAG_PAGES) {
       throw new Error(ERROR_MESSAGES.TOO_MANY_PAGES);
     }
-    const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal });
+    const response = await fetchImpl(url, { headers: { Authorization: `Bearer ${token}` }, signal });
     if (!response.ok) {
       throw new Error(ERROR_MESSAGES.TAGS_HTTP(response.status));
     }
     const body = await response.json();
-    if (!Array.isArray(body.tags)) {
+    // タグの無いリポジトリでは null が返りうる。形の合うタグが無いとして後で扱う
+    const pageTags = body.tags ?? [];
+    if (!Array.isArray(pageTags)) {
       throw new Error(ERROR_MESSAGES.TAGS_NOT_STRING_ARRAY);
     }
-    tags.push(...body.tags);
+    tags.push(...pageTags);
     url = nextPageUrl(response.headers.get('link'));
   }
   return tags;
@@ -362,11 +379,10 @@ function resolveSources(env) {
           }
           return tags;
         }
-      : fetchTags,
+      : () => fetchTags(),
     readFiles: async () =>
       readdirSync(dir, { withFileTypes: true })
-        // シンボリックリンクも中身を読む。読めなければ失敗にして、0 件に見せない
-        .filter((entry) => (entry.isFile() || entry.isSymbolicLink()) && /\.ya?ml$/.test(entry.name))
+        .filter((entry) => entry.isFile() && /\.ya?ml$/.test(entry.name))
         .map((entry) => resolve(dir, entry.name))
         .map((path) => ({
           file: relative(root, path).split('\\').join('/'),
