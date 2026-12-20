@@ -43,26 +43,32 @@ export const MAX_TAG_PAGES = 100;
 
 // 式は最初の `}}` までを 1 つとする。2 つの式とその間を 1 つに読まないよう、`}}` をまたがない
 const EXPRESSION = String.raw`\$\{\{(?:(?!\}\}).)*\}\}`;
-// タグに続くと、別のタグの一部とみなす文字 (`base-v4-rc`、`base-v4@sha256:...` など)
-const TAG_CONTINUATION = String.raw`[A-Za-z0-9_.@:/+-]`;
+// タグに続くと、別のタグの一部とみなす文字 (`base-v4-rc`、`base-v4@sha256:...` など)。
+// `.` は文の終わりに来うるので含めない
+const TAG_CONTINUATION = String.raw`[A-Za-z0-9_@:/+-]`;
+// 版は先頭に 0 を付けない。公開されるタグの版は整数をそのまま書いたもので、`v03` は別のタグになるため
+const VERSION = String.raw`(0|[1-9]\d*)`;
 const REFERENCE_PATTERN = new RegExp(
-  String.raw`((?:${EXPRESSION}|[A-Za-z0-9_.-])*?)-v(\d+)(?!${TAG_CONTINUATION})`,
-  'y',
+  String.raw`((?:${EXPRESSION}|[A-Za-z0-9_.-])*?)-v${VERSION}(?!${TAG_CONTINUATION})`,
+  'y'
 );
-// 判定できない参照を本文に出すときの切り出し。式の外の空白・引用符・区切りの手前まで
+// 判定できない参照を本文に出すときの切り出し。フロー形式の並びやシェルの括弧の中に書かれた参照で、
+// 閉じる記号まで参照の文字列に含めないよう、`,` `]` `)` `}` でも切る
 const REFERENCE_TEXT_PATTERN = new RegExp(String.raw`(?:${EXPRESSION}|[^\s'",\])}])*`, 'y');
 const EXPRESSION_PATTERN = new RegExp(EXPRESSION, 'g');
-const PUBLISHED_TAG_PATTERN = /^([A-Za-z0-9_.-]+?)-v(\d+)$/;
-const RETRY_HINT = '次の週の実行で取り直します。続くときは GHCR の状態を確かめてください';
+const PUBLISHED_TAG_PATTERN = new RegExp(String.raw`^([A-Za-z0-9_.-]+?)-v${VERSION}$`);
+const RETRY_HINT =
+  '再実行するか、Issue を閉じて次の週の実行を待ってください。続くときは GHCR の状態を確かめてください';
 
-const ERROR_MESSAGES = {
+export const ERROR_MESSAGES = {
   TAGS_FETCH_FAILED: (reason) =>
     `CI の共通のイメージのタグの一覧を取得できません (${RETRY_HINT}): ${reason}`,
   NO_VERSIONED_TAGS:
     'CI の共通のイメージのタグの一覧に、<種類>-v<整数> の形のタグがありません。公開のワークフローの結果を確かめてください',
   WORKFLOWS_READ_FAILED: (reason) => `workflow を読めません: ${reason}`,
   TAGS_FIXTURE_NULL: 'フィクスチャがタグの一覧の取得失敗を示しています',
-  TAGS_NOT_STRING_ARRAY: 'タグの一覧が文字列の配列ではありません',
+  TAGS_NOT_STRING_ARRAY: `タグの一覧が文字列の配列ではありません (${RETRY_HINT})`,
+  TAGS_BODY_INVALID: 'タグの一覧の応答に tags がありません',
   TOKEN_HTTP: (status) => `トークンの取得が HTTP ${status} で失敗しました`,
   TOKEN_MISSING: 'トークンの応答に token がありません',
   TAGS_HTTP: (status) => `タグの一覧の取得が HTTP ${status} で失敗しました`,
@@ -70,10 +76,12 @@ const ERROR_MESSAGES = {
   TOO_MANY_PAGES: `タグの一覧が ${MAX_TAG_PAGES} ページを超えました`,
 };
 
-const INVALID_REASONS = {
+export const INVALID_REASONS = {
   UNREADABLE: '参照の書き方を読めません。<種類>-v<整数> の形で書いてください',
   KIND_NOT_FOUND: '指す種類のタグが、公開済みのタグの一覧にありません',
   VERSION_NOT_FOUND: '指す版のタグが、公開済みのタグの一覧にありません',
+  PARTIALLY_PUBLISHED:
+    '指しうる種類の一部にしか、新しい版が出ていません。公開の結果を確かめるか、種類の書き方を絞ってください',
 };
 
 /** UTF-16 のコード単位の順で比べる。 */
@@ -100,7 +108,7 @@ function uniqueSorted(items, secondKey) {
     }
   }
   return unique.sort(
-    (a, b) => compareStrings(a.file, b.file) || compareStrings(a[secondKey], b[secondKey]),
+    (a, b) => compareStrings(a.file, b.file) || compareStrings(a[secondKey], b[secondKey])
   );
 }
 
@@ -132,19 +140,9 @@ function versionsByKind(tags) {
 }
 
 /**
- * タグの一覧から、種類ごとの最大の版を返す。`<種類>-v<整数>` の形でないタグは無視する。
- * @param {unknown} tags
- * @returns {Map<string, number>}
- * @throws 文字列の配列でないとき、または形の合うタグが 1 つも無いとき
- */
-export function latestByKind(tags) {
-  return new Map([...versionsByKind(tags)].map(([kind, set]) => [kind, Math.max(...set)]));
-}
-
-/**
- * 行のコメント (行頭か空白の直後の `#` から行末まで) を除く。
- * 引用符やブロックスカラーは見ない。YAML とシェルのどちらのコメントでも、
- * 経緯として書かれた古いタグを、替えるべき参照として拾わないためである。
+ * 行のコメント (行頭か空白の直後の `#` から行末まで) を除く。経緯として書かれた古いタグを、
+ * 替えるべき参照として拾わないため。引用符やブロックスカラーを見ないのは、YAML とシェルの
+ * どちらのコメントかを行から決められず、文法を追うと読み違いが増えるためである。
  */
 function stripComment(line) {
   const match = line.match(/(^|\s)#/);
@@ -217,6 +215,8 @@ export function findReferences(files) {
  * 参照ごとに最新の版と比べ、古いものと判定できないものを集める。
  * 式を含む種類は、どの種類を指すかが分からないので、式の外の文字列が合い、参照の版のタグを持つ
  * 種類に絞り、それらすべてに出ている最大の版を最新とする。出ていないタグへ替えるよう知らせないため。
+ * 一部の種類にしか新しい版が無いときは、公開の遅れか作るのをやめた種類かを見分けられないので、
+ * 判定できない参照として出す。
  * @param {ReturnType<typeof scanReferences>['matched']} references
  * @param {Map<string, Set<number>>} versions
  */
@@ -227,9 +227,12 @@ function evaluateReferences(references, versions) {
     let candidates;
     if (ref.isExpression) {
       const matcher = kindMatcher(ref.kind);
-      candidates = [...versions]
-        .filter(([kind, set]) => matcher.test(kind) && set.has(ref.version))
-        .map(([, set]) => set);
+      const matchedKinds = [...versions].filter(([kind]) => matcher.test(kind));
+      if (matchedKinds.length === 0) {
+        invalid.push({ file: ref.file, text: ref.tag, reason: INVALID_REASONS.KIND_NOT_FOUND });
+        continue;
+      }
+      candidates = matchedKinds.filter(([, set]) => set.has(ref.version)).map(([, set]) => set);
       if (candidates.length === 0) {
         invalid.push({ file: ref.file, text: ref.tag, reason: INVALID_REASONS.VERSION_NOT_FOUND });
         continue;
@@ -250,6 +253,9 @@ function evaluateReferences(references, versions) {
     const latest = Math.max(...common);
     if (ref.version < latest) {
       stale.push({ file: ref.file, tag: ref.tag, version: ref.version, latest });
+    } else if (candidates.some((set) => Math.max(...set) > ref.version)) {
+      // 一部の種類にだけ新しい版がある。出ていないタグは知らせないが、黙ってもいない
+      invalid.push({ file: ref.file, text: ref.tag, reason: INVALID_REASONS.PARTIALLY_PUBLISHED });
     }
   }
   return { stale, invalid };
@@ -268,15 +274,13 @@ export async function checkCiImageTag({ readFiles, getTags }) {
 
   if (filesResult.status === 'rejected') {
     errors.push(
-      ERROR_MESSAGES.WORKFLOWS_READ_FAILED(filesResult.reason?.message ?? filesResult.reason),
+      ERROR_MESSAGES.WORKFLOWS_READ_FAILED(filesResult.reason?.message ?? filesResult.reason)
     );
   }
 
   let versions = null;
   if (tagsResult.status === 'rejected') {
-    errors.push(
-      ERROR_MESSAGES.TAGS_FETCH_FAILED(tagsResult.reason?.message ?? tagsResult.reason),
-    );
+    errors.push(ERROR_MESSAGES.TAGS_FETCH_FAILED(tagsResult.reason?.message ?? tagsResult.reason));
   } else {
     try {
       versions = versionsByKind(tagsResult.value);
@@ -307,17 +311,18 @@ export async function checkCiImageTag({ readFiles, getTags }) {
 }
 
 /**
- * `Link` ヘッダーから `rel` に `next` を含む URL を返す。無ければ null。
- * GHCR の外を指すときは、トークンを渡さないよう失敗にする。
+ * `Link` ヘッダーから、`rel` に `next` を含む URL を返す。無ければ null。
+ * URL は今のページの URL を基準に解決する。GHCR の外を指すときは、トークンを渡さないよう失敗にする。
  * @param {string | null} link
+ * @param {string} baseUrl 今のページの URL
  */
-export function nextPageUrl(link) {
-  for (const part of (link ?? '').split(',')) {
-    const match = part.match(/<([^>]*)>(.*)/);
-    const rel = match?.[2].match(/;\s*rel\s*=\s*(?:"([^"]*)"|([^\s;]+))/);
-    const rels = (rel?.[1] ?? rel?.[2] ?? '').split(/\s+/);
-    if (match && rels.includes('next')) {
-      const url = new URL(match[1], GHCR_ORIGIN);
+export function nextPageUrl(link, baseUrl = GHCR_TAGS_URL) {
+  // URL の中に `,` があっても切れないよう、`<...>` ごとに読む
+  for (const [, target, params] of (link ?? '').matchAll(/<([^>]*)>([^<]*)/g)) {
+    const rel = params.match(/;\s*rel\s*=\s*(?:"([^"]*)"|([^\s;,]+))/i);
+    const rels = (rel?.[1] ?? rel?.[2] ?? '').toLowerCase().split(/\s+/);
+    if (rels.includes('next')) {
+      const url = new URL(target, baseUrl);
       if (url.origin !== GHCR_ORIGIN) {
         throw new Error(ERROR_MESSAGES.FOREIGN_NEXT_PAGE(url.toString()));
       }
@@ -338,7 +343,7 @@ export async function fetchTags(fetchImpl = fetch) {
   if (!tokenResponse.ok) {
     throw new Error(ERROR_MESSAGES.TOKEN_HTTP(tokenResponse.status));
   }
-  const { token } = await tokenResponse.json();
+  const token = (await tokenResponse.json())?.token;
   if (typeof token !== 'string' || token === '') {
     throw new Error(ERROR_MESSAGES.TOKEN_MISSING);
   }
@@ -348,18 +353,24 @@ export async function fetchTags(fetchImpl = fetch) {
     if (page >= MAX_TAG_PAGES) {
       throw new Error(ERROR_MESSAGES.TOO_MANY_PAGES);
     }
-    const response = await fetchImpl(url, { headers: { Authorization: `Bearer ${token}` }, signal });
+    const response = await fetchImpl(url, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal,
+    });
     if (!response.ok) {
       throw new Error(ERROR_MESSAGES.TAGS_HTTP(response.status));
     }
     const body = await response.json();
+    if (body === null || typeof body !== 'object' || !('tags' in body)) {
+      throw new Error(ERROR_MESSAGES.TAGS_BODY_INVALID);
+    }
     // タグの無いリポジトリでは null が返りうる。形の合うタグが無いとして後で扱う
     const pageTags = body.tags ?? [];
     if (!Array.isArray(pageTags)) {
       throw new Error(ERROR_MESSAGES.TAGS_NOT_STRING_ARRAY);
     }
     tags.push(...pageTags);
-    url = nextPageUrl(response.headers.get('link'));
+    url = nextPageUrl(response.headers.get('link'), url);
   }
   return tags;
 }
@@ -379,7 +390,7 @@ function resolveSources(env) {
           }
           return tags;
         }
-      : () => fetchTags(),
+      : fetchTags,
     readFiles: async () =>
       readdirSync(dir, { withFileTypes: true })
         .filter((entry) => entry.isFile() && /\.ya?ml$/.test(entry.name))

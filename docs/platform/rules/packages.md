@@ -103,11 +103,11 @@ CI の共通のイメージ (`.github/ci-image/`、`ghcr.io/nagiyu/nagiyu-platfo
 
 Node のメジャーや Playwright を上げるときは、nagiyu-platform が、イメージと `@nagiyu/toolchain` の新しい版を先に出す。各リポジトリは、`@nagiyu/toolchain` を上げる PR の中で、自分の指定 (版のファイル、Dockerfile、イメージのタグ、`@playwright/test`) を直す。
 
-### `@nagiyu/toolchain` が最新なら、イメージの新しい版にその更新を待たずに替える
+### イメージの新しい版が出たら、`@nagiyu/toolchain` の更新を待たずにタグを替える
 
-イメージは、`@nagiyu/toolchain` の版を変えずに作り直されることがある (Node のパッチだけを上げる作り直しなど)。各リポジトリは、新しい版のタグが公開されたら、自分の `@nagiyu/toolchain` が最新の版であれば、その更新を待たずに、workflow が指すイメージのタグを新しい版に替える。最新の版でなければ、上のとおり `@nagiyu/toolchain` を上げる PR の中で替える。
+イメージは、`@nagiyu/toolchain` の版を変えずに作り直されることがある (Node のパッチだけを上げる作り直しなど)。各リポジトリは、新しい版のタグが公開されたら、`@nagiyu/toolchain` の更新を待たずに、workflow が指すイメージのタグを新しい版に替える。替えた PR の CI が、Node の主版や Playwright の版が合わずに落ちるときは、上のとおり `@nagiyu/toolchain` を上げる PR の中で替える。
 
-タグを替える機会を `@nagiyu/toolchain` の更新に限ると、`@nagiyu/toolchain` の版が動かない間に作り直されたイメージが使われず、古いイメージのまま動き続けるためである。`@nagiyu/toolchain` が最新かで分けるのは、Node のメジャーや Playwright の版が変わる作り直しでは、nagiyu-platform が `@nagiyu/toolchain` の新しい版を先に出すため、最新の `@nagiyu/toolchain` の上でなら、どの新しいイメージにも替えられるためである。
+タグを替える機会を `@nagiyu/toolchain` の更新に限ると、`@nagiyu/toolchain` の版が動かない間に作り直されたイメージが使われず、古いイメージのまま動き続けるためである。替えてよいかを CI で決めるのは、Node の主版のずれは `engine-strict=true` の `npm install` が、Playwright の版のずれは E2E がブラウザを見つけられないことで落ち、イメージの中身を読みに行かずに分かるためである。
 
 ### `@types/node` の主版は、Node のランタイムの主版に合わせる
 

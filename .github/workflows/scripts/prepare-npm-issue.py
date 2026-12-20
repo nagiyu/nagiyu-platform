@@ -204,8 +204,8 @@ def build_policy_line(
         lines.append(
             '📌 CI の共通のイメージに新しい版が出ています。'
             'workflow の、節に書いた箇所のタグを、節に書いた版に替えてください。'
-            '`@nagiyu/toolchain` が最新でなければ、それを上げる PR の中で替えます'
-            '（docs/platform/rules/packages.md）。'
+            '替え方は docs/platform/specs/ci/ci-image-build.md の「手順」の 2 本目に従います'
+            '（Playwright が変わる版では、ルートの `@playwright/test` も合わせます）。'
         )
     if ci_image_invalid_count > 0:
         lines.append(

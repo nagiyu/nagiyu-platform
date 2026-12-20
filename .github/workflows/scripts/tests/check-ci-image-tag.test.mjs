@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  MAX_TAG_PAGES,
+  ERROR_MESSAGES,
+  INVALID_REASONS,
   checkCiImageTag,
   fetchTags,
   findReferences,
-  latestByKind,
   nextPageUrl,
 } from '../check-ci-image-tag.mjs';
 
@@ -31,8 +31,8 @@ test('文字列の種類と式の種類の参照を集める', () => {
     file(
       'a.yml',
       [`    container: ${IMAGE}:base-v4`, `    container: "${IMAGE}:\${{ matrix.kind }}-v7"`].join(
-        '\n',
-      ),
+        '\n'
+      )
     ),
   ]);
   assert.deepEqual(
@@ -40,7 +40,7 @@ test('文字列の種類と式の種類の参照を集める', () => {
     [
       { tag: 'base-v4', kind: 'base', version: 4 },
       { tag: '${{ matrix.kind }}-v7', kind: null, version: 7 },
-    ],
+    ]
   );
   assert.ok(refs.every((r) => r.file === '.github/workflows/a.yml'));
 });
@@ -49,6 +49,8 @@ test('フローの並びやシェルの括弧の中の参照も読む', async ()
   const content = [
     `image: [${IMAGE}:base-v4, ${IMAGE}:base-v5]`,
     `run: x=$(echo ${IMAGE}:base-v4)`,
+    `run: echo \${X:-${IMAGE}:base-v4}`,
+    `run: echo ${IMAGE}:base-v4.`,
   ].join('\n');
   const result = await run([file('a.yml', content)], ['base-v4', 'base-v5']);
   assert.deepEqual(tagsOf(result), ['base-v4->5']);
@@ -56,12 +58,14 @@ test('フローの並びやシェルの括弧の中の参照も読む', async ()
 });
 
 test('行頭のコメントの中の参照は数えない', async () => {
-  const content = [`  # container: ${IMAGE}:base-v1`, `# ${IMAGE}:base-v2`, `container: ${IMAGE}:base-v3`].join(
-    '\n',
-  );
+  const content = [
+    `  # container: ${IMAGE}:base-v1`,
+    `# ${IMAGE}:base-v2`,
+    `container: ${IMAGE}:base-v3`,
+  ].join('\n');
   assert.deepEqual(
     findReferences([file('a.yml', content)]).map((r) => r.version),
-    [3],
+    [3]
   );
 });
 
@@ -75,7 +79,7 @@ test('空白の直後でない # は、コメントの始まりにしない', ()
   const content = `run: echo x#${IMAGE}:base-v3`;
   assert.deepEqual(
     findReferences([file('a.yml', content)]).map((r) => r.version),
-    [3],
+    [3]
   );
 });
 
@@ -85,7 +89,10 @@ test('引用符の中でも、空白の直後の # から後ろはコメント�
 });
 
 test('文字列の種類は、最新の版より古ければ出し、同じ版なら出さない', async () => {
-  const files = [file('a.yml', `container: ${IMAGE}:base-v4`), file('b.yml', `container: ${IMAGE}:base-v5`)];
+  const files = [
+    file('a.yml', `container: ${IMAGE}:base-v4`),
+    file('b.yml', `container: ${IMAGE}:base-v5`),
+  ];
   const result = await run(files, ['base-v3', 'base-v4', 'base-v5']);
   assert.deepEqual(result, {
     error: false,
@@ -107,13 +114,33 @@ test('式の種類は、絞った種類すべてに出ている最大の版と�
   assert.deepEqual(tagsOf(result), ['${{ matrix.kind }}-v4->5']);
 });
 
-test('式の種類は、一部の種類にしか出ていない版を知らせない', async () => {
+test('式の種類は、一部の種類にしか出ていない版を知らせず、判定できない参照として出す', async () => {
   const files = [file('a.yml', `image: ${IMAGE}:\${{ matrix.kind }}-v4`)];
   const result = await run(files, ['base-v4', 'base-v5', 'e2e-v4']);
   assert.deepEqual(result.stale, []);
-  // 間の版が抜けていても、抜けている版は知らせない
-  const gap = await run(files, ['base-v4', 'base-v6', 'e2e-v4', 'e2e-v5', 'e2e-v6']);
-  assert.deepEqual(tagsOf(gap), ['${{ matrix.kind }}-v4->6']);
+  assert.deepEqual(result.invalid, [
+    {
+      file: '.github/workflows/a.yml',
+      text: '${{ matrix.kind }}-v4',
+      reason: INVALID_REASONS.PARTIALLY_PUBLISHED,
+    },
+  ]);
+});
+
+test('式の種類は、すべての種類に出ている版のうち最大のものを知らせる', async () => {
+  const files = [file('a.yml', `image: ${IMAGE}:\${{ matrix.kind }}-v4`)];
+  const result = await run(files, ['base-v4', 'base-v6', 'e2e-v4', 'e2e-v5', 'e2e-v6']);
+  assert.deepEqual(tagsOf(result), ['${{ matrix.kind }}-v4->6']);
+});
+
+test('式の種類は、参照の版で作るのをやめた種類があると、判定できない参照として出す', async () => {
+  const files = [file('a.yml', `image: ${IMAGE}:\${{ matrix.kind }}-v4`)];
+  const result = await run(files, ['base-v4', 'base-v5', 'old-v4']);
+  assert.deepEqual(result.stale, []);
+  assert.deepEqual(
+    result.invalid.map((i) => i.reason),
+    [INVALID_REASONS.PARTIALLY_PUBLISHED]
+  );
 });
 
 test('式の種類は、参照の版より前に作るのをやめた種類に引きずられない', async () => {
@@ -150,14 +177,27 @@ test('2 つの式とその間を、1 つの式として読まない', async () =
   assert.deepEqual(result.stale, []);
   assert.deepEqual(
     result.invalid.map((i) => i.text),
-    ['${{ matrix.kind }}'],
+    ['${{ matrix.kind }}']
   );
 });
 
 test('stale と invalid は、同じものを 1 つにまとめ、ファイル、タグの順にコード単位の順で並べる', async () => {
   const files = [
-    file('b.yml', [`${IMAGE}:e2e-v3`, `${IMAGE}:base-v4`, `${IMAGE}:base-v4`, `${IMAGE}:z-rc`, `${IMAGE}:z-rc`, `${IMAGE}:b-rc`].join('\n')),
-    file('a.yml', [`${IMAGE}:e2e-v3`, `${IMAGE}:base-v4`, `${IMAGE}:e2e-v3`, `${IMAGE}:y-rc`].join('\n')),
+    file(
+      'b.yml',
+      [
+        `${IMAGE}:e2e-v3`,
+        `${IMAGE}:base-v4`,
+        `${IMAGE}:base-v4`,
+        `${IMAGE}:z-rc`,
+        `${IMAGE}:z-rc`,
+        `${IMAGE}:b-rc`,
+      ].join('\n')
+    ),
+    file(
+      'a.yml',
+      [`${IMAGE}:e2e-v3`, `${IMAGE}:base-v4`, `${IMAGE}:e2e-v3`, `${IMAGE}:y-rc`].join('\n')
+    ),
     // コード単位の順では、大文字が小文字より前に来る
     file('B.yml', [`${IMAGE}:e2e-v3`, `${IMAGE}:Z-rc`, `${IMAGE}:a-rc`].join('\n')),
   ];
@@ -170,7 +210,7 @@ test('stale と invalid は、同じものを 1 つにまとめ、ファイル�
       '.github/workflows/a.yml|e2e-v3',
       '.github/workflows/b.yml|base-v4',
       '.github/workflows/b.yml|e2e-v3',
-    ],
+    ]
   );
   assert.deepEqual(
     result.invalid.map((i) => `${i.file}|${i.text}`),
@@ -180,7 +220,7 @@ test('stale と invalid は、同じものを 1 つにまとめ、ファイル�
       '.github/workflows/a.yml|y-rc',
       '.github/workflows/b.yml|b-rc',
       '.github/workflows/b.yml|z-rc',
-    ],
+    ]
   );
 });
 
@@ -197,16 +237,14 @@ test('タグの一覧の取得に失敗したら error になり、読めない�
   assert.deepEqual(result.stale, []);
   assert.deepEqual(
     result.invalid.map((i) => i.text),
-    ['base-v4-rc'],
+    ['base-v4-rc']
   );
 });
 
 test('タグの一覧に <種類>-v<整数> の形が無ければ error になり、読める参照を invalid に積まない', async () => {
-  assert.throws(() => latestByKind(['latest', 'base', 'base-v']), /形のタグがありません/);
-  const result = await run([file('a.yml', `${IMAGE}:base-v4`)], ['latest', 'base']);
+  const result = await run([file('a.yml', `${IMAGE}:base-v4`)], ['latest', 'base', 'base-v']);
   assert.equal(result.error, true);
-  assert.equal(result.errors.length, 1);
-  assert.match(result.errors[0], /形のタグがありません/);
+  assert.deepEqual(result.errors, [ERROR_MESSAGES.NO_VERSIONED_TAGS]);
   assert.deepEqual(result.stale, []);
   assert.deepEqual(result.invalid, []);
 });
@@ -215,21 +253,28 @@ test('タグの一覧が文字列の配列でなければ error になる', asyn
   for (const tags of [{ a: 1 }, 'base-v5', ['base-v5', 1]]) {
     const result = await run([file('a.yml', `${IMAGE}:base-v4`)], tags);
     assert.equal(result.error, true);
-    assert.equal(result.errors.length, 1);
-    assert.match(result.errors[0], /文字列の配列ではありません/);
+    assert.deepEqual(result.errors, [ERROR_MESSAGES.TAGS_NOT_STRING_ARRAY]);
     assert.deepEqual(result.stale, []);
   }
 });
 
-test('種類ごとに、版を数として比べた最大の版にまとめ、形の合わないタグは除く', () => {
-  const latest = latestByKind(['base-v3', 'base-v10', 'e2e-v2', 'latest', 'x-v1-rc', 'a_b.c-v1']);
+test('種類ごとの最新の版は、版を数として比べて決める', async () => {
+  const result = await run([file('a.yml', `${IMAGE}:base-v3`)], ['base-v3', 'base-v10', 'base-v9']);
+  assert.deepEqual(tagsOf(result), ['base-v3->10']);
+});
+
+test('タグの一覧のうち、種類と版の形に合わないタグは除く', async () => {
+  const tags = ['base-v3', 'base-v4', 'latest', 'base-v5-rc', 'base-v05'];
+  const result = await run([file('a.yml', `${IMAGE}:base-v3`)], tags);
+  assert.deepEqual(tagsOf(result), ['base-v3->4']);
+});
+
+test('版の先頭に 0 を付けた参照は、読めない書き方として扱う', async () => {
+  const result = await run([file('a.yml', `${IMAGE}:base-v03`)], ['base-v3', 'base-v5']);
+  assert.deepEqual(result.stale, []);
   assert.deepEqual(
-    [...latest].sort(),
-    [
-      ['a_b.c', 1],
-      ['base', 10],
-      ['e2e', 2],
-    ],
+    result.invalid.map((i) => `${i.text}|${i.reason}`),
+    [`base-v03|${INVALID_REASONS.UNREADABLE}`]
   );
 });
 
@@ -243,8 +288,8 @@ test('文字列の種類が一覧に無ければ invalid に積み、error に�
   const result = await run(files, ['base-v4', 'base-v5']);
   assert.equal(result.error, false);
   assert.deepEqual(
-    result.invalid.map((i) => i.text),
-    ['ghost-v1'],
+    result.invalid.map((i) => `${i.text}|${i.reason}`),
+    [`ghost-v1|${INVALID_REASONS.KIND_NOT_FOUND}`]
   );
   assert.deepEqual(tagsOf(result), ['base-v4->5']);
 });
@@ -255,24 +300,42 @@ test('文字列の種類の、一覧に無い版を指す参照は invalid に�
   assert.equal(result.error, false);
   assert.deepEqual(result.stale, []);
   assert.deepEqual(
-    result.invalid.map((i) => i.text),
-    ['base-v3', 'base-v99'],
+    result.invalid.map((i) => `${i.text}|${i.reason}`),
+    [
+      `base-v3|${INVALID_REASONS.VERSION_NOT_FOUND}`,
+      `base-v99|${INVALID_REASONS.VERSION_NOT_FOUND}`,
+    ]
   );
 });
 
-test('式の種類の参照で、絞った種類が無ければ invalid に積み、error にしない', async () => {
+test('式の種類の参照で、参照の版のタグを持つ種類が無ければ invalid に積み、error にしない', async () => {
   const files = [file('a.yml', `image: ${IMAGE}:\${{ matrix.kind }}-v9`)];
   const result = await run(files, ['base-v4', 'e2e-v5']);
   assert.equal(result.error, false);
   assert.deepEqual(result.stale, []);
   assert.deepEqual(
-    result.invalid.map((i) => i.text),
-    ['${{ matrix.kind }}-v9'],
+    result.invalid.map((i) => `${i.text}|${i.reason}`),
+    [`\${{ matrix.kind }}-v9|${INVALID_REASONS.VERSION_NOT_FOUND}`]
+  );
+});
+
+test('式の種類の参照で、式の外の文字列に合う種類が無ければ invalid に積む', async () => {
+  const files = [file('a.yml', `image: ${IMAGE}:e2e-\${{ matrix.b }}-v1`)];
+  const result = await run(files, ['base-v1']);
+  assert.equal(result.error, false);
+  assert.deepEqual(
+    result.invalid.map((i) => i.reason),
+    [INVALID_REASONS.KIND_NOT_FOUND]
   );
 });
 
 test('判定できない参照には、理由が付く', async () => {
-  const content = [`${IMAGE}:ghost-v1`, `${IMAGE}:base-v9`, `${IMAGE}:base-v4-rc`, `${IMAGE}:\${{ x }}-v9`].join('\n');
+  const content = [
+    `${IMAGE}:ghost-v1`,
+    `${IMAGE}:base-v9`,
+    `${IMAGE}:base-v4-rc`,
+    `${IMAGE}:\${{ x }}-v9`,
+  ].join('\n');
   const result = await run([file('a.yml', content)], ['base-v4']);
   assert.equal(result.invalid.length, 4);
   assert.ok(result.invalid.every((i) => typeof i.reason === 'string' && i.reason.length > 0));
@@ -289,7 +352,7 @@ test('読めない書き方は、出てくる 1 つずつ invalid に積み、er
   assert.deepEqual(tagsOf(result), ['base-v4->5']);
   assert.deepEqual(
     result.invalid.map((i) => i.text),
-    ['${{ matrix.kind }}-v${{ env.X }}', '-v4', 'base-v4-rc', 'base-v4@sha256:abc'],
+    ['${{ matrix.kind }}-v${{ env.X }}', '-v4', 'base-v4-rc', 'base-v4@sha256:abc']
   );
 });
 
@@ -297,7 +360,7 @@ test('判定できない参照の文字列は、空のこともある', async ()
   const result = await run([file('a.yml', `d: "${IMAGE}:"`)], ['base-v5']);
   assert.deepEqual(
     result.invalid.map((i) => i.text),
-    [''],
+    ['']
   );
 });
 
@@ -343,7 +406,7 @@ test('workflow もタグの一覧も失敗したら、読み取り、タグの�
   });
   assert.equal(readFailedAndNoShape.errors.length, 2);
   assert.match(readFailedAndNoShape.errors[0], /読み取りの失敗/);
-  assert.match(readFailedAndNoShape.errors[1], /形のタグがありません/);
+  assert.equal(readFailedAndNoShape.errors[1], ERROR_MESSAGES.NO_VERSIONED_TAGS);
 });
 
 test('参照が 1 つも無くても失敗にしない', async () => {
@@ -358,13 +421,28 @@ test('Link の rel に next を含む URL を、次のページとして読む',
   assert.equal(nextPageUrl(`<${path}>; rel="next"`), `https://ghcr.io${path}`);
   assert.equal(nextPageUrl(`<${path}>; rel=next`), `https://ghcr.io${path}`);
   assert.equal(nextPageUrl(`<${path}>; rel="next last"`), `https://ghcr.io${path}`);
+  assert.equal(nextPageUrl(`<${path}>; rel="NEXT"`), `https://ghcr.io${path}`);
   assert.equal(nextPageUrl(`</a>; rel="prev", <${path}>; rel="next"`), `https://ghcr.io${path}`);
   assert.equal(nextPageUrl(`<${path}>; rel="prev"`), null);
   assert.equal(nextPageUrl(null), null);
 });
 
+test('Link の URL の中の , で切らない', () => {
+  const path = '/v2/nagiyu/nagiyu-platform/ci/tags/list?last=a,b';
+  assert.equal(nextPageUrl(`<${path}>; rel="next"`), `https://ghcr.io${path}`);
+});
+
+test('Link の相対の URL は、今のページの URL を基準に解決する', () => {
+  assert.equal(
+    nextPageUrl('<?last=a>; rel="next"', 'https://ghcr.io/v2/nagiyu/nagiyu-platform/ci/tags/list'),
+    'https://ghcr.io/v2/nagiyu/nagiyu-platform/ci/tags/list?last=a'
+  );
+});
+
 test('Link が GHCR の外を指すときは、失敗にする', () => {
-  assert.throws(() => nextPageUrl('<https://example.com/x>; rel="next"'), /GHCR の外/);
+  assert.throws(() => nextPageUrl('<https://example.com/x>; rel="next"'), {
+    message: ERROR_MESSAGES.FOREIGN_NEXT_PAGE('https://example.com/x'),
+  });
 });
 
 /** fetch の代わり。URL ごとの応答を返し、呼ばれた URL とヘッダーを控える。 */
@@ -392,12 +470,16 @@ const TAGS_URL = 'https://ghcr.io/v2/nagiyu/nagiyu-platform/ci/tags/list';
 test('タグの一覧は、トークンを付けて、Link を辿ってすべてのページを読む', async () => {
   const { impl, calls } = fakeFetch({
     [TOKEN_URL]: { body: { token: 't' } },
-    [TAGS_URL]: { body: { tags: ['base-v1'] }, link: '</v2/nagiyu/nagiyu-platform/ci/tags/list?last=base-v1>; rel="next"' },
+    [TAGS_URL]: {
+      body: { tags: ['base-v1'] },
+      link: '</v2/nagiyu/nagiyu-platform/ci/tags/list?last=base-v1>; rel="next"',
+    },
     [`${TAGS_URL}?last=base-v1`]: { body: { tags: ['base-v2'] } },
   });
   assert.deepEqual(await fetchTags(impl), ['base-v1', 'base-v2']);
   assert.equal(calls.length, 3);
   assert.equal(calls[1].init.headers.Authorization, 'Bearer t');
+  assert.equal(calls[2].init.headers.Authorization, 'Bearer t');
 });
 
 test('タグの一覧が null のページは、タグが無いとして読む', async () => {
@@ -408,17 +490,41 @@ test('タグの一覧が null のページは、タグが無いとして読む',
   assert.deepEqual(await fetchTags(impl), []);
 });
 
-test('トークンや一覧の取得に失敗したら、理由を添えて失敗にする', async () => {
-  await assert.rejects(fetchTags(fakeFetch({ [TOKEN_URL]: { status: 500 } }).impl), /トークンの取得が HTTP 500/);
-  await assert.rejects(fetchTags(fakeFetch({ [TOKEN_URL]: { body: {} } }).impl), /token がありません/);
-  await assert.rejects(
-    fetchTags(fakeFetch({ [TOKEN_URL]: { body: { token: 't' } }, [TAGS_URL]: { status: 404 } }).impl),
-    /タグの一覧の取得が HTTP 404/,
-  );
-  await assert.rejects(
-    fetchTags(fakeFetch({ [TOKEN_URL]: { body: { token: 't' } }, [TAGS_URL]: { body: { tags: 'x' } } }).impl),
-    /文字列の配列ではありません/,
-  );
+const withToken = (tagsResponse) =>
+  fakeFetch({ [TOKEN_URL]: { body: { token: 't' } }, [TAGS_URL]: tagsResponse }).impl;
+
+test('トークンの取得に失敗したら、理由を添えて失敗にする', async () => {
+  await assert.rejects(fetchTags(fakeFetch({ [TOKEN_URL]: { status: 500 } }).impl), {
+    message: ERROR_MESSAGES.TOKEN_HTTP(500),
+  });
+});
+
+test('トークンの応答にトークンが無ければ、理由を添えて失敗にする', async () => {
+  for (const body of [{}, null]) {
+    await assert.rejects(fetchTags(fakeFetch({ [TOKEN_URL]: { body } }).impl), {
+      message: ERROR_MESSAGES.TOKEN_MISSING,
+    });
+  }
+});
+
+test('一覧の取得に失敗したら、理由を添えて失敗にする', async () => {
+  await assert.rejects(fetchTags(withToken({ status: 404 })), {
+    message: ERROR_MESSAGES.TAGS_HTTP(404),
+  });
+});
+
+test('一覧の応答に tags が無ければ、理由を添えて失敗にする', async () => {
+  for (const body of [{}, null]) {
+    await assert.rejects(fetchTags(withToken({ body })), {
+      message: ERROR_MESSAGES.TAGS_BODY_INVALID,
+    });
+  }
+});
+
+test('一覧の tags が配列でなければ、理由を添えて失敗にする', async () => {
+  await assert.rejects(fetchTags(withToken({ body: { tags: 'x' } })), {
+    message: ERROR_MESSAGES.TAGS_NOT_STRING_ARRAY,
+  });
 });
 
 test('Link が GHCR の外を指すときは、そこへトークンを送らずに失敗にする', async () => {
@@ -426,18 +532,20 @@ test('Link が GHCR の外を指すときは、そこへトークンを送らず
     [TOKEN_URL]: { body: { token: 't' } },
     [TAGS_URL]: { body: { tags: ['base-v1'] }, link: '<https://example.com/x>; rel="next"' },
   });
-  await assert.rejects(fetchTags(impl), /GHCR の外/);
+  await assert.rejects(fetchTags(impl), {
+    message: ERROR_MESSAGES.FOREIGN_NEXT_PAGE('https://example.com/x'),
+  });
   assert.ok(calls.every((c) => c.url.startsWith('https://ghcr.io/')));
 });
 
-test('ページが上限を超えたら、失敗にする', async () => {
+test('ページが 100 を超えたら、101 ページ目を取りに行く前に失敗にする', async () => {
   const { impl, calls } = fakeFetch((url) =>
     url === TOKEN_URL
       ? { body: { token: 't' } }
-      : { body: { tags: [] }, link: '</v2/nagiyu/nagiyu-platform/ci/tags/list?last=x>; rel="next"' },
+      : { body: { tags: [] }, link: '</v2/nagiyu/nagiyu-platform/ci/tags/list?last=x>; rel="next"' }
   );
-  await assert.rejects(fetchTags(impl), /ページを超えました/);
-  assert.equal(calls.length, 1 + MAX_TAG_PAGES);
+  await assert.rejects(fetchTags(impl), { message: ERROR_MESSAGES.TOO_MANY_PAGES });
+  assert.equal(calls.length, 1 + 100);
 });
 
 const tempDirs = [];
@@ -460,6 +568,10 @@ test('スクリプトは exit 0 で 1 行の JSON を出し、直下の *.yml �
   writeFileSync(join(workflows, 'b.yaml'), `container: ${IMAGE}:base-v3\n`);
   writeFileSync(join(workflows, 'c.md'), `${IMAGE}:base-v1\n`);
   writeFileSync(join(workflows, 'scripts', 'd.yml'), `${IMAGE}:base-v1\n`);
+  // シンボリックリンクは、先が読めても読めなくても見ない
+  writeFileSync(join(dir, 'outside.yml'), `${IMAGE}:base-v1\n`);
+  symlinkSync(join(dir, 'outside.yml'), join(workflows, 'e.yml'));
+  symlinkSync(join(dir, 'nowhere.yml'), join(workflows, 'f.yml'));
   const tagsFile = join(dir, 'tags.json');
   writeFileSync(tagsFile, JSON.stringify(['base-v1', 'base-v3', 'base-v4', 'base-v5']));
   const env = { CI_IMAGE_TAGS_FILE: tagsFile, WORKFLOWS_DIR: workflows };
@@ -486,7 +598,9 @@ test('スクリプトは、タグの一覧の取得に失敗しても exit 0 で
   const tagsFile = join(dir, 'tags.json');
   writeFileSync(tagsFile, 'null');
 
-  const lines = runScript({ CI_IMAGE_TAGS_FILE: tagsFile, WORKFLOWS_DIR: workflows }).trim().split('\n');
+  const lines = runScript({ CI_IMAGE_TAGS_FILE: tagsFile, WORKFLOWS_DIR: workflows })
+    .trim()
+    .split('\n');
   assert.equal(lines.length, 1);
   const result = JSON.parse(lines[0]);
   assert.equal(result.error, true);
@@ -501,7 +615,10 @@ test('スクリプトは、workflow のディレクトリが無ければ失敗�
   writeFileSync(tagsFile, JSON.stringify(['base-v5']));
 
   const result = JSON.parse(
-    runScript({ CI_IMAGE_TAGS_FILE: tagsFile, WORKFLOWS_DIR: join(dir, 'missing', 'workflows') }).trim(),
+    runScript({
+      CI_IMAGE_TAGS_FILE: tagsFile,
+      WORKFLOWS_DIR: join(dir, 'missing', 'workflows'),
+    }).trim()
   );
   assert.equal(result.error, true);
   assert.deepEqual(result.stale, []);
