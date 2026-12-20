@@ -105,9 +105,9 @@ Node のメジャーや Playwright を上げるときは、nagiyu-platform が�
 
 ### イメージの新しい版が出たら、`@nagiyu/toolchain` の更新を待たずにタグを替える
 
-イメージは、`@nagiyu/toolchain` の版を変えずに作り直されることがある (Node のパッチだけを上げる作り直しなど)。各リポジトリは、新しい版のタグが公開されたら、`@nagiyu/toolchain` の更新を待たずに、workflow が指すイメージのタグを新しい版に替える。替えた PR の CI が、Node の主版や Playwright の版が合わずに落ちるときは、上のとおり `@nagiyu/toolchain` を上げる PR の中で替える。
+イメージは、`@nagiyu/toolchain` の版を変えずに作り直されることがある (Node のパッチだけを上げる作り直しなど)。各リポジトリは、新しい版のタグが公開されたら、`@nagiyu/toolchain` の更新を待たずに、workflow が指すイメージのタグを新しい版に替える。Node のメジャーや Playwright を上げたイメージだと分かっているときと、替えた PR の CI が Node のメジャーや Playwright の版が合わずに落ちたときは、上のとおり `@nagiyu/toolchain` を上げる PR の中で替える。CI がほかの理由で落ちたときは、その理由を直す。
 
-タグを替える機会を `@nagiyu/toolchain` の更新に限ると、`@nagiyu/toolchain` の版が動かない間に作り直されたイメージが使われず、古いイメージのまま動き続けるためである。替えてよいかを CI で決めるのは、Node の主版のずれは `engine-strict=true` の `npm install` が、Playwright の版のずれは E2E がブラウザを見つけられないことで落ち、イメージの中身を読みに行かずに分かるためである。
+タグを替える機会を `@nagiyu/toolchain` の更新に限ると、`@nagiyu/toolchain` の版が動かない間に作り直されたイメージが使われず、古いイメージのまま動き続けるためである。ずれを CI で見分けるのは、Node のメジャーのずれは、どのジョブでも `engine-strict=true` の `npm install` で落ち、Playwright の版のずれは、ブラウザを使う E2E で落ちるためである。E2E を持たないリポジトリは、ブラウザを使わないので、Playwright の版のずれの影響を受けない。自分の `@nagiyu/toolchain` が最新かどうかで決める形は採らない。イメージと `@nagiyu/toolchain` は別のワークフローで公開され、片方の公開が遅れたり失敗したりすると、最新の `@nagiyu/toolchain` とイメージが合わない間ができるためである。
 
 ### `@types/node` の主版は、Node のランタイムの主版に合わせる
 

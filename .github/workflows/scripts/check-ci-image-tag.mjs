@@ -43,9 +43,8 @@ export const MAX_TAG_PAGES = 100;
 
 // 式は最初の `}}` までを 1 つとする。2 つの式とその間を 1 つに読まないよう、`}}` をまたがない
 const EXPRESSION = String.raw`\$\{\{(?:(?!\}\}).)*\}\}`;
-// タグに続くと、別のタグの一部とみなす文字 (`base-v4-rc`、`base-v4@sha256:...` など)。
-// `.` は文の終わりに来うるので含めない
-const TAG_CONTINUATION = String.raw`[A-Za-z0-9_@:/+-]`;
+// タグに続くと、別のタグの一部とみなす文字 (`base-v4-rc`、`base-v4@sha256:...`、`base-v4.1` など)
+const TAG_CONTINUATION = String.raw`[A-Za-z0-9_.@:/+-]`;
 // 版は先頭に 0 を付けない。公開されるタグの版は整数をそのまま書いたもので、`v03` は別のタグになるため
 const VERSION = String.raw`(0|[1-9]\d*)`;
 const REFERENCE_PATTERN = new RegExp(
@@ -58,31 +57,33 @@ const REFERENCE_TEXT_PATTERN = new RegExp(String.raw`(?:${EXPRESSION}|[^\s'",\])
 const EXPRESSION_PATTERN = new RegExp(EXPRESSION, 'g');
 const PUBLISHED_TAG_PATTERN = new RegExp(String.raw`^([A-Za-z0-9_.-]+?)-v${VERSION}$`);
 const RETRY_HINT =
-  '再実行するか、Issue を閉じて次の週の実行を待ってください。続くときは GHCR の状態を確かめてください';
+  'この Issue を閉じてから週次のワークフローを再実行するか、次の週の実行を待ってください。続くときは GHCR の状態を確かめてください';
 
-export const ERROR_MESSAGES = {
+export const ERROR_MESSAGES = Object.freeze({
   TAGS_FETCH_FAILED: (reason) =>
     `CI の共通のイメージのタグの一覧を取得できません (${RETRY_HINT}): ${reason}`,
   NO_VERSIONED_TAGS:
     'CI の共通のイメージのタグの一覧に、<種類>-v<整数> の形のタグがありません。公開のワークフローの結果を確かめてください',
   WORKFLOWS_READ_FAILED: (reason) => `workflow を読めません: ${reason}`,
   TAGS_FIXTURE_NULL: 'フィクスチャがタグの一覧の取得失敗を示しています',
-  TAGS_NOT_STRING_ARRAY: `タグの一覧が文字列の配列ではありません (${RETRY_HINT})`,
+  TAGS_NOT_STRING_ARRAY: 'タグの一覧が文字列の配列ではありません',
   TAGS_BODY_INVALID: 'タグの一覧の応答に tags がありません',
   TOKEN_HTTP: (status) => `トークンの取得が HTTP ${status} で失敗しました`,
   TOKEN_MISSING: 'トークンの応答に token がありません',
   TAGS_HTTP: (status) => `タグの一覧の取得が HTTP ${status} で失敗しました`,
   FOREIGN_NEXT_PAGE: (url) => `次のページの URL が GHCR の外を指しています: ${url}`,
   TOO_MANY_PAGES: `タグの一覧が ${MAX_TAG_PAGES} ページを超えました`,
-};
+});
 
-export const INVALID_REASONS = {
+export const INVALID_REASONS = Object.freeze({
   UNREADABLE: '参照の書き方を読めません。<種類>-v<整数> の形で書いてください',
-  KIND_NOT_FOUND: '指す種類のタグが、公開済みのタグの一覧にありません',
-  VERSION_NOT_FOUND: '指す版のタグが、公開済みのタグの一覧にありません',
+  KIND_NOT_FOUND:
+    '指す種類のタグが、公開済みのタグの一覧にありません。公開済みのタグを指すように直してください',
+  VERSION_NOT_FOUND:
+    '指す版のタグが、公開済みのタグの一覧にありません。公開済みのタグを指すように直してください',
   PARTIALLY_PUBLISHED:
     '指しうる種類の一部にしか、新しい版が出ていません。公開の結果を確かめるか、種類の書き方を絞ってください',
-};
+});
 
 /** UTF-16 のコード単位の順で比べる。 */
 function compareStrings(a, b) {
@@ -215,8 +216,8 @@ export function findReferences(files) {
  * 参照ごとに最新の版と比べ、古いものと判定できないものを集める。
  * 式を含む種類は、どの種類を指すかが分からないので、式の外の文字列が合い、参照の版のタグを持つ
  * 種類に絞り、それらすべてに出ている最大の版を最新とする。出ていないタグへ替えるよう知らせないため。
- * 一部の種類にしか新しい版が無いときは、公開の遅れか作るのをやめた種類かを見分けられないので、
- * 判定できない参照として出す。
+ * 最新の版が参照の版と同じで、一部の種類にだけもっと新しい版があるときは、公開の遅れか
+ * 作るのをやめた種類かを見分けられないので、判定できない参照として出す。
  * @param {ReturnType<typeof scanReferences>['matched']} references
  * @param {Map<string, Set<number>>} versions
  */
@@ -254,7 +255,6 @@ function evaluateReferences(references, versions) {
     if (ref.version < latest) {
       stale.push({ file: ref.file, tag: ref.tag, version: ref.version, latest });
     } else if (candidates.some((set) => Math.max(...set) > ref.version)) {
-      // 一部の種類にだけ新しい版がある。出ていないタグは知らせないが、黙ってもいない
       invalid.push({ file: ref.file, text: ref.tag, reason: INVALID_REASONS.PARTIALLY_PUBLISHED });
     }
   }
@@ -285,7 +285,12 @@ export async function checkCiImageTag({ readFiles, getTags }) {
     try {
       versions = versionsByKind(tagsResult.value);
     } catch (error) {
-      errors.push(error.message);
+      // 形の合うタグが無いことは、公開の結果を確かめるという別の対処になるので包まない
+      errors.push(
+        error.message === ERROR_MESSAGES.NO_VERSIONED_TAGS
+          ? error.message
+          : ERROR_MESSAGES.TAGS_FETCH_FAILED(error.message)
+      );
     }
   }
 
