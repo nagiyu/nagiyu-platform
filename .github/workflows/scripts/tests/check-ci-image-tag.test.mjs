@@ -85,6 +85,16 @@ test('NBSP は参照の終わりにしない', async () => {
   );
 });
 
+test('U+2028・U+2029 は参照の終わりにしない', async () => {
+  const content = [`a: ${IMAGE}:base-v3\u2028x`, `b: ${IMAGE}:base-v3\u2029y`].join('\n');
+  const result = await run([file('a.yml', content)], ['base-v3', 'base-v4']);
+  assert.deepEqual(result.stale, []);
+  assert.deepEqual(
+    result.invalid.map((i) => i.text),
+    ['base-v3\u2028x', 'base-v3\u2029y']
+  );
+});
+
 test('全角の空白は参照の終わりにしない', async () => {
   const result = await run([file('a.yml', `a: ${IMAGE}:base-v3\u3000x`)], ['base-v3', 'base-v4']);
   assert.deepEqual(result.stale, []);
@@ -931,13 +941,11 @@ test('NBSP の直後の # は、コメントの始まりにしない', () => {
   );
 });
 
-test('U+2028 は行を分けず、参照の終わりにもしない', async () => {
-  const content = [`a: x\u2028# ${IMAGE}:base-v1`, `b: ${IMAGE}:base-v3\u2028x`].join('\n');
-  const result = await run([file('a.yml', content)], ['base-v1', 'base-v3', 'base-v4']);
-  assert.deepEqual(tagsOf(result), ['base-v1->4']);
+test('U+2028・U+2029 では行を分けず、その直後の # もコメントの始まりにしない', () => {
+  const content = [`a: x\u2028# ${IMAGE}:base-v1`, `b: x\u2029# ${IMAGE}:base-v2`].join('\n');
   assert.deepEqual(
-    result.invalid.map((i) => i.text),
-    ['base-v3\u2028x']
+    findReferences([file('a.yml', content)]).map((r) => r.version),
+    [1, 2]
   );
 });
 
