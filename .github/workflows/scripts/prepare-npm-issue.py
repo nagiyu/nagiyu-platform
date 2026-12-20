@@ -139,11 +139,14 @@ def build_toolchain_range_summary(count: int, failed: bool) -> str:
 def code_span(text: str) -> str:
     """Markdown のコード表記にする。
 
-    中にあるバッククォートの並びで表記が閉じないよう、いちばん長い並びより 1 つ多い数で囲む。
+    中のバッククォートの並びで表記が閉じないよう、いちばん長い並びより 1 つ多い数で囲む。
+    中にバッククォートがあるときと、両端が空白のときは、前後に空白を 1 つずつ挟む。
+    CommonMark は、両端の空白を 1 つずつ取り除いて表示するので、挟んだ空白は見えず、
+    囲みと中身の先頭・末尾のバッククォートがつながることと、中身の両端の空白が消えることを防げる。
     """
     longest = max((len(run) for run in re.findall('`+', text)), default=0)
     fence = '`' * (longest + 1)
-    pad = ' ' if longest > 0 else ''
+    pad = ' ' if longest > 0 or (text.startswith(' ') and text.endswith(' ')) else ''
     return f'{fence}{pad}{text}{pad}{fence}'
 
 
@@ -158,12 +161,12 @@ def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
     lines = []
     for item in stale:
         lines.append(
-            f"- {code_span(str(item.get('file')))}: {code_span('ci:' + str(item.get('tag')))}"
+            f"- {code_span(str(item.get('file') or ''))}: {code_span('ci:' + str(item.get('tag') or ''))}"
             f" → v{item.get('latest')}"
         )
     for item in invalid:
         lines.append(
-            f"- {code_span(str(item.get('file')))}: {code_span('ci:' + str(item.get('text')))}"
+            f"- {code_span(str(item.get('file') or ''))}: {code_span('ci:' + str(item.get('text') or ''))}"
             f" を判定できません（{item.get('reason')}）"
         )
     for message in errors:

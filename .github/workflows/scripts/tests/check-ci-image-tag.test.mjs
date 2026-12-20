@@ -76,13 +76,10 @@ test('参照の終わりの記号の直前の参照も読む', () => {
   );
 });
 
-test('全角の空白は参照の終わりにしない', async () => {
+test('全角の空白も参照の終わりにする', async () => {
   const result = await run([file('a.yml', `a: ${IMAGE}:base-v3\u3000x`)], ['base-v3', 'base-v4']);
-  assert.deepEqual(result.stale, []);
-  assert.deepEqual(
-    result.invalid.map((i) => i.text),
-    ['base-v3\u3000x']
-  );
+  assert.deepEqual(tagsOf(result), ['base-v3->4']);
+  assert.deepEqual(result.invalid, []);
 });
 
 test('判定できない参照の文字列は、式の外の参照の終わりで切り、式の中では切らない', async () => {
@@ -165,7 +162,7 @@ test('タブの直後の # も、コメントの始まりにする', () => {
   );
 });
 
-test('空白の直後でない # は、コメントの始まりにしない', () => {
+test('空白文字の直後でない # は、コメントの始まりにしない', () => {
   const content = `run: echo x#${IMAGE}:base-v3`;
   assert.deepEqual(
     findReferences([file('a.yml', content)]).map((r) => r.version),
@@ -419,6 +416,9 @@ test('タグの一覧のうち、式を含むタグは除く', async () => {
     result.invalid.map((i) => i.reason),
     [INVALID_REASONS.VERSION_NOT_FOUND]
   );
+  const literal = await run([file('a.yml', `${IMAGE}:base-v3`)], ['base-v3', '${{ x }}-v9']);
+  assert.deepEqual(literal.stale, []);
+  assert.deepEqual(literal.invalid, []);
 });
 
 test('版の先頭に 0 を付けた参照は、読めない書き方として扱う', async () => {
@@ -890,12 +890,11 @@ test('形の合うタグが無いときと、それ以外の一覧の失敗と�
     },
   });
   assert.deepEqual(noShape.errors, [ERROR_MESSAGES.NO_VERSIONED_TAGS]);
+  assert.match(noShape.errors[0], /公開/);
   assert.deepEqual(notArray.errors, [
     ERROR_MESSAGES.TAGS_FETCH_FAILED(ERROR_MESSAGES.TAGS_NOT_STRING_ARRAY),
   ]);
   assert.deepEqual(fetchFailed.errors, [ERROR_MESSAGES.TAGS_FETCH_FAILED('取得の失敗')]);
-  // 形の合うタグが無いときだけ、取得の失敗の前置きを付けない
-  assert.ok(!noShape.errors[0].startsWith(ERROR_MESSAGES.TAGS_FETCH_FAILED('').split(':')[0]));
 });
 
 test('形の合うタグが無いときも、読めない書き方の参照は invalid に積む', async () => {
@@ -906,15 +905,15 @@ test('形の合うタグが無いときも、読めない書き方の参照は i
   );
 });
 
-test('全角の空白の直後の # は、コメントの始まりにしない', () => {
+test('全角の空白の直後の # も、コメントの始まりにする', () => {
   const content = `container: ${IMAGE}:base-v3\u3000#${IMAGE}:base-v1`;
   assert.deepEqual(
     findReferences([file('a.yml', content)]).map((r) => r.version),
-    [1]
+    [3]
   );
 });
 
-test('CR は参照の終わりで、CR の直後の # もコメントの始まりにする', () => {
+test('CR だけの改行も行を分け、次の行の行頭の # をコメントの始まりにする', () => {
   const content = `container: ${IMAGE}:base-v3\r# ${IMAGE}:base-v1\r\nimage: ${IMAGE}:base-v4\r\n`;
   assert.deepEqual(
     findReferences([file('a.yml', content)]).map((r) => r.version),
