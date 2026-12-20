@@ -26,6 +26,7 @@ description: Draft PR を作成する。作業ブランチから、版の integr
 | 配るものを変えない変更 (docs、`CLAUDE.md`、`.claude/skills`、運用ルールなど) | `develop` |
 | nagiyu-platform とテンプレート | `develop` (版も integration も持たない) |
 
+- 「配るものを変えない変更」の行の例外として、リリースを中断して起票した、直す Issue (本文に、そう書かれている) の変更は、文書だけでも、Issue のマイルストーンの版の `integration/vX.Y.Z` へ出す。
 - 配るものを変える変更で、Issue に版のマイルストーンが無い (無い、または `Backlogs`) ときは、版を選ばず、PR を出さない。人に版を求める (窓口なら「【判断待ち】」。[Issue の窓口の規約](../../../docs/platform/rules/issue-desk.md))。マイルストーンを付けるのは人である。
 - 前の PR の上に積む PR は、前の PR のブランチをターゲットにする。
 
