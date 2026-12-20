@@ -96,7 +96,7 @@ AWS へデプロイするリポジトリで行う。インフラの定義と、�
 2. dev へデプロイするワークフローを、ブランチに `integration/vX.Y.Z` を指定して手動実行する。入力は、環境 `dev`、`mode` は `deploy` (デプロイまで行う)、`pr-number` は 1 の番号、`hold` は `true` にする。ロックのキーのブランチ名と、dev に載る中身は、手動実行したブランチで決まる。
 
     ```bash
-    gh workflow run <デプロイのワークフロー> --ref integration/vX.Y.Z -f environment=dev -f mode=deploy -f pr-number=<1 の番号> -f hold=true
+    gh api -X POST repos/{owner}/{repo}/actions/workflows/<デプロイのワークフローのファイル名>/dispatches -f ref=integration/vX.Y.Z -f 'inputs[environment]=dev' -f 'inputs[mode]=deploy' -f 'inputs[pr-number]=<1 の番号>' -f 'inputs[hold]=true'
     ```
 
 3. デプロイの成功と、`{リポジトリ名}/current` に integration の最新のコミットが載っていること、各サービスが応答することを確かめる。ほかのブランチのロックで止まったら (run は成功で終わるが、ロックは取れておらず、dev にも載っていない)、ロックが消えるのを見て、2 と同じ入力で手動実行で流し直す ([ブランチの規約](../../../docs/platform/rules/branching.md) の「dev 環境」)。
