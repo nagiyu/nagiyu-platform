@@ -85,21 +85,21 @@ AWS へデプロイするリポジトリで行う。インフラの定義と、�
 
 dev へデプロイするリポジトリでは、最終確認を始めるときに、integration のデプロイを手動実行で流し、最終確認のロックを持ち越しとして取る。なぜ手動実行で取るかは、リリースの規約の「リリースは、版全体の差分をレビューし、integration で版を上げ、最終確認を経て、develop、master の順に出す」にある。
 
-1. 渡す PR 番号を決める。integration に最後に入った PR (`merged_at` がいちばん新しいもの) の番号にする。
+1. 渡す PR 番号を決める。integration に最後に入った PR (下のコマンドが出す `merged_at` がいちばん新しいもの) の番号にする。
 
     ```bash
-    gh api "repos/{owner}/{repo}/pulls?base=integration/vX.Y.Z&state=closed&per_page=100" --jq '[.[] | select(.merged_at)] | sort_by(.merged_at) | last | .number'
+    gh api "repos/{owner}/{repo}/pulls?base=integration/vX.Y.Z&state=closed&per_page=100" --jq '.[] | select(.merged_at) | "\(.merged_at) \(.number)"'
     ```
 
     閉じた PR が 100 件を超えるときは、`&page=2` から、`--jq` を外した結果が空の配列になるまで続けて引き、全体で `merged_at` がいちばん新しいものを選ぶ。
 
-2. dev へデプロイするワークフローを、ブランチに `integration/vX.Y.Z` を指定して手動実行する。入力は、`environment` は `dev`、`mode` は `deploy` (デプロイまで行う)、`pr-number` は 1 の番号、`hold` は `true` にする。ロックのキーのブランチ名と、dev に載る中身は、手動実行したブランチで決まる。
+2. dev へデプロイするワークフローを、ブランチに `integration/vX.Y.Z` を指定して手動実行する。入力は、`environment` は `dev`、`mode` は `deploy` (デプロイまで行う)、`pr-number` は 1 の番号、`hold` は `true` にする。入力の名前は、そのリポジトリのデプロイのワークフローに合わせる (下は、サービスの雛形のワークフローの例)。ロックのキーのブランチ名と、dev に載る中身は、手動実行したブランチで決まる。
 
     ```bash
     gh api -X POST repos/{owner}/{repo}/actions/workflows/<デプロイのワークフローのファイル名>/dispatches -f ref=integration/vX.Y.Z -f 'inputs[environment]=dev' -f 'inputs[mode]=deploy' -f 'inputs[pr-number]=<1 の番号>' -f 'inputs[hold]=true'
     ```
 
-3. デプロイの成功と、`{リポジトリ名}/current` に integration の最新のコミットが載っていること、各サービスが応答することを確かめる。ほかのブランチのロックで止まったら (ロックは取れておらず、dev にも載っていない)、ロックが消えるのを見て、2 と同じ入力で手動実行で流し直す ([ブランチの規約](../../../docs/platform/rules/branching.md) の「dev 環境」)。
+3. デプロイの成功と、`{リポジトリ名}/current` に integration の最新のコミットが載っていること、各サービスが応答することを確かめる。止まったかどうかは、run の結果ではなく、`current` に integration の最新のコミットが載っているかで見分ける。ほかのブランチのロックで止まったら (ロックは取れておらず、dev にも載っていない)、ロックが消えるのを見て、2 と同じ入力で手動実行で流し直す ([ブランチの規約](../../../docs/platform/rules/branching.md) の「dev 環境」)。
 
 反映確認を終えてから、確かめることの確認を始める。
 
@@ -190,7 +190,7 @@ master 向けの PR がマージされたら、規約の「リリースのあと
 2. 直す Issue を、そのリポジトリに起票する。本文には、指摘 (または問題) と、その根拠、リリースを中断して起票したこと、見つけたリリースの Issue を書く。着手可能タイミングは「すぐ」と書く。
 3. マイルストーンに、中断した版を付ける。直すものが文書だけでも付ける。
 4. ラベル `claude` を付ける。ほかの操作と分けて、最後に付ける。ラベルが無ければ、同じ名前で作ってから付ける (コマンドは [`release-check`](../release-check/SKILL.md) の「2. リリースの Issue を立てる」と同じ)。
-5. 手順 6 か 7 で中断したときは、自分の最終確認のロックを消す。キーは、手順 6 の反映確認の手動実行に渡した番号の `pr-<手動実行に渡した番号>.hold` である。ほかのロックは消さない。
+5. 手順 6 か 7 で中断したときは、自分の最終確認のロックがあれば消す。キーは、手順 6 の反映確認の手動実行に渡した番号の `pr-<手動実行に渡した番号>.hold` である。ほかのロックは消さない。
 
     ```bash
     aws s3 rm --profile nagiyu-dev s3://nagiyu-dev-lock/<リポジトリ名>/integration/vX.Y.Z/pr-<手動実行に渡した番号>.hold
