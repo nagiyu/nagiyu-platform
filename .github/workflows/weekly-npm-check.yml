@@ -106,6 +106,15 @@ jobs:
           ENCODED=$(base64 -w 0 "$OUTPUT_FILE")
           echo "toolchain_range=$ENCODED" >> "$GITHUB_OUTPUT"
 
+      - name: Check CI image tag
+        id: ci_image_tag
+        run: |
+          OUTPUT_FILE=$(mktemp)
+          node .github/workflows/scripts/check-ci-image-tag.mjs > "$OUTPUT_FILE"
+          # Base64エンコードして安全に保存
+          ENCODED=$(base64 -w 0 "$OUTPUT_FILE")
+          echo "ci_image_tag=$ENCODED" >> "$GITHUB_OUTPUT"
+
       - name: Prepare issue body
         id: issue_body
         env:
@@ -114,6 +123,7 @@ jobs:
           DUPLICATES: ${{ steps.duplicates.outputs.duplicates }}
           INCONSISTENCY: ${{ steps.inconsistency.outputs.inconsistency }}
           TOOLCHAIN_RANGE: ${{ steps.toolchain_range.outputs.toolchain_range }}
+          CI_IMAGE_TAG: ${{ steps.ci_image_tag.outputs.ci_image_tag }}
           NEXT_DATE: ${{ steps.next_check.outputs.next_date }}
         run: |
           CREATE_TIME=$(TZ=Asia/Tokyo date +"%Y-%m-%d %H:%M JST")

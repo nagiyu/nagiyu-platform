@@ -3,7 +3,8 @@
 週次npm管理レポート Issue の本文を生成するスクリプト
 
 各チェックスクリプト（check-npm-audit.sh / check-npm-outdated.sh /
-check-duplicates.sh / check-version-inconsistency.sh / check-toolchain-range.mjs）は「再実行で得られる
+check-duplicates.sh / check-version-inconsistency.sh / check-toolchain-range.mjs /
+check-ci-image-tag.mjs）は「再実行で得られる
 情報は載せない」方針のもと、markdown ではなく単一行JSON（事実のみ）を出力する。
 本スクリプトはそれらをBase64デコード・JSONパースしたうえでテンプレートに
 埋め込み、本文レイアウトを一元管理する。
@@ -14,6 +15,7 @@ check-duplicates.sh / check-version-inconsistency.sh / check-toolchain-range.mjs
   DUPLICATES - check-duplicates.sh の出力（Base64エンコード済みJSON）
   INCONSISTENCY - check-version-inconsistency.sh の出力（Base64エンコード済みJSON）
   TOOLCHAIN_RANGE - check-toolchain-range.mjs の出力（Base64エンコード済みJSON）
+  CI_IMAGE_TAG - check-ci-image-tag.mjs の出力 (Base64 エンコード済み JSON)
   NEXT_DATE - 次回チェック予定日
   CREATE_TIME - 作成日時
 """
@@ -21,24 +23,39 @@ check-duplicates.sh / check-version-inconsistency.sh / check-toolchain-range.mjs
 import base64
 import json
 import os
+import re
 import sys
 from datetime import datetime
+from typing import Any
 from zoneinfo import ZoneInfo
 
 ERROR_MESSAGES = {
     'DECODE_FAILED': 'Base64のデコードに失敗しました（{name}）: {error}',
     'JSON_PARSE_FAILED': 'JSONの解析に失敗しました（{name}）: {error}',
     'TEMPLATE_NOT_FOUND': 'テンプレートファイルが見つかりません: {path}',
+    'CI_IMAGE_TAG_NO_REASON': 'CI の共通のイメージのタグの検査が失敗を返しましたが、理由が出ていません。check-ci-image-tag.mjs の出力を確かめてください',
+    'CI_IMAGE_TAG_EMPTY': 'CI の共通のイメージのタグの検査の出力がありません。check-ci-image-tag.mjs の実行のログを確かめてください',
+    'CI_IMAGE_TAG_NOT_OBJECT': 'CI の共通のイメージのタグの検査の出力がオブジェクトではありません。check-ci-image-tag.mjs の出力を確かめてください',
+    'CI_IMAGE_TAG_ERROR_NOT_BOOL': 'CI の共通のイメージのタグの検査の出力の error が真偽値でも null でもありません。check-ci-image-tag.mjs の出力を確かめてください',
+    'CI_IMAGE_TAG_NOT_LIST': 'CI の共通のイメージのタグの検査の出力の {key} が配列でも null でもありません。check-ci-image-tag.mjs の出力を確かめてください',
+    'CI_IMAGE_TAG_ITEM_TYPE_INVALID': 'CI の共通のイメージのタグの検査の出力の {key} の要素が{expected}でも null でもありません。check-ci-image-tag.mjs の出力を確かめてください',
 }
 
 TEMPLATE_PATH = '.github/workflows/templates/weekly-npm-body.md'
+
+# 検査の出力が無いことを、空のオブジェクトと区別するための印
+NO_OUTPUT = object()
 
 # チェックの実行自体に失敗した項目の件数セルに入れる表記
 FAILED_CELL = '取得失敗'
 
 
-def decode_json_env(name: str, default: dict) -> dict:
-    """環境変数からBase64エンコードされたJSONを取得してデコードする。"""
+def decode_json_env(name: str, default: Any) -> Any:
+    """環境変数からBase64エンコードされたJSONを取得してデコードする。
+
+    戻り値は JSON の任意の値か default で、オブジェクトとは限らない。
+    デコードや解析に失敗したときは、戻らずに run ごと終える。
+    """
     encoded = os.environ.get(name, '')
     if not encoded:
         return default
@@ -57,6 +74,56 @@ def decode_json_env(name: str, default: dict) -> dict:
     except Exception as e:
         print(ERROR_MESSAGES['JSON_PARSE_FAILED'].format(name=name, error=e), file=sys.stderr)
         sys.exit(1)
+
+
+def read_ci_image_tag(output: object) -> tuple:
+    """CI の共通のイメージのタグの検査の出力から、(失敗の有無, `stale`, `invalid`, `errors`) を取り出す。
+
+    並びが `null` か欠けていれば空にし、`null` の要素は除く。それ以外の形の違いは、
+    検査の誤りを崩れた本文で隠さず、ほかの検査の結果の起票も止めないよう、
+    この検査の取得の失敗として扱う。形が違えば、出力のほかの部分も信じずに捨てる。
+    出力が無いことは、何も見つからなかったことと取り違えないよう、取得の失敗とする。
+    空のオブジェクトは失敗にしない。
+    `error` は `null` か欠けていれば偽とし、空白だけの理由は除く。サマリーと節が食い違わないよう、
+    `error` が真か理由が 1 つでもあれば失敗とし、`error` が真で理由が 1 つも無いときは、
+    理由が出ていない旨を `errors` に入れて返す。
+    """
+    def shape_error(message_key: str, **values) -> tuple:
+        message = ERROR_MESSAGES[message_key].format(**values)
+        print(message, file=sys.stderr)
+        return True, [], [], [message]
+
+    if output is NO_OUTPUT:
+        return shape_error('CI_IMAGE_TAG_EMPTY')
+    if not isinstance(output, dict):
+        return shape_error('CI_IMAGE_TAG_NOT_OBJECT')
+    error = output.get('error')
+    if error is None:
+        error = False
+    if not isinstance(error, bool):
+        return shape_error('CI_IMAGE_TAG_ERROR_NOT_BOOL')
+    lists = []
+    for key, item_type, expected in (
+        ('stale', dict, 'オブジェクト'),
+        ('invalid', dict, 'オブジェクト'),
+        ('errors', str, '文字列'),
+    ):
+        items = output.get(key)
+        if items is None:
+            lists.append([])
+            continue
+        if not isinstance(items, list):
+            return shape_error('CI_IMAGE_TAG_NOT_LIST', key=key)
+        kept = [i for i in items if i is not None]
+        if not all(isinstance(i, item_type) for i in kept):
+            return shape_error('CI_IMAGE_TAG_ITEM_TYPE_INVALID', key=key, expected=expected)
+        lists.append(kept)
+    stale, invalid, errors = lists
+    errors = [m for m in errors if m.strip()]
+    if error and not errors:
+        errors = [ERROR_MESSAGES['CI_IMAGE_TAG_NO_REASON']]
+        print(errors[0], file=sys.stderr)
+    return error or bool(errors), stale, invalid, errors
 
 
 def format_package_list(packages: list) -> str:
@@ -133,6 +200,65 @@ def build_toolchain_range_summary(count: int, failed: bool) -> str:
     return FAILED_CELL if failed else str(count)
 
 
+def shown(value) -> str:
+    """本文に出す値にする。値が無いときに `None` の文字を出さない。"""
+    return '' if value is None else str(value)
+
+
+def code_span(text: str) -> str:
+    """Markdown のコード表記にする。
+
+    中のバッククォートの並びで表記が閉じないよう、いちばん長い並びより 1 つ多い数で囲む。
+    CommonMark は、中身が半角の空白だけでなければ、両端の半角の空白を 1 つずつ取り除いて表示する。
+    そのため、中にバッククォートがあるときと、両端が半角の空白のときに挟む空白は見えず、
+    囲みと中身の先頭・末尾のバッククォートがつながることと、中身の両端の空白が消えることを防げる。
+    中身が半角の空白だけのときは取り除かれないので挟まない。空のときは、囲みがつながって
+    コード表記にならないので、空白を 1 つ入れる。
+    """
+    if text.strip(' ') == '':
+        return '` `' if text == '' else f'`{text}`'
+    longest = max((len(run) for run in re.findall('`+', text)), default=0)
+    fence = '`' * (longest + 1)
+    pad = ' ' if longest > 0 or (text.startswith(' ') and text.endswith(' ')) else ''
+    return f'{fence}{pad}{text}{pad}{fence}'
+
+
+def build_ci_image_tag_section(stale: list, invalid: list, errors: list) -> str:
+    """CI の共通のイメージの古いタグの節を組み立てる。
+
+    該当も判定できない参照も失敗も無ければセクションごと省略する。
+    `stale`・`invalid`・`errors` の `None` の要素は、呼び出し側で除いてから渡す。サマリーの件数は、
+    `stale` と `invalid` から `None` を除いた並びで数えるので、節も同じ並びで組み立てて食い違わないようにする。
+    `errors` も、本文に空の失敗の行を出さないよう、同じく除く。
+    """
+    if not stale and not invalid and not errors:
+        return ''
+
+    lines = []
+    for item in stale:
+        lines.append(
+            f"- {code_span(shown(item.get('file')))}: {code_span('ci:' + shown(item.get('tag')))}"
+            f" → v{shown(item.get('latest'))}"
+        )
+    for item in invalid:
+        lines.append(
+            f"- {code_span(shown(item.get('file')))}: {code_span('ci:' + shown(item.get('text')))}"
+            f" を判定できません（{shown(item.get('reason'))}）"
+        )
+    for message in errors:
+        lines.append(f'- {FAILED_CELL}: {shown(message)}')
+
+    return '\n## CI の共通のイメージの古いタグ\n\n' + '\n'.join(lines) + '\n'
+
+
+def build_ci_image_tag_summary(stale_count: int, invalid_count: int, failed: bool) -> str:
+    """判定できない参照だけの週に、表が 0 で問題なしに見えないよう件数を添える。"""
+    base = FAILED_CELL if failed else str(stale_count)
+    if invalid_count > 0:
+        return f'{base}（ほか判定できない参照 {invalid_count}）'
+    return base
+
+
 def count_cell(value: int, failed: bool) -> str:
     """取得に失敗したチェックの件数セルは 0 と区別できる表記にする。"""
     return FAILED_CELL if failed else str(value)
@@ -143,6 +269,8 @@ def build_policy_line(
     high: int,
     failed_sources: list,
     toolchain_range_count: int = 0,
+    ci_image_stale_count: int = 0,
+    ci_image_invalid_count: int = 0,
 ) -> str:
     """対応方針の行を組み立てる。
 
@@ -167,6 +295,18 @@ def build_policy_line(
             '範囲を上げる Issue を、ラベルを付けずに nagiyu-platform に起票してください。'
             '同じ道具の Issue がもう開いていれば、立てません。'
         )
+    if ci_image_stale_count > 0:
+        lines.append(
+            '📌 CI の共通のイメージに新しい版が出ています。'
+            'workflow の、節に書いた箇所のタグを、節に書いた版に替えてください。'
+            '替えるときは、docs/platform/specs/ci/ci-image-build.md の「手順」にある、'
+            'イメージを使う側を替える項目に沿ってください。'
+        )
+    if ci_image_invalid_count > 0:
+        lines.append(
+            '📌 CI の共通のイメージのタグに、判定できない参照があります。'
+            '節に書いた理由に沿って、参照を直すか、公開の結果を確かめてください。'
+        )
     return '\n'.join(lines)
 
 
@@ -188,6 +328,11 @@ def main():
     if toolchain_range_failed:
         failed_sources.append('@nagiyu/toolchain の範囲')
     toolchain_out_of_range = toolchain_range.get('outOfRange', [])
+    ci_image_failed, ci_image_stale, ci_image_invalid, ci_image_errors = read_ci_image_tag(
+        decode_json_env('CI_IMAGE_TAG', NO_OUTPUT)
+    )
+    if ci_image_failed:
+        failed_sources.append('CI の共通のイメージのタグ')
 
     critical = audit.get('critical', 0)
     high = audit.get('high', 0)
@@ -250,8 +395,23 @@ def main():
         build_toolchain_range_section(toolchain_out_of_range, toolchain_range.get('errors', [])),
     )
     result = result.replace(
+        '{{CI_IMAGE_TAG_COUNT}}',
+        build_ci_image_tag_summary(len(ci_image_stale), len(ci_image_invalid), ci_image_failed),
+    )
+    result = result.replace(
+        '{{CI_IMAGE_TAG_SECTION}}',
+        build_ci_image_tag_section(ci_image_stale, ci_image_invalid, ci_image_errors),
+    )
+    result = result.replace(
         '{{POLICY_LINE}}',
-        build_policy_line(critical, high, failed_sources, len(toolchain_out_of_range)),
+        build_policy_line(
+            critical,
+            high,
+            failed_sources,
+            len(toolchain_out_of_range),
+            len(ci_image_stale),
+            len(ci_image_invalid),
+        ),
     )
 
     # テンプレート自身の末尾の改行をそのまま保つ
