@@ -43,7 +43,7 @@ integration の目的は `CLAUDE.md` の「integration の考え方」を正と�
 
 ### 配るものを変える変更は、dev に出るかによらず、その版の integration に載せる
 
-配るものとは、サービスのイメージ、基盤のスタック、部品のパッケージなど、リリースで出す資材である。ファイルの種類は問わない。デプロイは変更したファイルのパスで決まり、拡張子では決まらないためである。サービスのデプロイ対象に含まれる Markdown は配るものに入る。たとえば nagiyu-portal の技術記事 (`src/content/tech/`) は Markdown だが、アプリのイメージに入るため、その版の integration に載せ、dev 環境の描画を見て検証する。
+配るものとは、サービスのイメージ、基盤のスタック、部品のパッケージなど、リリースで出す資材である。ファイルの種類は問わない。デプロイは変更したファイルのパスで決まり、拡張子では決まらないためである。サービスのデプロイ対象に含まれる Markdown は配るものに入る。たとえば nagiyu-portal の技術記事 (`src/content/tech/`) は Markdown だが、アプリのイメージに入るため、その版の integration に載せ、dev 環境の描画を見て検証する。描画は、マージの前に見る。記事専用のブランチ (`integration/{Issue 番号}-{slug}`) から版の integration へ PR を出し、そのブランチを、PR の番号を渡した手動実行で dev 環境に載せる。このブランチは、マージの前に dev 環境へ載せるためだけのもので、版の integration ではない。手順は portal-article スキル (`.claude/skills/portal-article/SKILL.md`) にある。
 
 `CLAUDE.md` や `docs/` の更新、運用ルールの変更のように、配るものを変えないものは、integration を切らずに `develop` へ直接 PR を出してよい。ただし、リリースを中断して起票した、直す Issue ([リリースの規約](./release.md)) の変更は、文書だけでも、中断した版の integration に載せる。直す相手がその版の資材と食い違っており、版と一緒に直して出すためである。
 
