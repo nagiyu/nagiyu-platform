@@ -1,6 +1,6 @@
 ---
 name: portal-article
-description: Portal の技術記事を書く／既存記事を厚くするときに使う。どのリポジトリのセッションからでも使え、バグ対応で沼った直後に、その温度感のまま記事化するときにも使う。インタビューで書き手の一次体験を掘り、濃度が出なければ破棄する。トピックの新規製造はしない。記事を書いたセッションが、nagiyu-portal の記事の Issue の起票から、作業ブランチへの push、マイルストーンを待っての版の integration への Draft PR、dev の描画の確認、Issue のクローズまで受け持つ。
+description: Portal の技術記事を書く／既存記事を厚くするときに使う。どのリポジトリのセッションからでも使え、バグ対応で沼った直後に、その温度感のまま記事化するときにも使う。インタビューで書き手の一次体験を掘り、濃度が出なければ破棄する。トピックの新規製造はしない。記事を書いたセッションが、nagiyu-portal の記事の Issue の起票から、記事専用のブランチへの push、マイルストーンを待っての版の integration への Draft PR、マージの前の dev の描画の確認、Issue のクローズまで受け持つ。
 ---
 
 # Portal 記事の書き方（インタビュー方式）
@@ -75,14 +75,27 @@ Portal（nagiyu/nagiyu-portal の `src/content/tech/`）の技術記事は、**A
 
 1. nagiyu-portal を `add_repo` で足す (push まで要るので `access: "push"`)。
 2. nagiyu-portal に記事の Issue を立てる。ラベルは付けない。付けると nagiyu-portal の窓口が立ち、書いているセッションと受け持ちがぶつかる。本文に着手可能タイミングを書く (原稿が書けているなら「すぐ」)。マイルストーンは付けない。
-3. 記事を、作業ブランチ (名前は自由。integration 以外) に push する。作業ブランチへの push では、デプロイは走らない。
+3. 記事を、記事専用のブランチ `integration/{Issue 番号}-{slug}` (分岐元は `develop`) に push する。この push では、dev 環境にデプロイされない (PR のマージではないため、ワークフローは何もせずに成功で終わる)。
+   - 名前を `integration/` で始めるのは、nagiyu-portal の `deploy.yml` を起動できるブランチが、`develop` と `integration/**` だけのためである。版の integration (`integration/vX.Y.Z`) ではなく、マージの前に dev 環境へ載せるためだけのブランチである。
 4. 同じセッションが、記事の Issue に「【担当】(自分のセッションの URL)」のコメントを書く ([Issue の窓口の規約](../../../docs/platform/rules/issue-desk.md))。進捗会議がマイルストーンを見てラベル `claude` を付けても、立った窓口は「【担当】」を見て引く。
 5. マイルストーンが付くまで待つ。マイルストーンは人が付ける。記事のセッションは版を選ばないが、候補を人に勧めるのはよい。待つあいだ、同じセッションが、定期的に Issue のマイルストーンを確かめる。確かめる間隔は固定せず、その時の状況 (その版の Issue の進み具合、進捗会議の頃合いなど) を見て、セッションが決める。`send_later` で自分に確認を予約してよい。CLAUDE.md の、PR を待つためのチェックインを自発的に予約しない決まりは、PR の状態の確認の話であり、これはマイルストーンの確認なので当たらない。
-6. マイルストーンが付いたら、作業ブランチから、その版の `integration/vX.Y.Z` へ **Draft PR** を出す。integration が無ければ、`develop` から作る (→ [`pr-create`](../pr-create/SKILL.md)、[ブランチの規約](../../../docs/platform/rules/branching.md))。
+6. マイルストーンが付いたら、記事専用のブランチから、その版の `integration/vX.Y.Z` へ **Draft PR** を出す。integration が無ければ、`develop` から作る (→ [`pr-create`](../pr-create/SKILL.md)、[ブランチの規約](../../../docs/platform/rules/branching.md))。
    - 描画への指摘を、人が PR の差分に行単位でコメントできるようにするため。チャットで「何段落目の、どの文」と伝えるのはやりにくい。
-7. PR がマージされたら、デプロイを見届ける。ほかのブランチのロックで止まったら、ロックが消えるのを見て、手動実行で流し直す。`{リポジトリ名}/current` で自分の資材が載っていることを確かめてから、dev の描画を確かめる。人も `https://dev.nagiyu.com/tech/{slug}` で**レンダリング結果を確認**し、指摘する。薄いと感じたら ② に戻るか ④ の破棄へ。
-8. 指摘は、作業ブランチで直し、integration への新しい PR で取り込む。描画はマージのあとでしか見られないので、指摘への対応は、PR のマージとデプロイを挟んで繰り返す。PR のスレッドでの指摘は、返信までにとどめ、閉じるのは指摘した人に任せる。
-9. 描画の確認を終えたら、自分の PR のロックを消し、記事の Issue をクローズする。
+7. マージの前に、記事専用のブランチを dev 環境に載せる。同じセッションが、6 の PR の番号を渡して `deploy.yml` を起動する。
+
+    ```bash
+    gh api -X POST repos/nagiyu/nagiyu-portal/actions/workflows/deploy.yml/dispatches \
+      -f ref=integration/{Issue 番号}-{slug} \
+      -f 'inputs[environment]=dev' -f 'inputs[mode]=deploy' -f 'inputs[pr-number]={PR 番号}'
+    ```
+
+   - ほかのブランチのロックがあれば、デプロイされずに成功で終わる。ロックが消えるのを見て、起動し直す。
+   - デプロイが成功したら、`{リポジトリ名}/current` が記事専用のブランチの先頭を指していることを確かめてから、dev の描画を確かめる。人も `https://dev.nagiyu.com/tech/{slug}` で**レンダリング結果を確認**し、指摘する。薄いと感じたら ② に戻るか ④ の破棄へ。
+8. 指摘は、記事専用のブランチに push して直し、7 と同じように起動し直す。PR の差分と dev の描画が、マージを挟まずに更新される。PR のスレッドでの指摘は、返信までにとどめ、閉じるのは指摘した人に任せる。
+9. 人が描画の確認を終えたら、記事専用のブランチのロック (`{リポジトリ名}/integration/{Issue 番号}-{slug}/pr-{PR 番号}`) を消す。人がマージするのは、そのあとである。
+   - ロックの単位はブランチで、マージ元のロックを自動で消すのは、`develop` で走るデプロイだけである。記事専用のブランチのロックが残ったままマージすると、版の integration のデプロイが、ほかのブランチのロックとして止まる。
+   - 先にマージされて止まったら、ロックを消し、版の integration で、同じ PR の番号を渡して起動し直す。
+10. マージで走る版の integration のデプロイを見届ける。`{リポジトリ名}/current` が版の integration の先頭を指し、記事が開けることを確かめたら、自分の PR のロックを消し、記事の Issue をクローズする。記事が版の最後の Issue なら、リリースの条件を確かめる (→ [`release-check`](../release-check/SKILL.md))。
 
 - 変えてよいのは、記事のファイル (`src/content/tech/{slug}.md`) と図 (`public/images/tech/{slug}/`) だけ。Portal のコードや設定は変えない。書いている途中で見つけた不具合は、nagiyu-portal に起票する。
 - 自動の権限の判定に止められたら、判断待ちと同じ扱いにする。回り道をせず、何を許可してほしいかを書いて、人の許可を待つ。
@@ -104,7 +117,7 @@ Portal の記事は mermaid を描画しない。図は SVG のファイルを n
 
 - **トピックの新規製造・水増し**（分量目標で埋めない）。
 - **PR の Ready 化・マージ・クローズ、ラベル/マイルストーン/Assignee 付与**（すべて人手）。
-- **`integration/**` や `develop` への直接 push**（作業ブランチと、integration 向けの PR だけを使う。integration が無いときに `develop` から作る push は除く）。
+- **版の integration (`integration/vX.Y.Z`) や `develop` への直接 push**（記事専用のブランチと、版の integration 向けの PR だけを使う。integration が無いときに `develop` から作る push は除く）。
 - **作る担当 (サブエージェント) への委譲**（インタビューは本体セッションの責務）。
 
 ## 参考
