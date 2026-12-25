@@ -71,7 +71,26 @@ web の `next.config.ts` は、共通の土台を import せず、各サービ�
 
 `transpilePackages` は、そのサービスの `package.json` の `dependencies` と `devDependencies` のうち、`@nagiyu/` で始まるものから導く。手書きの一覧は、依存の増減に追従せず食い違う。`package.json` を読めなかったときは、パスと原因を含む日本語のエラーを投げる。
 
-`output: 'standalone'`・`outputFileTracingRoot`・`agentRules: false` も各ファイルに書く。`outputFileTracingRoot` は、モノレポのルートを `__dirname` からの相対で指す (`services/*/web` は 3 段上)。standalone にモノレポのルートの `node_modules` を含めるためである。`agentRules: false` は、AI エージェントから `next dev` を起動したときに、サービスのディレクトリへ `AGENTS.md` と `CLAUDE.md` を作らせないためである。エージェント向けの指示はリポジトリ直下に一本化している。サービス固有の設定 (リダイレクトやヘッダーなど) は、同じオブジェクトに続けて書く。
+`output: 'standalone'`・`outputFileTracingRoot` も各ファイルに書く。`outputFileTracingRoot` は、モノレポのルートを `__dirname` からの相対で指す (`services/*/web` は 3 段上)。standalone にモノレポのルートの `node_modules` を含めるためである。サービス固有の設定 (リダイレクトやヘッダーなど) は、同じオブジェクトに続けて書く。
+
+### web の `next.config.ts` に `agentRules: false` と `experimental.agentUpgrade: false` を書き、`AGENTS.md` を作らせない
+
+エージェント向けの指示を、リポジトリ直下に自分たちで書いたものに一本化し、自分たちで書いていない指示を `next` に足させないためである。
+
+どのサービスも 2 つとも書き、`next` の版では分けない。`next` は、依存の範囲の中の更新で、`next.config.ts` に触れないまま上がるためである。
+
+`next` 16.5 以上では、2 つの設定が既定のままだと、`next dev` は起動したときに、`next.config.ts` のあるディレクトリの `AGENTS.md` へ、それぞれ別の指示を書く。起動したのがエージェントかどうかは問わない。片方だけを `false` にしても、もう片方が書くので、両方が要る。
+
+| 設定 | 既定のままだと書かれる指示 |
+|---|---|
+| `agentRules` | `next` に同梱の文書を読ませる |
+| `experimental.agentUpgrade` (既定は `'security'`) | 更新の知らせに従わせる |
+
+`experimental.agentFeedback` も `AGENTS.md` に書くが、既定で無効なので、設定は要らない。
+
+`experimental.agentUpgrade: false` にすると、入っている `next` が既知の脆弱性に当たるときの、`next dev`・`next build` の知らせと、Next.js DevTools の表示も止まる。脆弱性は、各サービスのリポジトリの週次の npm のチェックが `npm audit` で調べ、Issue で知らせる ([nagiyu-workflows の npm-weekly-check](https://github.com/nagiyu/nagiyu-workflows/blob/develop/docs/npm-weekly-check.md))。起動のときの知らせに比べて、遅れることと、`next` のことだと分からない場合があることは受け入れる。
+
+知らせを残すために `experimental.agentUpgrade` を既定のままにする案は採らない。設定では、知らせを残して `AGENTS.md` への書き込みだけを止めることができず、指示の一本化が崩れるためである。
 
 ## Jest
 
