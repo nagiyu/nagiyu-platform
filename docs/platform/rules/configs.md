@@ -77,11 +77,11 @@ web の `next.config.ts` は、共通の土台を import せず、各サービ�
 
 `next` に `AGENTS.md` を書かせないのは、エージェントが従う指示を、自分たちで決めて書いたものだけにするためである。自分たちで書く指示の置き場所は、[エージェント資産の置き場所の規約](./agent-assets.md) にある。
 
-どのサービスも、この 2 つの設定を両方とも書く。`next` が 16.4 より前のサービスは、`experimental.agentUpgrade` がまだ無いので、16.4 以上へ上げてから両方を書く。16.4 以上の中では、版で分けない。`next` は、依存の範囲の中の更新で、`next.config.ts` に触れないまま上がるためである。
+どのサービスも、この 2 つの設定を両方とも書き、`next` の版では分けない。`next` は、依存の範囲の中の更新で、`next.config.ts` に触れないまま上がるためである。
 
 `next` 16.5 以上では、2 つの設定が既定のままだと、`next dev` は起動したときに、`next.config.ts` のあるディレクトリの `AGENTS.md` へ、それぞれ別の指示を書く。[`agentRules`](https://nextjs.org/docs/app/api-reference/config/next-config-js/agentRules) が書くのは `next` に同梱の文書を読ませる指示、[`experimental.agentUpgrade`](https://nextjs.org/docs/app/api-reference/config/next-config-js/agentUpgrade) が書くのは更新の知らせに従わせる指示である。どちらの書き込みも、起動したのがエージェントかどうかと、入っている `next` が脆弱性に当たるかどうかを問わない。片方だけを `false` にしても、もう片方が書くので、両方が要る。
 
-[`experimental.agentFeedback`](https://nextjs.org/docs/app/api-reference/config/next-config-js/agentFeedback) は有効にしない。既定は無効なので `false` を書く必要はなく、`create-next-app` が生成した設定などで有効になっていれば、その設定を消す。有効にすると、2 つを `false` にしていても、CI の外で Next.js のテレメトリが有効なときに、`next dev` が同じ `AGENTS.md` に指示を書くためである。
+[`experimental.agentFeedback`](https://nextjs.org/docs/app/api-reference/config/next-config-js/agentFeedback) は有効にしない。有効にすると、2 つを `false` にしていても、CI の外で Next.js のテレメトリが有効なときに、`next dev` が同じ `AGENTS.md` に指示を書くためである。既定は無効なので、`false` を書く必要はない。
 
 `experimental.agentUpgrade: false` にすると、入っている `next` が既知の脆弱性に当たるときの、`next dev`・`next build` の知らせと、Next.js DevTools の表示も止まる。脆弱性は、各サービスのリポジトリの週次の npm チェックが `npm audit` で調べ、Issue で知らせる ([nagiyu-workflows の npm-weekly-check](https://github.com/nagiyu/nagiyu-workflows/blob/develop/docs/npm-weekly-check.md))。`next` が出す知らせに比べて、遅れることと、`next` のことだと分からない場合があることは受け入れる。
 
