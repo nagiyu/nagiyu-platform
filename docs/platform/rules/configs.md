@@ -75,22 +75,15 @@ web の `next.config.ts` は、共通の土台を import せず、各サービ�
 
 ### web の `next.config.ts` に `agentRules: false` と `experimental.agentUpgrade: false` を書き、`AGENTS.md` を作らせない
 
-エージェント向けの指示を、リポジトリ直下に自分たちで書いたものに一本化し、自分たちで書いていない指示を `next` に足させないためである。
+エージェント向けの指示は、[エージェント資産の置き場所の規約](./agent-assets.md) が決める場所に自分たちで書き、`next` には足させない。
 
-どのサービスも 2 つとも書き、`next` の版では分けない。`next` は、依存の範囲の中の更新で、`next.config.ts` に触れないまま上がるためである。
+どのサービスも 2 つとも書き、`next` の版では分けない (どちらも `next` 16.4 以上にある設定である)。`next` は、依存の範囲の中の更新で、`next.config.ts` に触れないまま上がるためである。
 
-`next` 16.5 以上では、2 つの設定が既定のままだと、`next dev` は起動したときに、`next.config.ts` のあるディレクトリの `AGENTS.md` へ、それぞれ別の指示を書く。起動したのがエージェントかどうかは問わない。片方だけを `false` にしても、もう片方が書くので、両方が要る。
+`next` 16.5 以上では、2 つの設定が既定のままだと、`next dev` は起動したときに、`next.config.ts` のあるディレクトリの `AGENTS.md` へ、それぞれ別の指示を書く。[`agentRules`](https://nextjs.org/docs/app/api-reference/config/next-config-js/agentRules) は `next` に同梱の文書を読ませる指示、[`experimental.agentUpgrade`](https://nextjs.org/docs/app/api-reference/config/next-config-js/agentUpgrade) は更新の知らせに従わせる指示である。どちらも、起動したのがエージェントかどうかと、入っている `next` が脆弱性に当たるかどうかを問わない。片方だけを `false` にしても、もう片方が書くので、両方が要る。
 
-| 設定 | 既定のままだと書かれる指示 |
-|---|---|
-| `agentRules` | `next` に同梱の文書を読ませる |
-| `experimental.agentUpgrade` (既定は `'security'`) | 更新の知らせに従わせる |
+`experimental.agentUpgrade: false` にすると、入っている `next` が既知の脆弱性に当たるときの、`next dev`・`next build` の知らせと、Next.js DevTools の表示も止まる。脆弱性は、各サービスのリポジトリの週次の npm チェックが `npm audit` で調べ、Issue で知らせる ([nagiyu-workflows の npm-weekly-check](https://github.com/nagiyu/nagiyu-workflows/blob/develop/docs/npm-weekly-check.md))。`next` が出す知らせに比べて、遅れることと、`next` のことだと分からない場合があることは受け入れる。
 
-`experimental.agentFeedback` も `AGENTS.md` に書くが、既定で無効なので、設定は要らない。
-
-`experimental.agentUpgrade: false` にすると、入っている `next` が既知の脆弱性に当たるときの、`next dev`・`next build` の知らせと、Next.js DevTools の表示も止まる。脆弱性は、各サービスのリポジトリの週次の npm のチェックが `npm audit` で調べ、Issue で知らせる ([nagiyu-workflows の npm-weekly-check](https://github.com/nagiyu/nagiyu-workflows/blob/develop/docs/npm-weekly-check.md))。起動のときの知らせに比べて、遅れることと、`next` のことだと分からない場合があることは受け入れる。
-
-知らせを残すために `experimental.agentUpgrade` を既定のままにする案は採らない。設定では、知らせを残して `AGENTS.md` への書き込みだけを止めることができず、指示の一本化が崩れるためである。
+知らせを残すために `experimental.agentUpgrade` を既定のままにする案は採らない。設定では、知らせを残して `AGENTS.md` への書き込みだけを止めることができないためである。
 
 ## Jest
 
