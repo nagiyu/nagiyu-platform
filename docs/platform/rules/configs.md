@@ -73,15 +73,15 @@ web の `next.config.ts` は、共通の土台を import せず、各サービ�
 
 `output: 'standalone'`・`outputFileTracingRoot` も各ファイルに書く。`outputFileTracingRoot` は、モノレポのルートを `__dirname` からの相対で指す (`services/*/web` は 3 段上)。standalone にモノレポのルートの `node_modules` を含めるためである。サービス固有の設定 (リダイレクトやヘッダーなど) は、同じオブジェクトに続けて書く。
 
-### web の `next.config.ts` に `agentRules: false` と `experimental.agentUpgrade: false` を書き、`AGENTS.md` を作らせない
+### web の `next.config.ts` に `agentRules: false` と `experimental.agentUpgrade: false` を書き、`next` に `AGENTS.md` を書かせない
 
-`next` に書かせないのは、エージェントが従う指示を、自分たちで決めて書いたものだけにするためである。自分たちで書く指示の置き場所は、[エージェント資産の置き場所の規約](./agent-assets.md) にある。
+`next` に `AGENTS.md` を書かせないのは、エージェントが従う指示を、自分たちで決めて書いたものだけにするためである。自分たちで書く指示の置き場所は、[エージェント資産の置き場所の規約](./agent-assets.md) にある。
 
-2 つの設定がそろう `next` 16.4 以上のサービスは、版で分けずに、どれも 2 つとも書く。`next` は、依存の範囲の中の更新で、`next.config.ts` に触れないまま上がるためである。
+どのサービスも、2 つとも書く。`next` は、依存の範囲の中の更新で、`next.config.ts` に触れないまま上がるので、版では分けない。`experimental.agentUpgrade` は 16.4 で入った設定なので、それより前の `next` を使うサービスは、先に `next` を上げる。
 
 `next` 16.5 以上では、2 つの設定が既定のままだと、`next dev` は起動したときに、`next.config.ts` のあるディレクトリの `AGENTS.md` へ、それぞれ別の指示を書く。[`agentRules`](https://nextjs.org/docs/app/api-reference/config/next-config-js/agentRules) が書くのは `next` に同梱の文書を読ませる指示、[`experimental.agentUpgrade`](https://nextjs.org/docs/app/api-reference/config/next-config-js/agentUpgrade) が書くのは更新の知らせに従わせる指示である。どちらの書き込みも、起動したのがエージェントかどうかと、入っている `next` が脆弱性に当たるかどうかを問わない。片方だけを `false` にしても、もう片方が書くので、両方が要る。
 
-[`experimental.agentFeedback`](https://nextjs.org/docs/app/api-reference/config/next-config-js/agentFeedback) は有効にしない。有効にすると、2 つを `false` にしていても、`next dev` が同じ `AGENTS.md` に指示を書くことがあるためである。
+[`experimental.agentFeedback`](https://nextjs.org/docs/app/api-reference/config/next-config-js/agentFeedback) は有効にしない。既定は無効なので、`false` を書く必要はない。有効にすると、2 つを `false` にしていても、CI の外で Next.js のテレメトリが有効なときに、`next dev` が同じ `AGENTS.md` に指示を書くためである。
 
 `experimental.agentUpgrade: false` にすると、入っている `next` が既知の脆弱性に当たるときの、`next dev`・`next build` の知らせと、Next.js DevTools の表示も止まる。脆弱性は、各サービスのリポジトリの週次の npm チェックが `npm audit` で調べ、Issue で知らせる ([nagiyu-workflows の npm-weekly-check](https://github.com/nagiyu/nagiyu-workflows/blob/develop/docs/npm-weekly-check.md))。`next` が出す知らせに比べて、遅れることと、`next` のことだと分からない場合があることは受け入れる。
 
