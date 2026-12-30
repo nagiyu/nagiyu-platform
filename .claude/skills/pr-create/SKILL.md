@@ -1,6 +1,6 @@
 ---
 name: pr-create
-description: Draft PR を作成する。作業ブランチから develop へ PR を出すとき、名前付きの integration や、リリースの版上げで release へ出すとき、PR テンプレートを埋めて Draft で作成し CI をウォッチするとき。Ready 化・マージ・クローズは人手のため行わない。
+description: Draft PR を作成する。作業ブランチから develop へ PR を出すとき、名前付きの integration や、リリースの版上げで release へ出すとき、PR テンプレートを埋めて Draft で作成し CI をウォッチするとき。Ready 化とマージは人手のため行わない。
 ---
 
 # PR 作成フロー
@@ -9,11 +9,11 @@ description: Draft PR を作成する。作業ブランチから develop へ PR 
 
 ## 鉄則
 
-- **必ず Draft で作成する**。Draft → Ready の切替・マージ・クローズは**人手**（Claude は行わない）。
+- **必ず Draft で作成する**。
 - レビュー対応で追加 push しても **Draft 状態を維持**する。
 - `.github/pull_request_template.md` の構造をすべて埋める（変更概要・関連 Issue・変更種別・実装チェックリスト・テスト内容・レビューポイント・対応しなかったレビューの指摘・UI 変更時はスクリーンショット）。
 - 「対応しなかったレビューの指摘」には、レビューの担当が出して、直さなかった指摘を、理由と一緒にすべて載せる。根拠の無い指摘も、根拠を読んで誤りと判断した指摘も載せる。無ければ「なし」と書く。
-- [判断軸](../../../docs/platform/rules/decision-criteria.md) が PR の本文に書くと決めているもの (選んだ方式と理由、覆す決まりなど) は、「レビューポイント」に書く。
+- [判断軸](../../../docs/platform/rules/decision-criteria.md) が PR の本文に書くと決めているものは、「レビューポイント」に書く。
 - 出力（PR タイトル・本文・コメント）は日本語。
 - タイトルは「何を変えるか」を文で書き、種別プレフィックスは付けない。
 
@@ -46,7 +46,8 @@ description: Draft PR を作成する。作業ブランチから develop へ PR 
 
 ## やらないこと（MUST NOT）
 
-- Draft → Ready の切替、マージ、クローズ (明示の指示があるときと、リリースを止めるときを除く)
+- Draft → Ready の切替、マージ
+- クローズ (明示の指示があるときと、リリースを止めるときを除く)
 - ラベル・Assignee の付与
 
 ## 関連

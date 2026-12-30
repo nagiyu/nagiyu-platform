@@ -15,7 +15,7 @@ description: 本番リリース (release → master と develop) を進める。
 
 1. `release` がまだ無ければ、Issue に書かれたとおりに切る。
 2. Issue に書かれた出すものが、`git log origin/master..origin/release` に入っているかを確かめる。入っていなければ聞く。
-3. 書かれていない変更が入っていれば、一覧にして、6 の PR に載せる。取り込むかどうかは、オーナーがその PR で決める。
+3. 書かれていない変更が入っていれば、一覧にして、6 の PR に載せる。オーナーは、それを見て PR を取り込むかを決める。
 4. 入っている Issue を、リリースの Issue と、入っている PR の本文から引く。PR は `git log --merges --grep='^Merge pull request' --pretty='%h %s' origin/master..origin/release` で並べる。
 
 本番の DynamoDB の GSI の段階反映のように、一度に出せないものは、リリースを分ける。
@@ -34,13 +34,13 @@ description: 本番リリース (release → master と develop) を進める。
     - **major**: 利用者から見て互換性のない大きな変化
     - **minor**: 機能追加・画面の刷新・データモデルの再設計。1.0 未満のパッケージでは破壊的変更も minor
     - **patch**: バグ修正、共通ライブラリの版の更新の反映
-2. もう上がっていれば、上げ直さない。上がっていなければ、作業ブランチで版を上げ、`release` への Draft PR を出す ([`pr-create`](../pr-create/SKILL.md))。この PR の CI の失敗は、作業ブランチで直す。
+2. もう上がっていれば、上げ直さない。上がっていなければ、作業ブランチで版を上げ、`release` への Draft PR を出す ([`pr-create`](../pr-create/SKILL.md))。版上げの直しは、作業ブランチで行う。CI の失敗の原因が `release` の中身にあれば、下の「リリースを止めるとき」へ進む。
     - `npm version X.Y.Z --no-git-tag-version --workspaces-update=false` をパッケージのディレクトリで実行する。
     - ワークスペースの中のパッケージでは、`npm version` は `package-lock.json` を更新しない。`packages["<パッケージのパス>"].version` を同じ値に書き換える (その行以外は触らない)。
 
 ## 4. AWS の資材を点検する
 
-AWS へデプロイするリポジトリで行う。`git diff origin/master...origin/release` のインフラの定義と、デプロイのワークフローを読み、**自動のデプロイだけで済まないもの**を洗い出す。`release` の中身に直すものがあれば、下の「リリースを止めるとき」へ進む。オーナーの作業が要るものは、何をしてほしいかを書いて頼む。
+AWS へデプロイするリポジトリで行う。`git diff origin/master...origin/release` のインフラの定義と、デプロイのワークフローを読み、**自動のデプロイだけで済まないもの**を洗い出す。`release` の中身に直すものがあれば、下の「リリースを止めるとき」へ進む。オーナーの作業が要るものは聞く。
 
 - `master` への push で、何がどの順にデプロイされるか。1 コマンドで複数のスタックをデプロイしていれば、1 つの失敗で後続も止まる。
 - **DynamoDB の GSI を、1 回の更新で 2 つ以上作成していないか**。CloudFormation の更新が失敗する。dev では別々に入っていても、本番で同時に入ると失敗する。前の GSI の作成中 (CREATING / Backfilling) に次を追加しても失敗するので、ACTIVE を待つ。
@@ -51,7 +51,7 @@ AWS へデプロイするリポジトリで行う。`git diff origin/master...or
 
 ## 5. 最後の確認をする
 
-1 と 2 は、dev 環境へデプロイするリポジトリだけで行う。
+dev 環境が無いリポジトリでは、dev 環境に載せること、反映確認、ロックは飛ばす。
 
 1. 版上げの PR の番号を渡した手動実行で、`release` を載せる。入力の名前は、そのリポジトリのワークフローに合わせる。
 
