@@ -56,7 +56,7 @@ CI (`claude-env-verify.yml`) は、正本が次を満たすことを検査する
 
 ### Node 26 は環境で入れ、`~/.local/bin` のリンクで既定にする
 
-ベースイメージの Node は 22 で、`engines.node` が `>=26` のリポジトリでは `npm ci` とテストが動かない。セッションの中で Node を取りに行く操作は、Claude Code の自動の権限の判定に止められ、文書に「取ってよい」と書いても変わらない。窓口の対応がそこで止まるため、環境の側で入れておく。
+ベースイメージの Node は 22 で、`engines.node` が `>=26` のリポジトリでは `npm ci` とテストが動かない。セッションの中で Node を取りに行く操作は、Claude Code の自動の権限の判定に止められ、文書に「取ってよい」と書いても変わらない。担当の対応がそこで止まるため、環境の側で入れておく。
 
 - 版は先頭の `NODE_MAJOR` に書く。nodejs.org の `latest-v<メジャー>.x` から linux-x64 を取り、同じ場所の `SHASUMS256.txt` の sha256 と突き合わせてから `/opt/node<メジャー>` に展開する。メジャー内の最新に追従する。
 - `~/.local/bin` に、`/opt/node<メジャー>/bin` の `node`・`npm`・`npx`・`corepack` へのシンボリックリンクを置く。今の版に無いコマンドのリンクは消す。Claude Code の Bash ツールの PATH は、ログインシェルで読んだ設定を取り込まず、`~/.local/bin` が `/opt/node22/bin` より前にあるためである。`/usr/local/bin` は `/opt/node22/bin` より後ろにあるため使わない。`npm` と `npx` は `#!/usr/bin/env node` で始まるので、リンクから呼んでも PATH の先頭の Node 26 で動く。
