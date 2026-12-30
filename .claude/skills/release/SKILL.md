@@ -15,7 +15,7 @@ description: 本番リリース (release → master と develop) を進める。
 
 1. `release` がまだ無ければ、Issue に書かれたとおりに切る。
 2. Issue に書かれた出すものが、`git log origin/master..origin/release` に入っているかを確かめる。入っていなければ聞く。
-3. 書かれていない変更が入っていれば、一覧にして、6 の PR に載せる。
+3. 書かれていない変更が入っていれば、一覧にして、6 の PR に載せる。取り込むかどうかは、オーナーがその PR で決める。
 4. 入っている Issue を、リリースの Issue と、入っている PR の本文から引く。PR は `git log --merges --grep='^Merge pull request' --pretty='%h %s' origin/master..origin/release` で並べる。
 
 本番の DynamoDB の GSI の段階反映のように、一度に出せないものは、リリースを分ける。
@@ -25,7 +25,7 @@ description: 本番リリース (release → master と develop) を進める。
 `git diff origin/master...origin/release` の差分に、[`review`](../review/SKILL.md) スキルのとおりにレビューの担当を当てる。返ってきた指摘は、根拠を確かめて分ける。
 
 - 資料から直し方を決められない指摘は、判断軸で、聞くかどうかを決める。
-- 直すものがあれば、下の「リリースを止めるとき」へ進む。
+- `release` の中身に直すものがあれば、下の「リリースを止めるとき」へ進む。
 - 対応しなかった指摘は、理由と一緒に控えておき、6 の PR に載せる。
 
 ## 3. 版を上げる
@@ -34,13 +34,13 @@ description: 本番リリース (release → master と develop) を進める。
     - **major**: 利用者から見て互換性のない大きな変化
     - **minor**: 機能追加・画面の刷新・データモデルの再設計。1.0 未満のパッケージでは破壊的変更も minor
     - **patch**: バグ修正、共通ライブラリの版の更新の反映
-2. もう上がっていれば、上げ直さない。上がっていなければ、作業ブランチで版を上げ、`release` への Draft PR を出す ([`pr-create`](../pr-create/SKILL.md))。
+2. もう上がっていれば、上げ直さない。上がっていなければ、作業ブランチで版を上げ、`release` への Draft PR を出す ([`pr-create`](../pr-create/SKILL.md))。この PR の CI の失敗は、作業ブランチで直す。
     - `npm version X.Y.Z --no-git-tag-version --workspaces-update=false` をパッケージのディレクトリで実行する。
     - ワークスペースの中のパッケージでは、`npm version` は `package-lock.json` を更新しない。`packages["<パッケージのパス>"].version` を同じ値に書き換える (その行以外は触らない)。
 
 ## 4. AWS の資材を点検する
 
-AWS へデプロイするリポジトリで行う。`git diff origin/master...origin/release` のインフラの定義と、デプロイのワークフローを読み、**自動のデプロイだけで済まないもの**を洗い出す。見つかったら聞く。
+AWS へデプロイするリポジトリで行う。`git diff origin/master...origin/release` のインフラの定義と、デプロイのワークフローを読み、**自動のデプロイだけで済まないもの**を洗い出す。`release` の中身に直すものがあれば、下の「リリースを止めるとき」へ進む。オーナーの作業が要るものは、何をしてほしいかを書いて頼む。
 
 - `master` への push で、何がどの順にデプロイされるか。1 コマンドで複数のスタックをデプロイしていれば、1 つの失敗で後続も止まる。
 - **DynamoDB の GSI を、1 回の更新で 2 つ以上作成していないか**。CloudFormation の更新が失敗する。dev では別々に入っていても、本番で同時に入ると失敗する。前の GSI の作成中 (CREATING / Backfilling) に次を追加しても失敗するので、ACTIVE を待つ。
@@ -51,7 +51,9 @@ AWS へデプロイするリポジトリで行う。`git diff origin/master...or
 
 ## 5. 最後の確認をする
 
-1. dev 環境へデプロイするリポジトリでは、版上げの PR の番号を渡した手動実行で、`release` を載せる。入力の名前は、そのリポジトリのワークフローに合わせる。
+1 と 2 は、dev 環境へデプロイするリポジトリだけで行う。
+
+1. 版上げの PR の番号を渡した手動実行で、`release` を載せる。入力の名前は、そのリポジトリのワークフローに合わせる。
 
     ```bash
     gh api -X POST repos/{owner}/{repo}/actions/workflows/<デプロイのワークフロー>/dispatches \
@@ -61,7 +63,7 @@ AWS へデプロイするリポジトリで行う。`git diff origin/master...or
 2. 反映確認をする。デプロイの成功、`{リポジトリ名}/current` に `release` の最新のコミットが載っていること、各サービスが応答することを確かめる。run が成功で終わっていても、ほかのブランチのロックで止まっていれば、載っていない。そのときの扱いは、仕事の進め方の「ブランチ」と、ブランチの規約の「dev 環境」にある。
 3. 出すもの全体の差分から関わる文書を洗い出し、`## 確かめること` の項目を一覧にする (文書、成り立つこと、担保する場所、結果)。
 4. 担保する場所ごとに確かめる。どこまで確かめるかは、開発の手順の規約の「受け入れ」にある。
-    - テストで担保する項目は、1 で並べた各 PR の CI を見る。先頭のコミットは `gh api repos/{owner}/{repo}/pulls/<番号> --jq .head.sha`、CI は `gh api repos/{owner}/{repo}/commits/<SHA>/check-runs --jq '.check_runs[] | "\(.name) \(.conclusion)"'` で引く。
+    - テストで担保する項目は、「1. `release` と、出すものを確かめる」で並べた各 PR の CI を見る。先頭のコミットは `gh api repos/{owner}/{repo}/pulls/<番号> --jq .head.sha`、CI は `gh api repos/{owner}/{repo}/commits/<SHA>/check-runs --jq '.check_runs[] | "\(.name) \(.conclusion)"'` で引く。
     - dev 結合環境で担保する項目は、`release` を載せた dev 環境で確かめる。
     - 「担保なし」の項目は、確かめずに、一覧に載せる。
 5. 項目が一覧に 1 つも無い Issue は、動作確認を通し、結果を一覧に続けて控える。
@@ -69,7 +71,7 @@ AWS へデプロイするリポジトリで行う。`git diff origin/master...or
 
 ## 6. `master` と `develop` へ PR を出す
 
-最後の確認を終えてから、`release` から Draft PR を 1 つずつ出し、`subscribe_pr_activity` でウォッチする。先に出さないのは、PR があれば、Draft でも取り込んでよいものと受け取られるためである。
+最後の確認を終えてから、`release` から Draft PR を 1 つずつ出し、そのリポジトリの PR テンプレートを埋め、`subscribe_pr_activity` でウォッチする。先に出さないのは、PR があれば、Draft でも取り込んでよいものと受け取られるためである。
 
 | 向き先 | 題 | 載せるもの |
 |---|---|---|

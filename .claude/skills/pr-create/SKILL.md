@@ -13,6 +13,7 @@ description: Draft PR を作成する。作業ブランチから develop へ PR 
 - レビュー対応で追加 push しても **Draft 状態を維持**する。
 - `.github/pull_request_template.md` の構造をすべて埋める（変更概要・関連 Issue・変更種別・実装チェックリスト・テスト内容・レビューポイント・対応しなかったレビューの指摘・UI 変更時はスクリーンショット）。
 - 「対応しなかったレビューの指摘」には、レビューの担当が出して、直さなかった指摘を、理由と一緒にすべて載せる。根拠の無い指摘も、根拠を読んで誤りと判断した指摘も載せる。無ければ「なし」と書く。
+- [判断軸](../../../docs/platform/rules/decision-criteria.md) が PR の本文に書くと決めているもの (選んだ方式と理由、覆す決まりなど) は、「レビューポイント」に書く。
 - 出力（PR タイトル・本文・コメント）は日本語。
 - タイトルは「何を変えるか」を文で書き、種別プレフィックスは付けない。
 
@@ -34,18 +35,18 @@ description: Draft PR を作成する。作業ブランチから develop へ PR 
 ## 関連 Issue とクローズ
 
 - `Closes #` 等の closing keyword は**書かない**。関連 Issue は `#番号` で参照するだけにする。
-- Issue は、PR が取り込まれ、確認を終えたときに、開いていれば閉じる。確認のしかたは [Claude の担当の手順](../../../docs/platform/rules/claude-assignee.md) の「確認」に、ロックの扱いは [ブランチの規約](../../../docs/platform/rules/branching.md) の「dev 環境」にある。
+- Issue を閉じる時点は [仕事の進め方](../../../docs/platform/rules/how-we-work.md) の「担当」に、確認のしかたは [Claude の担当の手順](../../../docs/platform/rules/claude-assignee.md) の「確認」に、ロックの扱いは [ブランチの規約](../../../docs/platform/rules/branching.md) の「dev 環境」にある。
 
 ## 作成後
 
-- 作成した PR の CI をウォッチし、失敗は autofix する（`subscribe_pr_activity`）。リリースの PR (版上げを含む) は、[`release`](../release/SKILL.md) スキルに従う。
+- 作成した PR の CI をウォッチし、失敗は autofix する (`subscribe_pr_activity`)。
 - 方針 1 つごとに**小さい Draft PR**とし、大粒度レビューを避ける。
     - 目安は差分 1000 行程度（追加 + 削除。画像などのバイナリと、`package-lock.json` などの自動生成ファイルは数えない）。
     - 分割はビルド・動作が壊れない単位で行う。壊さずに分割するのが難しい場合は超えてよい。
 
 ## やらないこと（MUST NOT）
 
-- Draft → Ready の切替、マージ、クローズ（明示指示がある場合を除く）
+- Draft → Ready の切替、マージ、クローズ (明示の指示があるときと、リリースを止めるときを除く)
 - ラベル・Assignee の付与
 
 ## 関連
