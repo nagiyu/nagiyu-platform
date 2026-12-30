@@ -14,7 +14,7 @@ AWS アカウントの構成と、人・CI・Claude が AWS に入る方式の�
 |---|---|---|
 | 管理アカウント | 請求、Organizations、IAM Identity Center だけ。ワークロードは置かない | Root 直下 |
 | prod | 本番の資材 | `Workloads / Prod` |
-| dev | dev の資材 (integration と develop のデプロイ先) | `Workloads / Dev` |
+| dev | dev の資材 (integration、develop、release のデプロイ先) | `Workloads / Dev` |
 
 ### 管理アカウントは、資材を持つアカウントとは別にする
 

@@ -34,7 +34,7 @@ npm パッケージの更新・置き場所・上書き (`overrides`) と、開�
 
 ### `@nagiyu/toolchain` は develop に入った時点で出し、範囲を変える PR で版も上げる
 
-`@nagiyu/toolchain` は、nagiyu-platform が master を持たないため、develop に入った時点で npm に出す ([ブランチの規約](branching.md))。そのため、`packages/toolchain/package.json` を変える PR の中で、このパッケージの `version` も上げる。上げ忘れは PR の検証が止める。
+`@nagiyu/toolchain` は、nagiyu-platform が master を持たないため、develop に入った時点で npm に出す ([仕事の進め方](how-we-work.md) の「ブランチ」)。そのため、`packages/toolchain/package.json` を変える PR の中で、このパッケージの `version` も上げる。上げ忘れは PR の検証が止める。
 
 規約は develop に入った時点で読まれるので、パッケージだけ出すのを遅らせると、規約とパッケージの中身が食い違う期間ができる。このパッケージには dev 環境で確かめるものも無く、確かめは PR の CI で終わる。
 
