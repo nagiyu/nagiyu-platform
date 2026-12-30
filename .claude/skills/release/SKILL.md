@@ -40,7 +40,7 @@ description: 本番リリース (release → master と develop) を進める。
 
 ## 4. AWS の資材を点検する
 
-AWS へデプロイするリポジトリで行う。`git diff origin/master...origin/release` のインフラの定義と、デプロイのワークフローを読み、**自動のデプロイだけで済まないもの**を洗い出す。`release` の中身に直すものがあれば、下の「リリースを止めるとき」へ進む。オーナーの作業が要るものは聞く。
+AWS へデプロイするリポジトリで行う。`git diff origin/master...origin/release` のインフラの定義と、デプロイのワークフローを読み、**自動のデプロイだけで済まないもの**を洗い出す。`release` の中身に直すものがあれば、下の「リリースを止めるとき」へ進む。オーナーの作業が要るものは、何をしてほしいかを書いて聞く。
 
 - `master` への push で、何がどの順にデプロイされるか。1 コマンドで複数のスタックをデプロイしていれば、1 つの失敗で後続も止まる。
 - **DynamoDB の GSI を、1 回の更新で 2 つ以上作成していないか**。CloudFormation の更新が失敗する。dev では別々に入っていても、本番で同時に入ると失敗する。前の GSI の作成中 (CREATING / Backfilling) に次を追加しても失敗するので、ACTIVE を待つ。
@@ -86,7 +86,7 @@ CI が落ちたら、流し直しで通るものかを確かめる。`release` �
     - `master` への push で走ったワークフローが、すべて成功しているか (`gh api 'repos/{owner}/{repo}/actions/runs?branch=master'`)。待ちは `run_in_background` のポーリングで待つ。
     - 変えたリソースが更新されているか (スタックが UPDATE_COMPLETE、ECS の rollout が COMPLETED、Lambda の更新が Successful など)。npm へ publish するリポジトリでは、その版が npmjs.com に出たか。
     - 出した変更の `.hold` が残っていれば消す。
-- **`develop` に入ったら**、反映確認をし、自分のロックを消す。
+- **`develop` に入ったら**、dev 環境があれば、反映確認をし、自分のロックを消す。
 - 両方が済んだら、`release` が残っていれば捨て (`git push origin --delete release`)、リリースの Issue を閉じる。
 
 ## リリースを止めるとき
