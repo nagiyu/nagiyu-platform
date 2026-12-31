@@ -51,7 +51,7 @@ tools/             # アイコンの素材
 - **カバレッジ**: 80%以上必須、ビジネスロジック（`lib/`）を重点的にテスト
 - **配置**: テストファイルは `tests/` 配下に集約（`src/` と分離）
 - **モック**: 副作用がある処理のみモック化、純粋関数はそのまま実行
-- **E2Eデバイス**: CI は向き先によらず、3 デバイスすべてで流す
+- **E2Eデバイス**: CI は向き先によらず、3 デバイスすべてで流す (デバイスは [docs/platform/rules/e2e.md](../docs/platform/rules/e2e.md)、CI は [docs/platform/rules/workflows.md](../docs/platform/rules/workflows.md))
 
 ---
 

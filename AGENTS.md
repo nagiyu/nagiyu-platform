@@ -56,7 +56,7 @@ tasks/            # 開発時一時ドキュメント（完了後に削除）
 
 - テストファイルは `tests/` 配下に配置（`src/` と分離）
 - 副作用がある処理のみモック化、純粋関数はそのまま実行
-- E2E: CI は向き先によらず、3 デバイスすべてで流す
+- E2E: CI は向き先によらず、3 デバイスすべてで流す (デバイスは `docs/platform/rules/e2e.md`、CI は `docs/platform/rules/workflows.md`)
 
 ---
 
