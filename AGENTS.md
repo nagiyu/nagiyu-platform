@@ -56,20 +56,13 @@ tasks/            # 開発時一時ドキュメント（完了後に削除）
 
 - テストファイルは `tests/` 配下に配置（`src/` と分離）
 - 副作用がある処理のみモック化、純粋関数はそのまま実行
-- E2E: Fast CI は `chromium-mobile` のみ、Full CI は全デバイス
+- E2E: CI は向き先によらず、3 デバイスすべてで流す (デバイスは `docs/platform/rules/e2e.md`、CI は `docs/platform/rules/workflows.md`)
 
 ---
 
-## ブランチ戦略
+## 仕事の進め方
 
-詳細: `docs/platform/rules/branching.md`
-
-```
-作業ブランチ (名前は自由)  →  integration/**  →  develop
-```
-
-- 作業ブランチ名は自由
-- PR のターゲットは原則 `integration/{issue-number}-{slug}` または `develop`
+詳細: `docs/platform/rules/how-we-work.md`
 
 ---
 
@@ -86,6 +79,7 @@ tasks/            # 開発時一時ドキュメント（完了後に削除）
 - コーディング規約: `docs/platform/rules/coding.md`
 - アーキテクチャ: `docs/platform/rules/architecture.md`
 - テスト戦略: `docs/platform/rules/testing.md`
-- ブランチ戦略: `docs/platform/rules/branching.md`
+- 仕事の進め方: `docs/platform/rules/how-we-work.md`
+- 作業ブランチと dev 環境のロック: `docs/platform/rules/branching.md`
 - 共通ライブラリの使い方: `docs/platform/rules/shared-libraries.md`
 - エージェント指示: `.github/agents/`

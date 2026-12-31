@@ -51,7 +51,7 @@ tools/             # アイコンの素材
 - **カバレッジ**: 80%以上必須、ビジネスロジック（`lib/`）を重点的にテスト
 - **配置**: テストファイルは `tests/` 配下に集約（`src/` と分離）
 - **モック**: 副作用がある処理のみモック化、純粋関数はそのまま実行
-- **E2Eデバイス**: Fast CI は `chromium-mobile` のみ、Full CI は全デバイス
+- **E2Eデバイス**: CI は向き先によらず、3 デバイスすべてで流す (デバイスは [docs/platform/rules/e2e.md](../docs/platform/rules/e2e.md)、CI は [docs/platform/rules/workflows.md](../docs/platform/rules/workflows.md))
 
 ---
 
@@ -61,8 +61,8 @@ tools/             # アイコンの素材
 
 - [ ] ビルド成功（Next.js / Docker）
 - [ ] ユニットテスト合格
-- [ ] テストカバレッジ 80%以上（develop以上へのPR）
-- [ ] E2Eテスト合格（Fast: chromium-mobile / Full: 全デバイス）
+- [ ] テストカバレッジ 80%以上
+- [ ] E2Eテスト合格
 - [ ] ESLint: エラーなし
 - [ ] Prettier: フォーマット統一
 - [ ] TypeScript strict mode 有効
@@ -82,20 +82,9 @@ tools/             # アイコンの素材
 
 ---
 
-## ブランチ戦略とCI/CD
+## 仕事の進め方
 
-詳細は [docs/platform/rules/branching.md](../docs/platform/rules/branching.md) および [docs/platform/rules/testing.md](../docs/platform/rules/testing.md) を参照してください。
-
-### ブランチフロー
-
-```
-作業ブランチ (名前は自由)  →  integration/**  →  develop
-```
-
-### CI要件
-
-- **Fast CI** (integration/\*\* へのPR): ビルド、品質チェック、テスト、E2E（chromium-mobile のみ）
-- **Full CI** (develop へのPR): Fast CI + カバレッジチェック（80%未満で失敗）+ E2E（全デバイス）
+詳細は [docs/platform/rules/how-we-work.md](../docs/platform/rules/how-we-work.md) を参照してください。
 
 ---
 
@@ -103,6 +92,7 @@ tools/             # アイコンの素材
 
 - **コーディング規約**: [docs/platform/rules/coding.md](../docs/platform/rules/coding.md)
 - **テスト戦略**: [docs/platform/rules/testing.md](../docs/platform/rules/testing.md)
-- **ブランチ戦略**: [docs/platform/rules/branching.md](../docs/platform/rules/branching.md)
+- **仕事の進め方**: [docs/platform/rules/how-we-work.md](../docs/platform/rules/how-we-work.md)
+- **作業ブランチと dev 環境のロック**: [docs/platform/rules/branching.md](../docs/platform/rules/branching.md)
 - **アーキテクチャ**: [docs/platform/rules/architecture.md](../docs/platform/rules/architecture.md)
 - **共通ライブラリの使い方**: [docs/platform/rules/shared-libraries.md](../docs/platform/rules/shared-libraries.md)
