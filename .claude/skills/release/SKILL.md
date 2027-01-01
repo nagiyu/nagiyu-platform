@@ -15,7 +15,7 @@ description: 本番リリース (release → master と develop) を進める。
 
 前の担当が報告を書いて戻した Issue なら、報告を読み、その続きから進める。
 
-- 前の担当が閉じた PR は、その段に来たら、開き直して使う (`gh api -X PATCH repos/{owner}/{repo}/pulls/<番号> -f state=open`)。`subscribe_pr_activity` でもう一度ウォッチする。`master` 向けの PR なら、見送ったものを本文に足す。
+- 前の担当が閉じた PR は、その段に来たら、開き直して使う (`gh api -X PATCH repos/{owner}/{repo}/pulls/<番号> -f state=open`)。`subscribe_pr_activity` でもう一度ウォッチする。`master` 向けの PR なら、見送ったものを、Issue の番号を添えて本文に足す。
 - dev 環境での確認の途中だったら、`release` を載せて反映確認をしてから、残りの項目を確かめる。
 
 始めから進めるときは、次の順に確かめる。
@@ -94,7 +94,7 @@ CI が落ちたら、流し直しで通るものかを確かめる。`release` �
     - 変えたリソースが更新されているか (スタックが UPDATE_COMPLETE、ECS の rollout が COMPLETED、Lambda の更新が Successful など)。npm へ publish するリポジトリでは、その版が npmjs.com に出たか。
     - 出した変更の `.hold` が残っていれば消す。
 - **`develop` に入ったら**、dev 環境があれば、反映確認をし、自分のロックを消す。
-- 両方が済んだら、リリースの Issue を閉じる。`release` は、取り込みのあとに GitHub が消す (マージしたブランチの自動の削除の設定)。残っていたら、自分では消さず、閉じるときのコメントで、オーナーに消してもらうよう頼む。
+- 両方が済んだら、リリースの Issue を閉じる。`release` は、両方に取り込まれると、GitHub が消す (マージしたブランチの自動の削除の設定)。それでも残っていたら、自分では消さず、閉じるときのコメントで、オーナーに消してもらうよう頼む。
 
 ## 直すものが見つかって Issue を戻すとき
 
@@ -108,7 +108,7 @@ CI が落ちたら、流し直しで通るものかを確かめる。`release` �
     - 立てた Issue と、出した PR
     - 済んだレビュー、点検、確認の結果
     - `master` 向けの PR に載せるはずだったもの
-    - オーナーにしてほしいこと: 直さずに出すなら、リリースの Issue に `ready` を付け直す。直すなら、リリースの Issue を閉じて `release` を消す
+    - オーナーにしてほしいこと: 直さずに出すなら、リリースの Issue に `ready` を付け直す。直すなら、リリースの Issue を閉じて `release` を消し、直す Issue に `ready` を付ける
 4. 自分のロックがあれば片付ける。
 5. リリースの Issue から `ready` を外す。
 
